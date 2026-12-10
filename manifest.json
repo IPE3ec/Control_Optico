@@ -4,18 +4,18 @@
   "description": "Gestión profesional para ópticas",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#003f87",
+  "theme_color": "#7B2FBE",
   "background_color": "#ffffff",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://fonts.gstatic.com/s/i/materialicons/visibility/v24/24px.svg",
+      "src": "icon.svg",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "https://fonts.gstatic.com/s/i/materialicons/visibility/v24/24px.svg",
+      "src": "icon.svg",
       "sizes": "512x512",
       "type": "image/svg+xml"
     }

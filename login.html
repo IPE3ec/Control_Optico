@@ -219,29 +219,31 @@
     function renderLogin() {
       return `
         <div class="animate-fade-up">
-          <h2 class="text-2xl font-bold text-[#424242] tracking-tight">🔐 Bienvenido de nuevo</h2>
-          <p class="text-gray-400 text-sm mt-1 mb-6">Ingresa al portal administrativo con tus accesos</p>
-          <div class="space-y-4">
+          <h2 class="text-2xl font-bold text-[#424242] tracking-tight">Bienvenido de nuevo</h2>
+          <p class="text-gray-500 text-sm mt-1 mb-6">Ingresa al portal administrativo con tus accesos</p>
+          <form id="loginForm" class="space-y-4" novalidate>
             <div>
-              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Correo electrónico</label>
-              <input type="email" id="loginEmail" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="ejemplo@opticagm.com">
+              <label for="loginEmail" class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Correo electrónico</label>
+              <input type="email" id="loginEmail" name="email" autocomplete="username" inputmode="email" required aria-describedby="loginStatus" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="ejemplo@opticagm.com">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Contraseña</label>
+              <label for="loginPassword" class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Contraseña</label>
               <div class="relative">
-                <input type="password" id="loginPassword" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white pr-10" placeholder="Ingresa tu clave de acceso">
-                <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                <input type="password" id="loginPassword" name="password" autocomplete="current-password" minlength="6" required aria-describedby="loginStatus" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white pr-10" placeholder="Ingresa tu clave de acceso">
+                <button type="button" id="togglePassword" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-700">
                   <span class="material-symbols-outlined text-xl">visibility_off</span>
                 </button>
               </div>
             </div>
-            <button id="doLoginBtn" class="w-full bg-[#7B2FBE] hover:bg-[#62219c] text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-purple-600/10 mt-2 active:scale-[0.99]">
-              <span class="material-symbols-outlined text-lg">login</span> Acceder al Sistema
+            <p id="loginStatus" class="hidden min-h-5 text-sm text-center rounded-lg px-3 py-2" role="status" aria-live="polite"></p>
+            <button id="doLoginBtn" type="submit" class="w-full bg-[#7B2FBE] hover:bg-[#62219c] disabled:opacity-60 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-purple-600/10 mt-2 active:scale-[0.99]">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">login</span>
+              <span>Acceder al Sistema</span>
             </button>
             <div class="border-t border-gray-100 my-6 pt-5 text-center">
               <p class="text-sm text-gray-500">¿Aún no tienes una sucursal activa? <button id="goToRegister" class="text-[#0288D1] font-bold hover:underline ml-0.5">Regístrate aquí</button></p>
             </div>
-          </div>
+          </form>
         </div>
       `;
     }
@@ -404,10 +406,24 @@
     // MANEJO DE LOGIN
     // ================================================================
     async function handleLogin(correo, password) {
+      const button = document.getElementById('doLoginBtn');
+      const status = document.getElementById('loginStatus');
+      if (button) {
+        button.disabled = true;
+        button.querySelector('span:last-child').textContent = 'Verificando acceso...';
+      }
+      if (status) {
+        status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-purple-50 text-[#62219c]';
+        status.textContent = 'Validando tus credenciales...';
+        status.classList.remove('hidden');
+      }
       try {
         const result = await apiRequest('login', { correo, password }, true);
         if (!result.success) {
-          alert('⚠️ ' + (result.error || 'Credenciales de acceso incorrectas.'));
+          if (status) {
+            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
+            status.textContent = result.error || 'Correo o contraseña incorrectos.';
+          }
           return;
         }
         if (result.rol === 'admin') { 
@@ -443,7 +459,15 @@
           renderApp();
         }
       } catch (err) {
-        alert('Error: ' + err.message);
+        if (status) {
+          status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
+          status.textContent = err.message || 'No se pudo iniciar sesión.';
+        }
+      } finally {
+        if (button && document.body.contains(button)) {
+          button.disabled = false;
+          button.querySelector('span:last-child').textContent = 'Acceder al Sistema';
+        }
       }
     }
 
@@ -458,14 +482,25 @@
           const type = pwdField.type === 'password' ? 'text' : 'password';
           pwdField.type = type;
           toggle.querySelector('span').innerText = type === 'password' ? 'visibility_off' : 'visibility';
+          toggle.setAttribute('aria-label', type === 'password' ? 'Mostrar contraseña' : 'Ocultar contraseña');
+          toggle.setAttribute('aria-pressed', type === 'password' ? 'false' : 'true');
         };
       }
 
       if (currentView === 'login') {
-        document.getElementById('doLoginBtn')?.addEventListener('click', async () => {
+        const loginForm = document.getElementById('loginForm');
+        loginForm?.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (!loginForm.reportValidity()) return;
           const correo = document.getElementById('loginEmail').value.trim();
           const pwd = document.getElementById('loginPassword').value;
-          if (!correo || !pwd) { alert('❌ Por favor, ingresa tu correo y contraseña.'); return; }
+          const status = document.getElementById('loginStatus');
+          if (!correo || !pwd) {
+            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
+            status.textContent = 'Ingresa tu correo y contraseña.';
+            status.classList.remove('hidden');
+            return;
+          }
           await handleLogin(correo, pwd);
         });
         document.getElementById('goToRegister')?.addEventListener('click', () => { currentView = 'register'; renderApp(); });
