@@ -24,11 +24,10 @@ Cada licencia en `ALMA_Desarrollo` debe guardar aplicación `IPE3 Control Óptic
 
 ### Pasos pendientes antes de producción
 
-1. Configura las propiedades del Apps Script y despliega el Web App.
-2. Copia la URL `/exec` nueva a `apiUrl` en `control-optico-config.js`.
-3. Configura los proveedores Correo/contraseña y Google, además de la verificación de correo en Firebase Authentication. Si la cuenta se creó con Google en NUKLEO360, usa **Continuar con Google** en Control Óptico; si fue creada con correo/contraseña y la clave no funciona, usa **¿Olvidaste tu contraseña?**.
-4. Completa la licencia con el correo del administrador y los enlaces/IDs de ambas hojas; confirma que la cuenta que ejecuta Apps Script puede editarlas. Prueba el login del administrador, el acceso de un empleado activo/inactivo y el bloqueo por pago/vigencia con cuentas de prueba.
-5. Comparte con cada empleado el enlace de su óptica. El empleado crea su cuenta y el administrador activa el mismo correo desde `Usuarios y roles`.
-6. Desactiva los despliegues antiguos de Apps Script. El panel administrativo antiguo sigue apuntando a ellos.
+1. Verifica que el Web App de Control Óptico publicado en la URL de `apiUrl` contenga el `ControlOptico.gs` actualizado. Configura sus propiedades de script y despliega una nueva versión si hace falta.
+2. Configura los proveedores Correo/contraseña y Google, además de la verificación de correo en Firebase Authentication. Si la cuenta se creó con Google en NUKLEO360, usa **Continuar con Google** en Control Óptico; si fue creada con correo/contraseña y la clave no funciona, usa **¿Olvidaste tu contraseña?**.
+3. Completa la licencia con el correo del administrador y los enlaces/IDs de ambas hojas; confirma que la cuenta que ejecuta Apps Script puede editarlas. Prueba el login del administrador, el acceso de un empleado activo/inactivo y el bloqueo por pago/vigencia con cuentas de prueba.
+4. Comparte con cada empleado el enlace de su óptica. El empleado crea su cuenta y el administrador activa el mismo correo desde `Usuarios y roles`.
+5. Desactiva los despliegues antiguos de Apps Script. El panel administrativo antiguo sigue apuntando a ellos.
 
-La URL del endpoint está vacía hasta completar el despliegue, por lo que la integración no funcionará en producción todavía. La hoja compartida contiene cuentas antiguas con contraseñas visibles en texto: rótalas y deja de usarlas. No guardes nombres, diagnósticos ni historial clínico en NUKLEO360; allí solo se consultan correo, identificador, IDs de hojas y estado de licencia. Los datos clínicos quedan en la hoja clínica privada de cada óptica.
+La URL del endpoint ya está configurada en `control-optico-config.js`, pero falta confirmar que el despliegue activo y sus propiedades de script correspondan al código actualizado antes de usarlo con cuentas reales. La hoja compartida contiene cuentas antiguas con contraseñas visibles en texto: rótalas y deja de usarlas. No guardes nombres, diagnósticos ni historial clínico en NUKLEO360; allí solo se consultan correo, identificador, IDs de hojas y estado de licencia. Los datos clínicos quedan en la hoja clínica privada de cada óptica.
