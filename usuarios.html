@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usuarios y roles | Control Óptico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script src="./control-optico-config.js"></script>
+  <style>body { font-family: Inter, sans-serif; background: #fbf8ff; }</style>
+</head>
+<body class="min-h-screen text-slate-800">
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+      <div>
+        <p class="text-sm text-slate-500">Control Óptico</p>
+        <h1 class="text-xl font-bold text-violet-800">Usuarios y roles</h1>
+      </div>
+      <a id="dashboardLink" href="dashboard.html" class="text-sm font-semibold text-violet-700 hover:underline">Volver al panel</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 md:p-8 grid lg:grid-cols-[1.2fr_0.8fr] gap-6">
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-lg font-bold">Equipo de la óptica</h2>
+          <p class="text-sm text-slate-500 mt-1">Cada empleado inicia sesión con su propio correo.</p>
+        </div>
+        <button id="newUserButton" type="button" class="rounded-xl bg-violet-700 px-4 py-2.5 text-white font-semibold hover:bg-violet-800">Agregar empleado</button>
+      </div>
+      <div id="usersMessage" class="hidden rounded-xl p-3 mb-4 text-sm" role="status" aria-live="polite"></div>
+      <div id="usersList" class="space-y-3 text-sm text-slate-500" aria-live="polite">Cargando empleados...</div>
+    </section>
+
+    <section class="space-y-6">
+      <form id="userForm" class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-5">
+          <div>
+            <h2 id="formTitle" class="text-lg font-bold">Agregar empleado</h2>
+            <p class="text-sm text-slate-500 mt-1">El permiso se verifica también en el servidor.</p>
+          </div>
+          <button id="clearFormButton" type="button" class="text-sm text-violet-700 font-semibold hover:underline">Limpiar</button>
+        </div>
+        <input id="userId" type="hidden">
+        <div class="space-y-4">
+          <label class="block text-sm font-medium">Nombre
+            <input id="userName" required maxlength="180" autocomplete="name" class="mt-1 w-full rounded-lg border-slate-300" placeholder="Nombre del empleado">
+          </label>
+          <label class="block text-sm font-medium">Correo de acceso
+            <input id="userEmail" type="email" required maxlength="254" autocomplete="email" class="mt-1 w-full rounded-lg border-slate-300" placeholder="empleado@optica.com">
+          </label>
+          <label class="block text-sm font-medium">Sucursal <span class="font-normal text-slate-400">(opcional)</span>
+            <input id="userBranch" maxlength="180" class="mt-1 w-full rounded-lg border-slate-300" placeholder="Sucursal">
+          </label>
+          <fieldset>
+            <legend class="text-sm font-semibold mb-2">Permisos</legend>
+            <div class="space-y-2">
+              <label class="flex gap-2 items-center text-sm"><input id="permissionClinic" type="checkbox" class="rounded border-slate-300 text-violet-700"> Clínica: pacientes e historial operativo</label>
+              <label class="flex gap-2 items-center text-sm"><input id="permissionSales" type="checkbox" class="rounded border-slate-300 text-violet-700"> Ventas</label>
+              <label class="flex gap-2 items-center text-sm"><input id="permissionFinance" type="checkbox" class="rounded border-slate-300 text-violet-700"> Finanzas</label>
+            </div>
+          </fieldset>
+          <label class="block text-sm font-medium">Estado
+            <select id="userStatus" class="mt-1 w-full rounded-lg border-slate-300">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </label>
+        </div>
+        <button id="saveUserButton" type="submit" class="mt-5 w-full rounded-xl bg-violet-700 px-4 py-3 text-white font-semibold hover:bg-violet-800 disabled:opacity-60">Guardar empleado</button>
+      </form>
+
+      <section class="bg-violet-50 border border-violet-100 rounded-2xl p-5">
+        <h2 class="font-bold text-violet-900">Enlace para el equipo</h2>
+        <p class="text-sm text-violet-800 mt-1">Comparte este enlace para que el empleado cree su cuenta. Después, activa su correo desde esta pantalla.</p>
+        <div class="flex gap-2 mt-3">
+          <input id="employeeLink" readonly class="min-w-0 flex-1 rounded-lg border-violet-200 bg-white text-sm">
+          <button id="copyLinkButton" type="button" class="shrink-0 rounded-lg bg-violet-700 px-3 py-2 text-sm text-white font-semibold">Copiar</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="./auth-client.js"></script>
+  <script type="module">
+    const opticaId = new URLSearchParams(location.search).get('cliente') || '';
+    const dashboardLink = document.getElementById('dashboardLink');
+    const employeeLink = document.getElementById('employeeLink');
+    const form = document.getElementById('userForm');
+    const list = document.getElementById('usersList');
+    const message = document.getElementById('usersMessage');
+    let users = [];
+
+    dashboardLink.href = `dashboard.html?cliente=${encodeURIComponent(opticaId)}`;
+    const invite = new URL('login.html', location.href);
+    invite.search = new URLSearchParams({ cliente: opticaId }).toString();
+    employeeLink.value = invite.href;
+
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.className = `rounded-xl p-3 mb-4 text-sm ${isError ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`;
+    }
+
+    function permissionText(value) {
+      return ['si', 'sí', 'true', '1', 'activo', 'yes'].includes(String(value || '').trim().toLowerCase()) ? 'Sí' : 'No';
+    }
+
+    function renderUsers() {
+      if (!users.length) {
+        list.textContent = 'Todavía no hay empleados registrados.';
+        return;
+      }
+      list.innerHTML = users.map(user => `
+        <article class="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-semibold text-slate-800">${escapeHtml(user.name)}</h3>
+              <span class="rounded-full px-2 py-0.5 text-xs ${user.status.toLowerCase() === 'activo' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(user.status || 'Inactivo')}</span>
+            </div>
+            <p class="text-slate-600 break-all">${escapeHtml(user.email)}</p>
+            <p class="text-xs text-slate-500 mt-1">Clínica: ${permissionText(user.clinic)} · Ventas: ${permissionText(user.sales)} · Finanzas: ${permissionText(user.finance)}</p>
+          </div>
+          <button type="button" class="edit-user shrink-0 rounded-lg border border-violet-200 px-3 py-2 text-violet-800 font-semibold hover:bg-violet-50" data-id="${escapeHtml(user.id)}">Editar</button>
+        </article>
+      `).join('');
+      list.querySelectorAll('.edit-user').forEach(button => {
+        button.addEventListener('click', () => editUser(users.find(user => user.id === button.dataset.id)));
+      });
+    }
+
+    function editUser(user) {
+      form.reset();
+      document.getElementById('formTitle').textContent = user ? 'Editar empleado' : 'Agregar empleado';
+      document.getElementById('userId').value = user?.id || '';
+      document.getElementById('userName').value = user?.name || '';
+      document.getElementById('userEmail').value = user?.email || '';
+      document.getElementById('userBranch').value = user?.branch || '';
+      document.getElementById('userStatus').value = user?.status || 'Activo';
+      document.getElementById('permissionClinic').checked = user ? permissionText(user.clinic) === 'Sí' : false;
+      document.getElementById('permissionSales').checked = user ? permissionText(user.sales) === 'Sí' : false;
+      document.getElementById('permissionFinance').checked = user ? permissionText(user.finance) === 'Sí' : false;
+      message.className = 'hidden';
+      document.getElementById('userName').focus();
+    }
+
+    async function loadUsers() {
+      try {
+        await window.ControlOpticoAPIReady;
+        const user = await window.ControlOpticoAuth.getReadyUser();
+        if (!user || !opticaId) {
+          location.replace('login.html');
+          return;
+        }
+        const access = await window.ControlOpticoAPI.request('licenseStatus', { opticaId });
+        if (access.role !== 'admin') {
+          location.replace(`dashboard.html?cliente=${encodeURIComponent(opticaId)}`);
+          return;
+        }
+        const result = await window.ControlOpticoAPI.request('listUsers', { opticaId });
+        if (!Array.isArray(result.users)) throw new Error('El servidor devolvió una lista de usuarios inválida.');
+        users = result.users;
+        renderUsers();
+      } catch (error) {
+        list.textContent = `No se pudieron cargar los empleados: ${error.message}`;
+      }
+    }
+
+    document.getElementById('newUserButton').addEventListener('click', () => editUser());
+    document.getElementById('clearFormButton').addEventListener('click', () => editUser());
+    document.getElementById('copyLinkButton').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(employeeLink.value);
+        showMessage('Enlace copiado. Compártelo con el empleado.');
+      } catch (error) {
+        showMessage(`No se pudo copiar el enlace: ${error.message}`, true);
+      }
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('saveUserButton');
+      button.disabled = true;
+      try {
+        const permissions = {
+          clinic: document.getElementById('permissionClinic').checked,
+          sales: document.getElementById('permissionSales').checked,
+          finance: document.getElementById('permissionFinance').checked,
+        };
+        await window.ControlOpticoAPI.request('saveUser', {
+          opticaId,
+          user: {
+            id: document.getElementById('userId').value,
+            name: document.getElementById('userName').value.trim(),
+            email: document.getElementById('userEmail').value.trim(),
+            branch: document.getElementById('userBranch').value.trim(),
+            status: document.getElementById('userStatus').value,
+            permissions,
+          },
+        });
+        editUser();
+        showMessage('Empleado guardado correctamente.');
+        await loadUsers();
+      } catch (error) {
+        showMessage(`No se pudo guardar el empleado: ${error.message}`, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>

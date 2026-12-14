@@ -6,6 +6,7 @@
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <script src="./control-optico-config.js"></script>
   <style>
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -145,16 +146,16 @@
     <a class="bg-primary-container text-white font-bold rounded-r-full mr-4 px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
       <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span> Dashboard
     </a>
-    <a class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
+    <a data-clinic-only data-page="gestion_paciente.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="gestion_paciente.html">
       <span class="material-symbols-outlined" data-icon="groups">groups</span> Patients
     </a>
-    <a class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
+    <a data-clinic-only class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
       <span class="material-symbols-outlined" data-icon="description">description</span> Clinical History
     </a>
-    <a class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
+    <a data-clinic-only class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
       <span class="material-symbols-outlined" data-icon="medical_services">medical_services</span> Prescriptions
     </a>
-    <a class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
+    <a data-clinic-only data-page="agenda-citas.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="agenda-citas.html">
       <span class="material-symbols-outlined" data-icon="event">event</span> Agenda
     </a>
     <a class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
@@ -162,6 +163,9 @@
     </a>
     <a class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
       <span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span> Inventory
+    </a>
+    <a data-admin-only hidden data-page="usuarios.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="usuarios.html">
+      <span class="material-symbols-outlined">manage_accounts</span> Usuarios y roles
     </a>
   </nav>
 </aside>
@@ -192,7 +196,7 @@
   </section>
 
   <!-- Tarjetas de resumen (datos dinámicos) -->
-  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+  <section data-clinic-only class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
     <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
       <p class="text-label-sm text-on-surface-variant flex items-center gap-xs">
         <span class="material-symbols-outlined text-primary" data-icon="group_add">group_add</span> New Patients
@@ -232,7 +236,7 @@
   </section>
 
   <!-- Sección de inteligencia comercial -->
-  <section class="bento-grid">
+  <section data-sales-only class="bento-grid">
     <div class="col-span-12 lg:col-span-8 bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm flex flex-col gap-lg">
       <div class="flex items-center justify-between">
         <h3 class="text-headline-md font-bold flex items-center gap-sm">
@@ -322,13 +326,17 @@
     <span class="material-symbols-outlined" data-icon="home">home</span>
     <span>Home</span>
   </a>
-  <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="#">
+  <a data-page="gestion_paciente.html" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="gestion_paciente.html">
     <span class="material-symbols-outlined" data-icon="person">person</span>
     <span>Patients</span>
   </a>
-  <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="#">
+  <a data-page="agenda-citas.html" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="agenda-citas.html">
     <span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
     <span>Agenda</span>
+  </a>
+  <a data-admin-only hidden data-page="usuarios.html" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="usuarios.html">
+    <span class="material-symbols-outlined">manage_accounts</span>
+    <span>Usuarios</span>
   </a>
   <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="#">
     <span class="material-symbols-outlined" data-icon="payments">payments</span>
@@ -336,37 +344,50 @@
   </a>
 </nav>
 
-<script>
+<script type="module" src="./auth-client.js"></script>
+<script type="module">
   // ================================================================
   // CONFIGURACIÓN - Cada cliente usa su propia URL de API
   // ================================================================
   const urlParams = new URLSearchParams(window.location.search);
   const opticaId = urlParams.get('cliente') || 'default';
-
-  // 🔑 MAPEO DE CLIENTES A SUS RESPECTIVAS URLS DE API
-  // Cada cliente tiene su propia hoja de cálculo y su propio script
-  const API_URLS = {
-    // Cliente 1 (Óptica GM)
-    'optica_1712345678901': 'https://script.google.com/macros/s/AKfycbxgPwPTWIIB3eGRaLZKCrzqfi_xL_66QlmVXsTC078i4h7g5caafH3ZR9ng4qI6szAH_Q/exec',
-    // Cliente 2 (Nueva óptica) - Reemplaza con la URL que generes
-    'optica_1712345678902': 'https://script.google.com/macros/s/[URL_DEL_CLIENTE_2]/exec',
-    // Cliente por defecto (fallback)
-    'default': 'https://script.google.com/macros/s/AKfycbxgPwPTWIIB3eGRaLZKCrzqfi_xL_66QlmVXsTC078i4h7g5caafH3ZR9ng4qI6szAH_Q/exec'
-  };
-
-  const API_URL = API_URLS[opticaId] || API_URLS['default'];
-
-  console.log(`🔑 Cliente: ${opticaId}`);
-  console.log(`🔗 API URL: ${API_URL}`);
+  document.querySelectorAll('[data-page]').forEach(link => {
+    link.href = `${link.dataset.page}?cliente=${encodeURIComponent(opticaId)}`;
+  });
 
   // ================================================================
   // CARGAR DATOS DEL DASHBOARD
   // ================================================================
   async function loadDashboardData() {
     try {
+      await window.ControlOpticoAPIReady;
+      const user = await window.ControlOpticoAuth.getReadyUser();
+      if (!user || !opticaId || opticaId === 'default') {
+        window.location.replace('login.html');
+        return;
+      }
+      const scope = { opticaId };
+      const access = await window.ControlOpticoAPI.request('licenseStatus', scope);
+      const isAdmin = access.role === 'admin';
+      const canClinic = isAdmin || access.permissions?.clinic === true;
+      const canSales = isAdmin || access.permissions?.sales === true;
+      document.getElementById('clinicRoleHeader').textContent = isAdmin ? 'Administrador' : 'Empleado';
+      document.querySelectorAll('[data-admin-only]').forEach(element => {
+        element.hidden = !isAdmin;
+        element.classList.toggle('hidden', !isAdmin);
+      });
+      document.querySelectorAll('[data-clinic-only]').forEach(element => {
+        element.hidden = !canClinic;
+        element.classList.toggle('hidden', !canClinic);
+      });
+      document.querySelectorAll('[data-sales-only]').forEach(element => {
+        element.hidden = !canSales;
+        element.classList.toggle('hidden', !canSales);
+      });
+
       // 1. Cargar configuración de la óptica (nombre, colores, etc.)
-      const configResponse = await fetch(`${API_URL}?action=get&id=${opticaId}`);
-      const config = await configResponse.json();
+      const configResponse = await window.ControlOpticoAPI.request('getConfig', scope);
+      const config = configResponse.config;
 
       if (config) {
         // Actualizar nombre de la óptica en el header y sidebar
@@ -385,8 +406,10 @@
       }
 
       // 2. Cargar citas para obtener estadísticas
-      const appointmentsResponse = await fetch(`${API_URL}?action=getAppointments&id=${opticaId}`);
-      const citas = await appointmentsResponse.json();
+      const appointmentsResponse = canClinic
+        ? await window.ControlOpticoAPI.request('getAppointments', scope)
+        : { appointments: [] };
+      const citas = appointmentsResponse.appointments;
 
       if (citas && Array.isArray(citas)) {
         // Contar citas por estado
@@ -406,13 +429,17 @@
     } catch (error) {
       console.error('❌ Error al cargar datos del dashboard:', error);
       // Mostrar mensaje de error amigable
-      document.querySelector('main').innerHTML += `
-        <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mt-4">
-          <p class="font-semibold">⚠️ Error de conexión</p>
-          <p class="text-sm">No se pudieron cargar los datos. Verifica tu conexión y que la URL de API sea correcta.</p>
-          <button onclick="location.reload()" class="mt-2 bg-red-600 text-white px-4 py-2 rounded-lg text-sm">Reintentar</button>
-        </div>
-      `;
+      const errorBox = document.createElement('div');
+      errorBox.className = 'bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mt-4';
+      const errorText = document.createElement('p');
+      errorText.className = 'text-sm';
+      errorText.textContent = `No se pudieron cargar los datos: ${error.message}`;
+      const retry = document.createElement('button');
+      retry.className = 'mt-2 bg-red-600 text-white px-4 py-2 rounded-lg text-sm';
+      retry.textContent = 'Reintentar';
+      retry.addEventListener('click', () => location.reload());
+      errorBox.append(errorText, retry);
+      document.querySelector('main').append(errorBox);
     }
   }
 

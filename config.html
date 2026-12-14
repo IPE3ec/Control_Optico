@@ -300,8 +300,8 @@
         <label>Logotipo de la sucursal</label>
         <div class="file-upload-wrapper">
           <span class="material-symbols-outlined file-icon" id="fileIcon">cloud_upload</span>
-          <div class="file-upload-text" id="uploadText">Arrastre su logotipo aquí o <span>búsquelo en su dispositivo</span></div>
-          <input type="file" id="logoFile" accept="image/*">
+          <div class="file-upload-text">La carga de logotipos estará disponible en una próxima versión.</div>
+          <input type="file" id="logoFile" accept="image/*" disabled>
         </div>
         <div class="current-logo" id="currentLogoDisplay">
           <span class="material-symbols-outlined" style="font-size: 16px;">link</span>
@@ -370,11 +370,11 @@
     </div>
   </div>
 
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbz9VmhdZ_O-JIoXywIW_AYzs40bkne5wBK0H1wxQYbAF7hEYzDUnyRzAYv72wCo6KFQFw/exec';
-
+  <script src="./control-optico-config.js"></script>
+  <script type="module" src="./auth-client.js"></script>
+  <script type="module">
     const urlParams = new URLSearchParams(window.location.search);
-    const opticaId = urlParams.get('cliente') || 'default';
+    const opticaId = urlParams.get('cliente') || '';
 
     const form = document.getElementById('configForm');
     const btnSubmit = document.getElementById('btnSubmit');
@@ -383,10 +383,6 @@
     const previewLogo = document.getElementById('previewLogo');
     const previewName = document.getElementById('previewName');
     const previewDoctor = document.getElementById('previewDoctor');
-    const logoUrlText = document.getElementById('logoUrlText');
-    const fileInput = document.getElementById('logoFile');
-    const uploadText = document.getElementById('uploadText');
-    const fileIcon = document.getElementById('fileIcon');
 
     function livePreview() {
       const nombre = document.getElementById('nombre').value;
@@ -408,23 +404,8 @@
     document.getElementById('color_texto').addEventListener('input', livePreview);
     document.getElementById('font_family').addEventListener('change', livePreview);
 
-    fileInput.addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (file) {
-        fileIcon.textContent = "task_alt";
-        fileIcon.style.color = "var(--secondary-brand)";
-        uploadText.innerHTML = `Listo para subir: <strong>${file.name}</strong>`;
-        const reader = new FileReader();
-        reader.onload = function(event) {
-          previewLogo.src = event.target.result;
-          previewLogo.style.display = 'inline';
-        }
-        reader.readAsDataURL(file);
-      }
-    });
-
     function showMessage(text, type) {
-      message.innerHTML = text;
+      message.textContent = text;
       message.style.display = 'flex';
       if(type === 'success') {
         message.style.backgroundColor = '#ecfdf5';
@@ -443,20 +424,19 @@
 
     async function loadConfig() {
       try {
-        const res = await fetch(`${API_URL}?action=get&id=${opticaId}`);
-        const config = await res.json();
+        await window.ControlOpticoAPIReady;
+        const user = await window.ControlOpticoAuth.getReadyUser();
+        if (!user || !opticaId) {
+          window.location.replace('login.html');
+          return;
+        }
+        const result = await window.ControlOpticoAPI.request('getConfig', { opticaId });
+        const config = result.config;
         if (config) {
           document.getElementById('nombre').value = config.nombre_optica || '';
           document.getElementById('nombre_doctor').value = config.nombre_doctor || '';
 
-          if (config.logo_url) {
-            logoUrlText.innerHTML = `<a href="${config.logo_url}" target="_blank">Ver logo guardado</a>`;
-            previewLogo.src = config.logo_url;
-            previewLogo.style.display = 'inline';
-          } else {
-            logoUrlText.textContent = 'Ninguno';
-            previewLogo.style.display = 'none';
-          }
+          previewLogo.style.display = 'none';
 
           document.getElementById('primary').value = config.primary || '#7B2FBE';
           document.getElementById('secondary').value = config.secondary || '#2E7D32';
@@ -469,7 +449,7 @@
           livePreview();
         }
       } catch (error) {
-        console.error('Error al cargar la configuración inicial:', error);
+        showMessage('No se pudo cargar la configuración: ' + error.message, 'error');
       }
     }
 
@@ -491,50 +471,10 @@
         font_family: document.getElementById('font_family').value,
       };
 
-      const file = fileInput.files[0];
-
       try {
-        if (file) {
-          if (!opticaId) throw new Error('ID de óptica no definido.');
-          const formData = new FormData();
-          formData.append('action', 'upload_logo');
-          formData.append('id', opticaId);
-          formData.append('logo', file);
-
-          const uploadUrl = API_URL + '?id=' + encodeURIComponent(opticaId) + '&action=upload_logo';
-          const uploadRes = await fetch(uploadUrl, { method: 'POST', body: formData });
-
-          if (!uploadRes.ok) {
-            const errorText = await uploadRes.text();
-            throw new Error(`Error en el servidor: ${uploadRes.status}`);
-          }
-
-          const uploadResult = await uploadRes.json();
-          if (uploadResult.success) {
-            configData.logo_url = uploadResult.url;
-          } else {
-            throw new Error(uploadResult.error || 'Error al subir el logo');
-          }
-        }
-
-        const params = new URLSearchParams({
-          action: 'set',
-          id: opticaId,
-          colors: JSON.stringify(configData)
-        });
-        const configRes = await fetch(`${API_URL}?${params.toString()}`);
-        const configResult = await configRes.json();
-
-        if (configResult.success) {
-          showMessage('¡Configuración guardada de forma segura!', 'success');
-          fileIcon.textContent = "cloud_upload";
-          fileIcon.style.color = "var(--text-muted)";
-          uploadText.innerHTML = `Arrastre su logotipo aquí o <span>búsquelo en su dispositivo</span>`;
-          fileInput.value = '';
-          loadConfig();
-        } else {
-          throw new Error(configResult.error || 'Error al guardar configuración');
-        }
+        await window.ControlOpticoAPI.request('setConfig', { opticaId, config: configData });
+        showMessage('¡Configuración guardada de forma segura!', 'success');
+        await loadConfig();
       } catch (error) {
         showMessage('Hubo un inconveniente: ' + error.message, 'error');
       } finally {
