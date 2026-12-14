@@ -10,8 +10,18 @@ function doPost(request) {
     if (!body || body.length > 30000) throw new Error("Solicitud vacía o demasiado grande.");
     const data = JSON.parse(body);
     const identity = verifyControlOpticoIdentity_(data.idToken);
-    const license = getControlOpticoLicense_(identity.email, data.opticaId || "");
+    const action = String(data.action || "");
+    const opticaId = String(data.opticaId || "").trim();
+    const license = getControlOpticoLicense_(identity.email, opticaId);
     if (!license.licensed) {
+      if (action === "licenseStatus" && license.reason === "not_found" && !opticaId) {
+        requestControlOpticoOpticaAccess_(identity.email, identity.name);
+        return jsonOutput_({
+          success: false,
+          reason: "optica_request_pending",
+          message: "Tu solicitud de registro de óptica se envió a NUKLEO360 para revisión del superadministrador.",
+        });
+      }
       return jsonOutput_({
         success: false,
         licensed: false,
@@ -20,7 +30,6 @@ function doPost(request) {
       });
     }
 
-    const action = String(data.action || "");
     const operationsSpreadsheet = SpreadsheetApp.openById(license.operationsSpreadsheetId);
     const access = getControlOpticoUserAccess_(operationsSpreadsheet, identity.email, license.adminEmail);
     if (!access.authorized) {
@@ -88,7 +97,11 @@ function verifyControlOpticoIdentity_(idToken) {
   if (!user || !user.localId || !user.email || user.emailVerified !== true || user.disabled === true) {
     throw new Error("La cuenta debe estar activa y tener el correo verificado.");
   }
-  return { uid: user.localId, email: String(user.email).trim().toLowerCase() };
+  return {
+    uid: user.localId,
+    email: String(user.email).trim().toLowerCase(),
+    name: String(user.displayName || "").trim(),
+  };
 }
 
 function getControlOpticoLicense_(email, opticaId) {
@@ -114,6 +127,31 @@ function getControlOpticoLicense_(email, opticaId) {
   if (response.getResponseCode() >= 300) throw new Error("No se pudo consultar la licencia en NUKLEO360.");
   const result = JSON.parse(response.getContentText() || "{}");
   if (!result.success) throw new Error(result.message || "NUKLEO360 no pudo validar la licencia.");
+  return result;
+}
+
+function requestControlOpticoOpticaAccess_(email, name) {
+  const properties = PropertiesService.getScriptProperties();
+  const apiUrl = String(properties.getProperty("NUKLEO_API_URL") || "").trim();
+  const secret = String(properties.getProperty("CONTROL_OPTICO_LICENSE_SECRET") || "");
+  if (!apiUrl || secret.length < 32) {
+    throw new Error("El servicio de solicitudes de NUKLEO360 no está configurado.");
+  }
+  const response = UrlFetchApp.fetch(apiUrl, {
+    method: "post",
+    contentType: "text/plain;charset=utf-8",
+    payload: JSON.stringify({
+      type: "controlOpticoLicense",
+      action: "requestOpticaAccess",
+      secret: secret,
+      email: email,
+      name: name,
+    }),
+    muteHttpExceptions: true,
+  });
+  if (response.getResponseCode() >= 300) throw new Error("No se pudo enviar la solicitud a NUKLEO360.");
+  const result = JSON.parse(response.getContentText() || "{}");
+  if (!result.success) throw new Error(result.message || "NUKLEO360 no pudo registrar la solicitud.");
   return result;
 }
 
@@ -189,6 +227,7 @@ function controlOpticoLicenseMessage_(reason) {
     drive_folder_missing: "La licencia no tiene una carpeta clínica configurada.",
     spreadsheets_missing: "La licencia no tiene configuradas las hojas clínicas y operativas.",
     user_not_authorized: "El administrador de la óptica debe activar tu correo en Usuarios y Roles.",
+    optica_request_pending: "Tu solicitud de registro de óptica se envió a NUKLEO360 para revisión del superadministrador.",
   };
   return messages[reason] || "No se pudo validar la licencia.";
 }

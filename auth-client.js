@@ -29,6 +29,14 @@ window.ControlOpticoAPIReady = (async () => {
     signIn(email, password) {
       return authSdk.signInWithEmailAndPassword(auth, email, password);
     },
+    signInWithGoogle() {
+      const provider = new authSdk.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      return authSdk.signInWithPopup(auth, provider);
+    },
+    sendPasswordReset(email) {
+      return authSdk.sendPasswordResetEmail(auth, email);
+    },
     async signUp(email, password, displayName) {
       const credential = await authSdk.createUserWithEmailAndPassword(auth, email, password);
       if (displayName) await authSdk.updateProfile(credential.user, { displayName });

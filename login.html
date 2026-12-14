@@ -75,6 +75,19 @@
       window.location.href = `dashboard.html?cliente=${opticaId}`;
     }
 
+    function loginErrorMessage(error) {
+      const messages = {
+        'auth/invalid-credential': 'No coincide el correo y la contraseña. Si creaste la cuenta con Google, usa «Continuar con Google»; si olvidaste la clave, solicita un restablecimiento.',
+        'auth/wrong-password': 'La contraseña no coincide. Usa «¿Olvidaste tu contraseña?» para restablecerla.',
+        'auth/user-not-found': 'No encontramos esa cuenta. Revisa el correo o regístrate.',
+        'auth/popup-blocked': 'El navegador bloqueó Google. Permite ventanas emergentes y vuelve a intentarlo.',
+        'auth/popup-closed-by-user': 'Se cerró la ventana de Google antes de terminar el acceso.',
+        'auth/operation-not-allowed': 'El acceso con Google no está habilitado en Firebase.',
+        'auth/unauthorized-domain': 'Firebase no autoriza este dominio. Añade ipe3ec.github.io en los dominios autorizados.',
+      };
+      return messages[error?.code] || error?.message || 'No se pudo completar el acceso.';
+    }
+
     // ================================================================
     // RENDERS DE VISTAS
     // ================================================================
@@ -102,6 +115,11 @@
               <span class="material-symbols-outlined text-lg" aria-hidden="true">login</span>
               <span>Acceder al Sistema</span>
             </button>
+            <button id="googleLoginBtn" type="button" class="w-full border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-[#424242] py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">account_circle</span>
+              <span>Continuar con Google</span>
+            </button>
+            <button id="resetPasswordBtn" type="button" class="w-full text-sm text-[#0288D1] font-semibold hover:underline">¿Olvidaste tu contraseña?</button>
             <div class="border-t border-gray-100 my-6 pt-5 text-center">
               <p class="text-sm text-gray-500">¿Eres empleado nuevo? <button id="goToRegister" type="button" class="text-[#0288D1] font-bold hover:underline ml-0.5">Crea tu cuenta</button></p>
             </div>
@@ -114,11 +132,11 @@
       return `
         <div class="animate-fade-up">
           <h2 class="text-2xl font-bold text-[#424242] tracking-tight">📝 Registro de Usuario</h2>
-          <p class="text-gray-400 text-sm mt-1 mb-5">Crea tu cuenta personal. El administrador de tu óptica debe agregar y activar tu correo en Control Óptico.</p>
+          <p class="text-gray-400 text-sm mt-1 mb-5">Crea una cuenta con correo verificado. Si tu óptica ya tiene licencia, su administrador debe activar tu correo; si eres responsable de una óptica nueva, inicia sesión después de verificarlo para enviar la solicitud a NUKLEO360.</p>
           <div class="space-y-4">
             <div>
-              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Nombre del especialista</label>
-              <input id="regDoctor" autocomplete="name" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Ej: Dra. Ana Gómez">
+              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Nombre del responsable</label>
+              <input id="regDoctor" autocomplete="name" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Ej: Ana Gómez">
             </div>
             <div>
               <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Correo electrónico *</label>
@@ -155,6 +173,34 @@
     // ================================================================
     // MANEJO DE LOGIN
     // ================================================================
+    async function finishSignIn(user) {
+      if (!user.emailVerified) {
+        await window.ControlOpticoAuth.sendVerification(user);
+        await window.ControlOpticoAuth.signOut();
+        throw new Error('Verifica tu correo electrónico. Enviamos un nuevo enlace de verificación.');
+      }
+      const scope = currentOpticaId ? { opticaId: currentOpticaId } : {};
+      const result = await window.ControlOpticoAPI.request('licenseStatus', scope);
+      currentOpticaId = result.opticaId;
+      if (!currentOpticaId) throw new Error('La licencia no tiene una óptica asociada. Contacta al administrador.');
+      redirectToDashboard(currentOpticaId);
+    }
+
+    function handleLoginError(error) {
+      if (['not_found', 'multiple_licenses', 'inactive', 'payment_pending', 'invalid_dates', 'not_yet_valid', 'expired', 'drive_folder_missing', 'spreadsheets_missing', 'user_not_authorized', 'optica_request_pending'].includes(error.code)) {
+        currentAccessMessage = error.message;
+        currentView = 'pending';
+        renderApp();
+      } else {
+        const status = document.getElementById('loginStatus');
+        if (status) {
+          status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
+          status.textContent = loginErrorMessage(error);
+          status.classList.remove('hidden');
+        }
+      }
+    }
+
     async function handleLogin(correo, password) {
       const button = document.getElementById('doLoginBtn');
       const status = document.getElementById('loginStatus');
@@ -170,30 +216,28 @@
       try {
         await window.ControlOpticoAPIReady;
         const credential = await window.ControlOpticoAuth.signIn(correo, password);
-        if (!credential.user.emailVerified) {
-          await window.ControlOpticoAuth.sendVerification(credential.user);
-          await window.ControlOpticoAuth.signOut();
-          throw new Error('Verifica tu correo electrónico. Enviamos un nuevo enlace de verificación.');
-        }
-        const scope = currentOpticaId ? { opticaId: currentOpticaId } : {};
-        const result = await window.ControlOpticoAPI.request('licenseStatus', scope);
-        currentOpticaId = result.opticaId;
-        if (!currentOpticaId) throw new Error('La licencia no tiene una óptica asociada. Contacta al administrador.');
-        redirectToDashboard(currentOpticaId);
+        await finishSignIn(credential.user);
       } catch (err) {
-        if (['not_found', 'multiple_licenses', 'inactive', 'payment_pending', 'invalid_dates', 'not_yet_valid', 'expired', 'drive_folder_missing', 'spreadsheets_missing', 'user_not_authorized'].includes(err.code)) {
-          currentAccessMessage = err.message;
-          currentView = 'pending';
-          renderApp();
-        } else if (status) {
-          status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
-          status.textContent = err.message || 'No se pudo iniciar sesión.';
-        }
+        handleLoginError(err);
       } finally {
         if (button && document.body.contains(button)) {
           button.disabled = false;
           button.querySelector('span:last-child').textContent = 'Acceder al Sistema';
         }
+      }
+    }
+
+    async function handleGoogleLogin() {
+      const button = document.getElementById('googleLoginBtn');
+      if (button) button.disabled = true;
+      try {
+        await window.ControlOpticoAPIReady;
+        const credential = await window.ControlOpticoAuth.signInWithGoogle();
+        await finishSignIn(credential.user);
+      } catch (error) {
+        handleLoginError(error);
+      } finally {
+        if (button && document.body.contains(button)) button.disabled = false;
       }
     }
 
@@ -230,6 +274,30 @@
           await handleLogin(correo, pwd);
         });
         document.getElementById('goToRegister')?.addEventListener('click', () => { currentView = 'register'; renderApp(); });
+        document.getElementById('googleLoginBtn')?.addEventListener('click', handleGoogleLogin);
+        document.getElementById('resetPasswordBtn')?.addEventListener('click', async () => {
+          const email = document.getElementById('loginEmail').value.trim();
+          const emailInput = document.getElementById('loginEmail');
+          const status = document.getElementById('loginStatus');
+          if (!email || !emailInput.checkValidity()) {
+            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
+            status.textContent = 'Escribe un correo válido para enviarte el enlace de recuperación.';
+            status.classList.remove('hidden');
+            emailInput.focus();
+            return;
+          }
+          try {
+            await window.ControlOpticoAPIReady;
+            await window.ControlOpticoAuth.sendPasswordReset(email);
+            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-emerald-50 text-emerald-700';
+            status.textContent = 'Si existe una cuenta con ese correo, recibirás un enlace para restablecer la contraseña.';
+            status.classList.remove('hidden');
+          } catch (error) {
+            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
+            status.textContent = loginErrorMessage(error);
+            status.classList.remove('hidden');
+          }
+        });
       }
       else if (currentView === 'register') {
         const regBtn = document.getElementById('doRegisterBtn');
@@ -247,7 +315,7 @@
             await window.ControlOpticoAPIReady;
             await window.ControlOpticoAuth.signUp(correo, password, doctor);
             await window.ControlOpticoAuth.signOut();
-            alert('Cuenta creada. Verifica tu correo y pide al administrador de tu óptica que active tu usuario en Control Óptico.');
+            alert('Cuenta creada. Verifica el correo y luego inicia sesión. Si la óptica aún no tiene licencia, NUKLEO360 recibirá una solicitud para revisión.');
             currentView = 'login';
             renderApp();
           } catch (error) {
