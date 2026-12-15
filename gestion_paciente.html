@@ -6,8 +6,8 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./theme.css"/>
-<script src="./theme.js"></script>
+<link rel="stylesheet" href="./theme.css?v=8"/>
+<script src="./theme.js?v=8"></script>
 <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
@@ -255,9 +255,9 @@
   </form>
 </dialog>
 <script src="./control-optico-config.js?v=5"></script>
-<script type="module" src="./auth-client.js"></script>
-<script src="./module-access.js"></script>
-<script src="./patient-filters.js"></script>
+<script type="module" src="./auth-client.js?v=8"></script>
+<script src="./module-access.js?v=8"></script>
+<script src="./patient-filters.js?v=8"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
   const moduleReady = window.initializeOpticalModule('clinic');

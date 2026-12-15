@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="./control-optico-config.js?v=5"></script>
-  <link rel="stylesheet" href="./theme.css">
-  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./theme.css?v=8">
+  <script src="./theme.js?v=8"></script>
   <style>
     body { 
       font-family: 'Plus Jakarta Sans', sans-serif; 
@@ -60,7 +60,7 @@
     <div id="appContent" class="p-8"></div>
   </div>
 
-  <script type="module" src="./auth-client.js"></script>
+  <script type="module" src="./auth-client.js?v=8"></script>
   <script type="module">
     let currentView = 'login';
     let currentOpticaId = new URLSearchParams(location.search).get('cliente') || '';
