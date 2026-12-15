@@ -288,3 +288,13 @@ test("the clinical form exposes every field validated and stored by the backend"
     assert.match(html, new RegExp(`id="${fieldId}"`), `${fieldId} should be rendered in the form`);
   }
 });
+
+test("the clinical history page loads real patient data instead of embedding sample records", () => {
+  const history = fs.readFileSync(path.join(__dirname, "..", "historia_clinica.html"), "utf8");
+  const patients = fs.readFileSync(path.join(__dirname, "..", "gestion_paciente.html"), "utf8");
+
+  assert.match(history, /ControlOpticoAPI\.request\('getPatient', \{ opticaId, id: patientId \}\)/);
+  assert.match(history, /gestion_paciente\.html\?cliente=.*&id=/);
+  assert.match(patients, /historia_clinica\.html\?cliente=.*&id=/);
+  assert.doesNotMatch(history, /Elena Rodríguez|GM-8829|\+52 55 1234 5678|20\/50/);
+});

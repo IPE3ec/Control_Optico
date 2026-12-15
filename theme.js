@@ -23,7 +23,7 @@
       themeColor.name = "theme-color";
       document.head.append(themeColor);
     }
-    themeColor.content = theme === "dark" ? "#0f172a" : "#7B2FBE";
+    themeColor.content = theme === "dark" ? "#0f172a" : "#00685E";
 
     const button = document.getElementById("themeToggle");
     if (button) {

@@ -6,8 +6,8 @@
   <title>Configurar Óptica | Panel de Control</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link rel="stylesheet" href="./theme.css?v=11">
-  <script src="./theme.js?v=8"></script>
+  <link rel="stylesheet" href="./theme.css?v=13">
+  <script src="./theme.js?v=9"></script>
   
   <style>
     :root {
@@ -18,10 +18,10 @@
       --border-color: #e4e4e7;
       
       /* Colores Corporativos Requeridos */
-      --primary-brand: #7B2FBE;
-      --primary-hover: #63229e;
-      --secondary-brand: #2E7D32;
-      --tertiary-brand: #0288D1;
+      --primary-brand: #00685E;
+      --primary-hover: #00544e;
+      --secondary-brand: #8C3D99;
+      --tertiary-brand: #0369A1;
       --neutral-brand: #424242;
     }
 
@@ -316,15 +316,15 @@
       <div class="colors-grid">
         <div class="color-card">
           <label for="primary">Primario</label>
-          <div class="color-picker-wrapper"><input type="color" id="primary" value="#7B2FBE"></div>
+          <div class="color-picker-wrapper"><input type="color" id="primary" value="#00685E"></div>
         </div>
         <div class="color-card">
           <label for="secondary">Secundario</label>
-          <div class="color-picker-wrapper"><input type="color" id="secondary" value="#2E7D32"></div>
+          <div class="color-picker-wrapper"><input type="color" id="secondary" value="#8C3D99"></div>
         </div>
         <div class="color-card">
           <label for="tertiary">Terciario</label>
-          <div class="color-picker-wrapper"><input type="color" id="tertiary" value="#0288D1"></div>
+          <div class="color-picker-wrapper"><input type="color" id="tertiary" value="#0369A1"></div>
         </div>
         <div class="color-card">
           <label for="neutral">Neutral</label>
@@ -372,8 +372,8 @@
     </div>
   </div>
 
-  <script src="./control-optico-config.js?v=6"></script>
-  <script type="module" src="./auth-client.js?v=8"></script>
+  <script src="./control-optico-config.js?v=8"></script>
+  <script type="module" src="./auth-client.js?v=9"></script>
   <script type="module">
     const urlParams = new URLSearchParams(window.location.search);
     const opticaId = urlParams.get('cliente') || '';
@@ -441,9 +441,9 @@
 
           previewLogo.style.display = 'none';
 
-          document.getElementById('primary').value = config.primary || '#7B2FBE';
-          document.getElementById('secondary').value = config.secondary || '#2E7D32';
-          document.getElementById('tertiary').value = config.tertiary || '#0288D1';
+          document.getElementById('primary').value = config.primary || '#00685E';
+          document.getElementById('secondary').value = config.secondary || '#8C3D99';
+          document.getElementById('tertiary').value = config.tertiary || '#0369A1';
           document.getElementById('neutral').value = config.neutral || '#424242';
           document.getElementById('color_texto').value = config.color_texto || '#FFFFFF';
           document.getElementById('color_fondo').value = config.color_fondo || '#424242';

@@ -1,423 +1,178 @@
 <!DOCTYPE html>
-
-<html class="light" lang="es"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Historia Clínica - Ópticas GM</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./theme.css?v=11"/>
-<script src="./theme.js?v=8"></script>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "tertiary-fixed-dim": "#96ccff",
-                        "error": "#ba1a1a",
-                        "secondary-fixed-dim": "#88d982",
-                        "tertiary-fixed": "#cee5ff",
-                        "on-tertiary": "#ffffff",
-                        "on-secondary": "#ffffff",
-                        "inverse-primary": "#deb7ff",
-                        "surface-tint": "#8136c4",
-                        "outline": "#7e7384",
-                        "surface-container-highest": "#e4e2e1",
-                        "surface-container": "#f0eded",
-                        "on-error-container": "#93000a",
-                        "surface-bright": "#fbf9f8",
-                        "primary-fixed-dim": "#deb7ff",
-                        "on-tertiary-container": "#a9d4ff",
-                        "on-surface-variant": "#4c4353",
-                        "surface-container-lowest": "#ffffff",
-                        "secondary": "#1b6d24",
-                        "secondary-container": "#a0f399",
-                        "on-tertiary-fixed": "#001d32",
-                        "surface-variant": "#e4e2e1",
-                        "surface-dim": "#dcd9d9",
-                        "tertiary-container": "#005d91",
-                        "surface": "#fbf9f8",
-                        "error-container": "#ffdad6",
-                        "on-primary-fixed-variant": "#6712aa",
-                        "on-surface": "#1b1c1c",
-                        "on-secondary-fixed-variant": "#005312",
-                        "outline-variant": "#cfc2d5",
-                        "inverse-on-surface": "#f2f0f0",
-                        "primary-container": "#7b2fbe",
-                        "primary": "#6204a5",
-                        "primary-fixed": "#f0dbff",
-                        "on-secondary-container": "#217128",
-                        "on-error": "#ffffff",
-                        "on-tertiary-fixed-variant": "#004a75",
-                        "on-primary": "#ffffff",
-                        "secondary-fixed": "#a3f69c",
-                        "inverse-surface": "#303030",
-                        "on-primary-container": "#e4c4ff",
-                        "tertiary": "#00456d",
-                        "surface-container-high": "#eae8e7",
-                        "surface-container-low": "#f5f3f3",
-                        "on-background": "#1b1c1c",
-                        "on-secondary-fixed": "#002204",
-                        "background": "#fbf9f8",
-                        "on-primary-fixed": "#2c0050"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "16px",
-                        "xl": "24px",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "xl": "32px",
-                        "margin-mobile": "16px",
-                        "xs": "4px",
-                        "sm": "8px",
-                        "lg": "24px",
-                        "md": "16px",
-                        "margin-desktop": "48px",
-                        "base": "4px",
-                        "gutter": "20px"
-                    },
-                    "fontFamily": {
-                        "headline-lg": ["Inter"],
-                        "label-md": ["Inter"],
-                        "headline-md": ["Inter"],
-                        "label-sm": ["Inter"],
-                        "headline-lg-mobile": ["Inter"],
-                        "body-md": ["Inter"],
-                        "body-sm": ["Inter"],
-                        "body-lg": ["Inter"],
-                        "display-lg": ["Inter"]
-                    },
-                    "fontSize": {
-                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
-                        "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
-                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
-                        "label-sm": ["12px", {"lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500"}],
-                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
-                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
-                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
-                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
-                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
-                    }
-                },
-            },
-        }
-    </script>
-<style>
-        body { font-family: 'Inter', sans-serif; background-color: #fbf9f8; }
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        .active-tab { border-bottom: 3px solid #6204a5; color: #6204a5; font-weight: 600; }
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
-<style>
-        body {
-            min-height: max(884px, 100dvh);
-        }
-    </style>
+<html class="light" lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00685E">
+  <title>Historia clínica - Control Óptico</title>
+  <link rel="stylesheet" href="./theme.css?v=13">
+  <script src="./theme.js?v=9"></script>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    body { min-height: 100vh; background: #f7faf9; color: #172321; font-family: "Instrument Sans", sans-serif; }
+    .history-shell { width: min(1120px, calc(100% - 2rem)); margin: 2rem auto; }
+    .history-header, .history-section { border: 1px solid #dce7e4; border-radius: 1.25rem; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .05); }
+    .history-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding: 1.5rem; }
+    .history-brand { color: #00685e; font-size: .9rem; font-weight: 700; }
+    h1 { margin: .4rem 0 .25rem; color: #123b36; font-size: clamp(1.5rem, 4vw, 2rem); }
+    .history-subtitle { color: #647875; }
+    .history-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .history-button { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; border: 1px solid #d5e0dd; border-radius: .75rem; background: #f3f7f6; color: #28423e; cursor: pointer; font: inherit; font-weight: 600; padding: .65rem 1rem; text-decoration: none; }
+    .history-button.primary { border-color: #00685e; background: #00685e; color: #fff; }
+    .history-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .history-section { min-width: 0; padding: 1.25rem; }
+    .history-section h2 { margin: 0 0 1rem; color: #00685e; font-size: 1.1rem; }
+    .history-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .history-field { min-width: 0; }
+    .history-field.wide { grid-column: 1 / -1; }
+    .history-label { display: block; margin-bottom: .3rem; color: #647875; font-size: .8rem; font-weight: 600; }
+    .history-value { overflow-wrap: anywhere; white-space: pre-wrap; }
+    .history-value.empty { color: #94a3a0; font-style: italic; }
+    .history-status { margin-top: 1rem; border-radius: .75rem; background: #e7f4f0; color: #24574f; padding: 1rem; }
+    .history-status.error { background: #fff1f0; color: #a43126; }
+    .history-status:empty { display: none; }
+    @media (max-width: 680px) {
+      .history-shell { width: min(100% - 1rem, 1120px); margin: .5rem auto; }
+      .history-header { flex-direction: column; padding: 1rem; }
+      .history-content, .history-fields { grid-template-columns: 1fr; }
+      .history-field.wide { grid-column: auto; }
+      .history-actions, .history-button { width: 100%; }
+    }
+    @media print {
+      .history-actions, .optical-theme-toggle { display: none !important; }
+      .history-shell { width: 100%; margin: 0; }
+      .history-header, .history-section { box-shadow: none; break-inside: avoid; }
+      body { background: #fff; }
+    }
+  </style>
 </head>
-<body class="text-on-surface">
-<!-- Top Navigation (Shell Implementation) -->
-<header class="bg-surface w-full top-0 sticky z-50 border-b border-outline-variant shadow-sm flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16">
-<div class="flex items-center gap-3">
-<span class="material-symbols-outlined text-primary text-headline-md" data-icon="visibility">visibility</span>
-<h1 class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</h1>
-</div>
-<div class="flex items-center gap-4">
-<button class="material-symbols-outlined text-on-surface-variant p-2 rounded-full hover:bg-surface-container-low transition-colors" data-icon="search">search</button>
-<div class="h-10 w-10 rounded-full overflow-hidden border border-outline-variant bg-surface-container-high">
-<img alt="Dr. Practitioner" class="w-full h-full object-cover" data-alt="A professional headshot of a female doctor in a clinical setting, wearing a clean white lab coat and a stethoscope. She has a confident, warm smile, and the background is a blurred, high-end medical office with soft, bright lighting. The style is professional and clinical, emphasizing medical authority and approachability in a modern corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAin-WRqckMVsQ-HfDM_YQVd8lLaO-gGzDmu28ltjzwWYp4cllbVYARFU0XYt9FG2RTRgDpKIOC5OQz3pZcwj58PQW1p01ksV3fohk1bD5OFuf03OOIQ8MHgaPzMEpSnxMQYK5qavibf73yRDDswVEwIvgeGDDUPqPIX5ISYJfJvJC6alYpryAI-mDFPjfNdHREWbmxE6p3J7BAU2pU7c0eLJQj56a-d3ocmvtyOpKxiD5rDchZc3UwM7BiNjRqYw_F1p4n6Pf6JsQ"/>
-</div>
-</div>
-</header>
-<div class="flex min-h-screen">
-<!-- Sidebar (Shell Implementation) -->
-<aside class="hidden md:flex flex-col py-lg h-full w-80 sticky left-0 top-16 bg-surface border-r border-outline-variant shadow-md">
-<nav class="flex flex-col gap-1">
-<a class="text-on-surface-variant hover:bg-surface-container-high px-6 py-3 flex items-center gap-4 transition-colors" href="#">
-<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
-<span class="font-body-md text-body-md">Dashboard</span>
-</a>
-<a class="bg-primary-container text-on-primary-container font-bold rounded-r-full mr-4 px-6 py-3 flex items-center gap-4 transition-colors" href="#">
-<span class="material-symbols-outlined" data-icon="groups">groups</span>
-<span class="font-body-md text-body-md">Patients</span>
-</a>
-<a class="text-on-surface-variant hover:bg-surface-container-high px-6 py-3 flex items-center gap-4 transition-colors" href="#">
-<span class="material-symbols-outlined" data-icon="description">description</span>
-<span class="font-body-md text-body-md">Clinical History</span>
-</a>
-<a class="text-on-surface-variant hover:bg-surface-container-high px-6 py-3 flex items-center gap-4 transition-colors" href="#">
-<span class="material-symbols-outlined" data-icon="medical_services">medical_services</span>
-<span class="font-body-md text-body-md">Prescriptions</span>
-</a>
-<a class="text-on-surface-variant hover:bg-surface-container-high px-6 py-3 flex items-center gap-4 transition-colors" href="#">
-<span class="material-symbols-outlined" data-icon="event">event</span>
-<span class="font-body-md text-body-md">Agenda</span>
-</a>
-<a class="text-on-surface-variant hover:bg-surface-container-high px-6 py-3 flex items-center gap-4 transition-colors" href="#">
-<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
-<span class="font-body-md text-body-md">Billing</span>
-</a>
-</nav>
-</aside>
-<!-- Main Content Area -->
-<main class="flex-1 p-margin-mobile md:p-margin-desktop bg-background pb-32 md:pb-16">
-<!-- Patient Header Card -->
-<section class="bg-surface-container-lowest rounded-lg shadow-sm p-lg border border-outline-variant mb-lg flex flex-col md:flex-row items-center md:items-start gap-6 relative overflow-hidden">
-<div class="absolute top-0 right-0 p-4">
-<span class="bg-primary-container text-on-primary-container text-label-sm font-label-sm px-3 py-1 rounded-full">ID: GM-8829</span>
-</div>
-<div class="w-32 h-32 rounded-xl overflow-hidden border-2 border-primary/20 shadow-md flex-shrink-0">
-<img alt="Patient Photo" class="w-full h-full object-cover" data-alt="A portrait of a middle-aged woman with clear, expressive eyes, looking directly at the camera with a gentle expression. The lighting is natural and bright, highlighting the fine details of her skin and the clarity of her vision. The background is a minimalist, light-toned domestic setting with soft depth of field. The image conveys health and trust in a medical context." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsNvKB-oz8XO7LQoYCNt5LizsmvNg7_Mzjwn7IxwAfjYnCGJpS-YIPGulYYAXeB87yKcMgy0dUXS-VA9wCrOlhOTNquD8BoNfXYE6QHmVYraTgjqWn1qGHmmrx-0ifrllnwBZXxQ_9VRfNHTdzd13pHsW09fTmPkW4LFUgzBNwKBNqG77Ab1adyT346uzkrbM4UbdZJvUTQaTmhPAFs7dcuJngBouIHOBpP6fmEIxcidhXlU0RZL98IfSpQ_mWIppbQXtPmwNVDgM"/>
-</div>
-<div class="flex-1 text-center md:text-left">
-<h2 class="font-headline-lg text-headline-lg text-primary mb-1">Elena Rodríguez Santibáñez</h2>
-<div class="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 text-on-surface-variant">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px]" data-icon="cake">cake</span>
-<span class="font-body-sm text-body-sm">42 años (15/05/1982)</span>
-</div>
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px]" data-icon="phone">phone</span>
-<span class="font-body-sm text-body-sm">+52 55 1234 5678</span>
-</div>
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px]" data-icon="mail">mail</span>
-<span class="font-body-sm text-body-sm">elena.rodriguez@email.com</span>
-</div>
-</div>
-<div class="mt-4 flex flex-wrap gap-2 justify-center md:justify-start">
-<span class="bg-error-container text-on-error-container text-label-sm font-label-sm px-3 py-1 rounded-full flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
-                            Alergia: Penicilina
-                        </span>
-<span class="bg-secondary-container text-on-secondary-container text-label-sm font-label-sm px-3 py-1 rounded-full">Diabetes Tipo 2</span>
-</div>
-</div>
-<div class="flex flex-col gap-2 w-full md:w-auto">
-<button class="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 hover:opacity-90 transition-all active:scale-95">
-<span class="material-symbols-outlined" data-icon="edit">edit</span>
-                        Nueva Consulta
-                    </button>
-<button class="bg-surface-container-high text-on-surface px-6 py-2 rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 border border-outline-variant/30 hover:bg-outline-variant/20 transition-all active:scale-95">
-<span class="material-symbols-outlined" data-icon="print">print</span>
-                        Imprimir Resumen
-                    </button>
-</div>
-</section>
-<!-- Navigation Tabs -->
-<nav class="flex border-b border-outline-variant mb-lg overflow-x-auto scrollbar-hide">
-<button class="px-6 py-3 font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap">Información General</button>
-<button class="px-6 py-3 font-body-md text-body-md active-tab whitespace-nowrap">Historia Clínica</button>
-<button class="px-6 py-3 font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap">Recetas Ópticas</button>
-</nav>
-<!-- Content Grid (Clinical History) -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-<!-- Left Column: Primary Medical Entry -->
-<div class="lg:col-span-8 space-y-gutter">
-<!-- Consultation Header -->
-<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-lg shadow-sm">
-<div class="flex justify-between items-center mb-6">
-<h3 class="font-headline-md text-headline-md text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-primary" data-icon="history_edu">history_edu</span>
-                                Detalles de la Consulta Actual
-                            </h3>
-<span class="text-label-sm font-label-sm text-on-surface-variant">Fecha: 24 Oct, 2023</span>
-</div>
-<!-- Reason for Consultation -->
-<div class="mb-lg">
-<label class="block font-label-md text-label-md text-on-surface-variant mb-2">Motivo de consulta</label>
-<textarea class="w-full bg-background border border-outline-variant rounded-lg p-3 font-body-md text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all h-24" placeholder="Describa el motivo de la visita...">Paciente refiere visión borrosa de lejos en ambos ojos desde hace 3 meses, acompañado de cefaleas ocasionales al final del día laboral.</textarea>
-</div>
-<!-- Medical History -->
-<div class="mb-lg">
-<label class="block font-label-md text-label-md text-on-surface-variant mb-2">Antecedentes Médicos &amp; Oculares</label>
-<textarea class="w-full bg-background border border-outline-variant rounded-lg p-3 font-body-md text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all h-24" placeholder="Antecedentes relevantes...">Antecedentes familiares de glaucoma (padre). Paciente usa lentes de contacto desechables quincenales.</textarea>
-</div>
-<hr class="border-outline-variant mb-lg"/>
-<!-- Clinical Measurements Grid -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
-<!-- Visual Acuity -->
-<div class="space-y-4">
-<h4 class="font-label-md text-label-md text-primary uppercase tracking-wider">Agudeza Visual (AV)</h4>
-<div class="grid grid-cols-3 gap-2 items-center">
-<span class="font-label-sm text-label-sm text-on-surface-variant"></span>
-<span class="text-center font-label-sm text-label-sm text-on-surface-variant">Ojo Derecho</span>
-<span class="text-center font-label-sm text-label-sm text-on-surface-variant">Ojo Izquierdo</span>
-<span class="font-label-sm text-label-sm">Sin Corrección</span>
-<input class="bg-background border border-outline-variant rounded p-2 text-center text-body-sm font-body-sm focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" type="text" value="20/50"/>
-<input class="bg-background border border-outline-variant rounded p-2 text-center text-body-sm font-body-sm focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" type="text" value="20/70"/>
-<span class="font-label-sm text-label-sm">Con Corrección</span>
-<input class="bg-background border border-outline-variant rounded p-2 text-center text-body-sm font-body-sm focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" type="text" value="20/20"/>
-<input class="bg-background border border-outline-variant rounded p-2 text-center text-body-sm font-body-sm focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" type="text" value="20/25"/>
-</div>
-</div>
-<!-- Tonometry -->
-<div class="space-y-4">
-<h4 class="font-label-md text-label-md text-primary uppercase tracking-wider">Tonometría (PIO)</h4>
-<div class="grid grid-cols-2 gap-4">
-<div class="flex flex-col gap-1">
-<label class="text-label-sm font-label-sm text-on-surface-variant">OD (mmHg)</label>
-<div class="relative">
-<input class="w-full bg-background border border-outline-variant rounded-lg p-2 pl-4 text-body-md font-body-md focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" type="text" value="14"/>
-<span class="absolute right-3 top-2 text-on-surface-variant text-label-sm">mmHg</span>
-</div>
-</div>
-<div class="flex flex-col gap-1">
-<label class="text-label-sm font-label-sm text-on-surface-variant">OI (mmHg)</label>
-<div class="relative">
-<input class="w-full bg-background border border-outline-variant rounded-lg p-2 pl-4 text-body-md font-body-md focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" type="text" value="15"/>
-<span class="absolute right-3 top-2 text-on-surface-variant text-label-sm">mmHg</span>
-</div>
-</div>
-</div>
-<div class="p-3 bg-secondary-container text-on-secondary-container text-label-sm font-label-sm rounded-lg flex gap-2 items-start">
-<span class="material-symbols-outlined text-[18px] text-secondary" data-icon="check_circle">check_circle</span>
-                                    Valores normales: 10 - 21 mmHg. El paciente se encuentra en rangos estables.
-                                </div>
-</div>
-</div>
-<!-- Refraction Section -->
-<div class="mt-lg pt-lg border-t border-outline-variant">
-<h4 class="font-label-md text-label-md text-primary uppercase tracking-wider mb-4">Refracción Final</h4>
-<div class="overflow-x-auto">
-<table class="w-full text-left border-collapse">
-<thead>
-<tr class="text-label-sm font-label-sm text-on-surface-variant">
-<th class="pb-2 pr-4"></th>
-<th class="pb-2 px-4 border-l border-outline-variant/30">Esfera (SPH)</th>
-<th class="pb-2 px-4">Cilindro (CYL)</th>
-<th class="pb-2 px-4">Eje (AXIS)</th>
-<th class="pb-2 px-4">Adición (ADD)</th>
-</tr>
-</thead>
-<tbody class="text-body-md">
-<tr class="border-t border-outline-variant/30">
-<td class="py-3 pr-4 font-label-md text-primary">OD</td>
-<td class="py-3 px-4 border-l border-outline-variant/30"><input class="w-20 bg-background border border-outline-variant rounded p-1 text-center" type="text" value="-1.25"/></td>
-<td class="py-3 px-4"><input class="w-20 bg-background border border-outline-variant rounded p-1 text-center" type="text" value="-0.50"/></td>
-<td class="py-3 px-4"><input class="w-20 bg-background border border-outline-variant rounded p-1 text-center" type="text" value="165°"/></td>
-<td class="py-3 px-4"><input class="w-20 bg-background border border-outline-variant rounded p-1 text-center" type="text" value="+1.50"/></td>
-</tr>
-<tr class="border-t border-outline-variant/30">
-<td class="py-3 pr-4 font-label-md text-primary">OI</td>
-<td class="py-3 px-4 border-l border-outline-variant/30"><input class="w-20 bg-background border border-outline-variant rounded p-1 text-center" type="text" value="-1.50"/></td>
-<td class="py-3 px-4"><input class="w-20 bg-background border border-outline-variant rounded p-1 text-center" type="text" value="-0.75"/></td>
-<td class="py-3 px-4"><input class="w-20 bg-background border border-outline-variant rounded p-1 text-center" type="text" value="15°"/></td>
-<td class="py-3 px-4"><input class="w-20 bg-background border border-outline-variant rounded p-1 text-center" type="text" value="+1.50"/></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-<!-- Right Column: Support Modules -->
-<div class="lg:col-span-4 space-y-gutter">
-<!-- Exams & Images Section -->
-<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-lg shadow-sm">
-<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-4 flex items-center gap-2">
-<span class="material-symbols-outlined text-[20px]" data-icon="file_upload">file_upload</span>
-                            Adjuntar Exámenes / Imágenes
-                        </h3>
-<div class="border-2 border-dashed border-outline-variant rounded-xl p-6 flex flex-col items-center justify-center text-center bg-surface-container-low hover:bg-surface-container-high transition-all cursor-pointer group">
-<span class="material-symbols-outlined text-[48px] text-outline group-hover:text-primary transition-colors mb-3" data-icon="add_photo_alternate">add_photo_alternate</span>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Arrastre aquí o haga clic para subir archivos</p>
-<p class="text-[10px] text-outline mt-1 uppercase">JPG, PNG, PDF (Max 10MB)</p>
-</div>
-<div class="mt-lg space-y-3">
-<div class="flex items-center gap-3 p-3 bg-background rounded-lg border border-outline-variant group hover:border-primary transition-colors">
-<div class="w-10 h-10 bg-primary-fixed rounded flex items-center justify-center text-primary">
-<span class="material-symbols-outlined" data-icon="image">image</span>
-</div>
-<div class="flex-1 overflow-hidden">
-<p class="font-label-sm text-label-sm truncate">Retinografia_OCT_2023.jpg</p>
-<p class="text-[10px] text-outline">Subido hace 2 días • 2.4 MB</p>
-</div>
-<button class="material-symbols-outlined text-outline hover:text-error transition-colors" data-icon="delete">delete</button>
-</div>
-<div class="flex items-center gap-3 p-3 bg-background rounded-lg border border-outline-variant group hover:border-primary transition-colors">
-<div class="w-10 h-10 bg-primary-fixed rounded flex items-center justify-center text-primary">
-<span class="material-symbols-outlined" data-icon="picture_as_pdf">picture_as_pdf</span>
-</div>
-<div class="flex-1 overflow-hidden">
-<p class="font-label-sm text-label-sm truncate">Resultados_Lab_Diabetes.pdf</p>
-<p class="text-[10px] text-outline">Subido ayer • 1.1 MB</p>
-</div>
-<button class="material-symbols-outlined text-outline hover:text-error transition-colors" data-icon="delete">delete</button>
-</div>
-</div>
-</div>
-<!-- Clinical Notes & Observation -->
-<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-lg shadow-sm">
-<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-4 flex items-center gap-2">
-<span class="material-symbols-outlined text-[20px]" data-icon="notes">notes</span>
-                            Notas &amp; Observaciones
-                        </h3>
-<textarea class="w-full bg-background border border-outline-variant rounded-lg p-3 font-body-sm text-body-sm focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none h-40" placeholder="Añadir notas internas o instrucciones especiales para el paciente..."></textarea>
-<div class="mt-4 flex items-center gap-2">
-<input class="rounded border-outline-variant text-primary focus:ring-primary" id="urgent" type="checkbox"/>
-<label class="font-label-sm text-label-sm text-on-surface-variant" for="urgent">Marcar como seguimiento urgente</label>
-</div>
-</div>
-<!-- Quick Actions -->
-<div class="flex flex-col gap-3">
-<button class="w-full bg-primary-container text-on-primary-container font-label-md text-label-md py-3 rounded-lg flex items-center justify-center gap-2 shadow-sm hover:brightness-105 active:scale-[0.98] transition-all">
-<span class="material-symbols-outlined" data-icon="save">save</span>
-                            Guardar Cambios
-                        </button>
-<button class="w-full bg-surface-container-highest text-on-surface font-label-md text-label-md py-3 rounded-lg flex items-center justify-center gap-2 border border-outline-variant/30 hover:bg-outline-variant/20 active:scale-[0.98] transition-all">
-<span class="material-symbols-outlined" data-icon="cancel">cancel</span>
-                            Cancelar
-                        </button>
-</div>
-</div>
-</div>
-</main>
-</div>
-<!-- Mobile Navigation Shell -->
-<nav class="md:hidden fixed bottom-0 w-full z-50 bg-surface border-t border-outline-variant shadow-lg flex justify-around items-center h-20 pb-safe px-2">
-<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
-<span class="material-symbols-outlined" data-icon="home">home</span>
-<span class="font-label-sm text-label-sm">Home</span>
-</a>
-<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1" href="#">
-<span class="material-symbols-outlined" data-icon="person">person</span>
-<span class="font-label-sm text-label-sm">Patients</span>
-</a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
-<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
-<span class="font-label-sm text-label-sm">Agenda</span>
-</a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
-<span class="material-symbols-outlined" data-icon="payments">payments</span>
-<span class="font-label-sm text-label-sm">Sales</span>
-</a>
-</nav>
-<script>
-        // Tab switching logic (Conceptual for visual purposes)
-        const tabs = document.querySelectorAll('nav button');
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => t.classList.remove('active-tab', 'text-primary'));
-                tabs.forEach(t => t.classList.add('text-on-surface-variant'));
-                tab.classList.remove('text-on-surface-variant');
-                tab.classList.add('active-tab');
-            });
-        });
+<body>
+  <main class="history-shell">
+    <header class="history-header">
+      <div>
+        <div class="history-brand">CONTROL ÓPTICO · HISTORIA CLÍNICA</div>
+        <h1 id="patientName">Cargando ficha…</h1>
+        <p id="patientSummary" class="history-subtitle">Consultando los datos del paciente.</p>
+      </div>
+      <div class="history-actions">
+        <a id="backToPatients" class="history-button" href="gestion_paciente.html">Pacientes</a>
+        <a id="editPatient" class="history-button primary" href="gestion_paciente.html" hidden>Editar ficha</a>
+        <button id="printHistory" class="history-button" type="button" hidden>Imprimir</button>
+      </div>
+    </header>
+    <div id="historyStatus" class="history-status" role="status" aria-live="polite"></div>
+    <div id="historyContent" class="history-content" aria-live="polite"></div>
+  </main>
+  <script src="./control-optico-config.js?v=8"></script>
+  <script type="module" src="./auth-client.js?v=9"></script>
+  <script src="./module-access.js?v=10"></script>
+  <script src="./patient-filters.js?v=10"></script>
+  <script type="module">
+    const params = new URLSearchParams(location.search);
+    const opticaId = params.get('cliente') || '';
+    const patientId = params.get('id') || '';
+    const status = document.getElementById('historyStatus');
+    const content = document.getElementById('historyContent');
+    const patientName = document.getElementById('patientName');
+    const patientSummary = document.getElementById('patientSummary');
+    const backLink = document.getElementById('backToPatients');
+    const editLink = document.getElementById('editPatient');
+    const printButton = document.getElementById('printHistory');
+    const groups = [
+      { title: 'Datos personales', fields: [
+        ['Identificación', 'identification'], ['Fecha de nacimiento', 'birthDate'],
+        ['Teléfono', 'phone'], ['Correo electrónico', 'email'], ['Dirección', 'address'],
+      ] },
+      { title: 'Antecedentes y consulta', fields: [
+        ['Fecha de consulta', 'consultationDate'], ['Motivo de consulta', 'reasonForVisit', true],
+        ['Antecedentes oculares personales', 'personalOcularHistory', true],
+        ['Antecedentes oculares familiares', 'familyOcularHistory', true],
+        ['Alergias', 'allergies', true], ['Medicamentos', 'medications', true],
+        ['Prescripción previa', 'previousPrescription', true],
+      ] },
+      { title: 'Agudeza visual', fields: [
+        ['Sin corrección · OD', 'acuityUncorrectedOd'], ['Sin corrección · OI', 'acuityUncorrectedOi'],
+        ['Con corrección · OD', 'acuityCorrectedOd'], ['Con corrección · OI', 'acuityCorrectedOi'],
+        ['Presión intraocular · OD (mmHg)', 'intraocularPressureOd'],
+        ['Presión intraocular · OI (mmHg)', 'intraocularPressureOi'],
+      ] },
+      { title: 'Refracción', fields: [
+        ['Esfera · OD', 'sphereOd'], ['Cilindro · OD', 'cylinderOd'], ['Eje · OD', 'axisOd'], ['Adición · OD', 'additionOd'],
+        ['Esfera · OI', 'sphereOi'], ['Cilindro · OI', 'cylinderOi'], ['Eje · OI', 'axisOi'], ['Adición · OI', 'additionOi'],
+      ] },
+      { title: 'Examen optométrico', fields: [
+        ['Segmento anterior', 'anteriorSegment', true], ['Segmento posterior', 'posteriorSegment', true],
+        ['Motilidad y pupilas', 'motilityAndPupils', true], ['Impresión diagnóstica', 'diagnosis', true],
+        ['Plan y prescripción', 'treatmentPlan', true], ['Próximo control', 'followUpDate'],
+        ['Notas adicionales', 'notes', true], ['Historia clínica previa', 'clinicalHistory', true],
+      ] },
+    ];
 
-        // Simple interaction for inputs
-        const inputs = document.querySelectorAll('input, textarea');
-        inputs.forEach(input => {
-            input.addEventListener('focus', () => {
-                input.parentElement.classList.add('border-primary');
-            });
-            input.addEventListener('blur', () => {
-                input.parentElement.classList.remove('border-primary');
-            });
-        });
-    </script>
-</body></html>
+    function showError(message) {
+      status.textContent = message;
+      status.classList.add('error');
+    }
+
+    function displayValue(key, value) {
+      const raw = String(value || '').trim();
+      if (key === 'birthDate' || key === 'consultationDate' || key === 'followUpDate') {
+        const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+      }
+      return raw;
+    }
+
+    function renderPatient(patient) {
+      patientName.textContent = patient.name || 'Paciente';
+      const age = window.calculateOpticalPatientAge(patient.birthDate);
+      const ageLabel = age === null ? '' : ` · ${age} ${age === 1 ? 'año' : 'años'}`;
+      patientSummary.textContent = `Ficha clínica actual${ageLabel}`;
+      editLink.href = `gestion_paciente.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
+      editLink.hidden = false;
+      printButton.hidden = false;
+
+      for (const group of groups) {
+        const section = document.createElement('section');
+        section.className = 'history-section';
+        const heading = document.createElement('h2');
+        heading.textContent = group.title;
+        const fields = document.createElement('div');
+        fields.className = 'history-fields';
+        for (const [label, key, wide] of group.fields) {
+          const field = document.createElement('div');
+          field.className = `history-field${wide ? ' wide' : ''}`;
+          const fieldLabel = document.createElement('span');
+          fieldLabel.className = 'history-label';
+          fieldLabel.textContent = label;
+          const value = document.createElement('div');
+          const text = displayValue(key, patient[key]);
+          value.className = `history-value${text ? '' : ' empty'}`;
+          value.textContent = text || 'No registrado';
+          field.append(fieldLabel, value);
+          fields.append(field);
+        }
+        section.append(heading, fields);
+        content.append(section);
+      }
+      status.textContent = '';
+    }
+
+    backLink.href = `gestion_paciente.html?cliente=${encodeURIComponent(opticaId)}`;
+    printButton.addEventListener('click', () => window.print());
+
+    try {
+      const context = await window.initializeOpticalModule('clinic');
+      if (!context) throw new Error('No se pudo validar el acceso a la óptica.');
+      if (!patientId) throw new Error('Abre esta historia desde una ficha de paciente.');
+      const result = await window.ControlOpticoAPI.request('getPatient', { opticaId, id: patientId });
+      if (!result.patient || result.patient.id !== patientId) throw new Error('No se encontró la ficha del paciente.');
+      renderPatient(result.patient);
+    } catch (error) {
+      showError(`No se pudo cargar la historia clínica: ${error.message}`);
+      patientName.textContent = 'Historia clínica no disponible';
+      patientSummary.textContent = 'Regresa a pacientes e inténtalo nuevamente.';
+      console.error('No se pudo cargar la historia clínica:', error);
+    }
+  </script>
+</body>
+</html>

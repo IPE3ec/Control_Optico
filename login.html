@@ -8,16 +8,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#7B2FBE">
+  <meta name="theme-color" content="#00685E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script src="./control-optico-config.js?v=6"></script>
-  <link rel="stylesheet" href="./theme.css?v=11">
-  <script src="./theme.js?v=8"></script>
+  <script src="./control-optico-config.js?v=8"></script>
+  <link rel="stylesheet" href="./theme.css?v=13">
+  <script src="./theme.js?v=9"></script>
   <style>
     body { 
       font-family: 'Plus Jakarta Sans', sans-serif; 
-      background: radial-gradient(circle at top right, #fafafa 0%, #f3e5f5 100%); 
+      background: radial-gradient(circle at top right, #ffffff 0%, #e7f4f0 100%);
       color: #424242;
     }
     .modal-backdrop { background: rgba(66, 66, 66, 0.5); backdrop-filter: blur(6px); }
@@ -32,7 +32,7 @@
 
     /* Enfoques e inputs basados en la paleta personalizada */
     input, select, textarea, button, .plan-card { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
-    input:focus, select:focus { outline: none; border-color: #7B2FBE; box-shadow: 0 0 0 4px rgba(123, 47, 190, 0.15); }
+    input:focus, select:focus { outline: none; border-color: #00685E; box-shadow: 0 0 0 4px rgba(0, 104, 94, 0.15); }
     
     /* Variables de Texto Neutro */
     .text-neutral-custom { color: #424242; }
@@ -41,17 +41,16 @@
 </head>
 <body class="flex items-center justify-center min-h-screen p-4 antialiased">
 
-  <div class="max-w-md w-full bg-white rounded-[2rem] shadow-2xl shadow-purple-900/5 overflow-hidden border border-gray-100">
-    <!-- Encabezado con degradado del Color Primario (#7B2FBE) -->
-    <div class="bg-gradient-to-br from-[#4a157d] via-[#7B2FBE] to-[#9c4dcc] px-8 py-8 text-white relative overflow-hidden">
+  <div class="max-w-md w-full bg-white rounded-[2rem] shadow-2xl shadow-slate-900/5 overflow-hidden border border-gray-100">
+    <div class="bg-gradient-to-br from-[#00544e] via-[#00685E] to-[#8C3D99] px-8 py-8 text-white relative overflow-hidden">
       <div class="absolute -right-10 -top-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
       <div class="flex items-center gap-3.5 relative z-10">
         <div class="w-12 h-12 rounded-2xl bg-white/12 flex items-center justify-center backdrop-blur-md border border-white/20 shadow-inner">
-          <span class="material-symbols-outlined text-2xl text-purple-100">visibility</span>
+          <span class="material-symbols-outlined text-2xl text-white">visibility</span>
         </div>
         <div>
           <span class="font-extrabold text-2xl tracking-tight block">Control Óptico</span>
-          <p class="text-xs text-purple-100/80 font-medium">Gestión inteligente y profesional de ópticas</p>
+          <p class="text-xs text-white/80 font-medium">Gestión inteligente y profesional de ópticas</p>
         </div>
       </div>
     </div>
@@ -60,7 +59,7 @@
     <div id="appContent" class="p-8"></div>
   </div>
 
-  <script type="module" src="./auth-client.js?v=8"></script>
+  <script type="module" src="./auth-client.js?v=9"></script>
   <script type="module">
     let currentView = 'login';
     let currentOpticaId = new URLSearchParams(location.search).get('cliente') || '';
@@ -114,7 +113,7 @@
               </div>
             </div>
             <p id="loginStatus" class="hidden min-h-5 text-sm text-center rounded-lg px-3 py-2" role="status" aria-live="polite"></p>
-            <button id="doLoginBtn" type="submit" class="w-full bg-[#7B2FBE] hover:bg-[#62219c] disabled:opacity-60 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-purple-600/10 mt-2 active:scale-[0.99]">
+            <button id="doLoginBtn" type="submit" class="w-full bg-[#00685E] hover:bg-[#00544e] disabled:opacity-60 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-teal-900/10 mt-2 active:scale-[0.99]">
               <span class="material-symbols-outlined text-lg" aria-hidden="true">login</span>
               <span>Acceder al Sistema</span>
             </button>
@@ -122,9 +121,9 @@
               <span class="material-symbols-outlined text-lg" aria-hidden="true">account_circle</span>
               <span>Continuar con Google</span>
             </button>
-            <button id="resetPasswordBtn" type="button" class="w-full text-sm text-[#0288D1] font-semibold hover:underline">¿Olvidaste tu contraseña?</button>
+            <button id="resetPasswordBtn" type="button" class="w-full text-sm text-[#00685E] font-semibold hover:underline">¿Olvidaste tu contraseña?</button>
             <div class="border-t border-gray-100 my-6 pt-5 text-center">
-              <p class="text-sm text-gray-500">¿Eres empleado nuevo? <button id="goToRegister" type="button" class="text-[#0288D1] font-bold hover:underline ml-0.5">Crea tu cuenta</button></p>
+              <p class="text-sm text-gray-500">¿Eres empleado nuevo? <button id="goToRegister" type="button" class="text-[#00685E] font-bold hover:underline ml-0.5">Crea tu cuenta</button></p>
             </div>
           </form>
         </div>
@@ -159,10 +158,10 @@
             </div>
           </div>
           <div class="mt-5 space-y-4">
-            <button id="doRegisterBtn" type="button" class="w-full bg-[#7B2FBE] hover:bg-[#62219c] text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-purple-600/10 active:scale-[0.99]">
+            <button id="doRegisterBtn" type="button" class="w-full bg-[#00685E] hover:bg-[#00544e] text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-teal-900/10 active:scale-[0.99]">
               <span class="material-symbols-outlined text-lg">how_to_reg</span> Finalizar Registro
             </button>
-            <p class="text-center text-sm text-slate-500">¿Ya posees una cuenta? <button id="goToLogin" type="button" class="text-[#0288D1] font-bold hover:underline ml-0.5">Inicia sesión</button></p>
+            <p class="text-center text-sm text-slate-500">¿Ya posees una cuenta? <button id="goToLogin" type="button" class="text-[#00685E] font-bold hover:underline ml-0.5">Inicia sesión</button></p>
           </div>
         </div>
       `;
@@ -223,7 +222,7 @@
         button.querySelector('span:last-child').textContent = 'Verificando acceso...';
       }
       if (status) {
-        status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-purple-50 text-[#62219c]';
+        status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-fuchsia-50 text-[#8C3D99]';
         status.textContent = 'Validando tus credenciales...';
         status.classList.remove('hidden');
       }

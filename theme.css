@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap');
+
 :root {
   color-scheme: light;
 }
@@ -46,11 +48,11 @@ html.dark [class~="bg-gray-200"] {
 }
 
 html.dark [class~="bg-primary-container"] {
-  background-color: #3b1b5b !important;
+  background-color: #134e4a !important;
 }
 
 html.dark [class~="bg-secondary-container"] {
-  background-color: #123b2b !important;
+  background-color: #40204a !important;
 }
 
 html.dark [class~="bg-amber-50"] {
@@ -88,11 +90,11 @@ html.dark [class~="text-primary"],
 html.dark [class~="text-violet-700"],
 html.dark [class~="text-violet-800"],
 html.dark [class~="text-violet-900"] {
-  color: #d8b4fe !important;
+  color: #5eead4 !important;
 }
 
 html.dark [class~="text-on-primary-container"] {
-  color: #e9d5ff !important;
+  color: #b3f5ea !important;
 }
 
 html.dark [class~="text-amber-900"],
@@ -162,7 +164,7 @@ html.dark .optical-theme-toggle {
 }
 
 .optical-theme-toggle:focus-visible {
-  outline: 3px solid #a855f7;
+  outline: 3px solid #0f766e;
   outline-offset: 2px;
 }
 
@@ -219,7 +221,7 @@ html.dark :is(
 }
 
 html.dark :is([class~="bg-violet-50"], [class~="bg-purple-50"]) {
-  background-color: #2e1065 !important;
+  background-color: #134e4a !important;
 }
 
 html.dark [class~="bg-error-container"] {
@@ -256,10 +258,10 @@ html.dark body > main > section.rounded-2xl.border {
   width: 2.5rem;
   height: 2.5rem;
   place-items: center;
-  border: 1px solid #e9d5ff;
+  border: 1px solid #bcc9c6;
   border-radius: 50%;
-  background: #f3e8ff;
-  color: #6b21a8;
+  background: #e7f4f0;
+  color: #00685e;
 }
 
 .patient-title-row {
@@ -274,8 +276,8 @@ html.dark body > main > section.rounded-2xl.border {
   display: inline-flex;
   align-items: center;
   border-radius: 9999px;
-  background: #f3e8ff;
-  color: #6b21a8;
+  background: #ffebfb;
+  color: #570066;
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.4rem 0.75rem;
@@ -287,14 +289,14 @@ html.dark body > main > section.rounded-2xl.border {
 }
 
 .patient-filter-bar > button[aria-pressed="true"] {
-  border-color: #7b2fbe;
-  background: #7b2fbe;
+  border-color: #00685e;
+  background: #00685e;
   color: #fff;
 }
 
 .patient-filter-bar > button[aria-pressed="true"]:hover {
-  border-color: #63229e;
-  background: #63229e;
+  border-color: #00544e;
+  background: #00544e;
 }
 
 .patient-filter-bar > button:disabled {
@@ -342,8 +344,8 @@ html.dark body > main > section.rounded-2xl.border {
   flex: 0 0 auto;
   place-items: center;
   border-radius: 1rem;
-  background: #f3e8ff;
-  color: #6b21a8;
+  background: #e7f4f0;
+  color: #00685e;
   font-size: 1.5rem;
 }
 
@@ -379,8 +381,8 @@ html.dark body > main > section.rounded-2xl.border {
 }
 
 .patient-card-action:hover {
-  background: #ede9fe;
-  color: #6b21a8;
+  background: #e7f4f0;
+  color: #00685e;
 }
 
 .patient-empty-state,
@@ -395,7 +397,7 @@ html.dark body > main > section.rounded-2xl.border {
 }
 
 .patient-empty-state .material-symbols-outlined {
-  color: #7e22ce;
+  color: #00685e;
   font-size: 2.25rem;
 }
 
@@ -461,12 +463,17 @@ html.dark body > main > section.rounded-2xl.border {
 }
 
 html.dark .clinic-avatar,
-html.dark .patient-card-avatar,
+html.dark .patient-card-avatar {
+  border-color: #0f766e;
+  background: #134e4a;
+  color: #99f6e4;
+}
+
 html.dark .patient-card-label,
 html.dark .patient-count {
-  border-color: #5b21b6;
-  background: #3b1b5b;
-  color: #e9d5ff;
+  border-color: #6b3a78;
+  background: #40204a;
+  color: #f5d0fe;
 }
 
 html.dark .patient-card,
@@ -492,8 +499,8 @@ html.dark .patient-card-action {
 }
 
 html.dark .patient-card-action:hover {
-  background: #3b1b5b;
-  color: #e9d5ff;
+  background: #134e4a;
+  color: #99f6e4;
 }
 
 html.dark .patient-skeleton-head span,
@@ -591,5 +598,210 @@ html.dark .patient-load-error {
 
   .optical-theme-toggle [data-theme-label] {
     display: none;
+  }
+}
+
+:root {
+  --clinic-primary: #00685e;
+  --clinic-primary-soft: #e7f4f0;
+  --clinic-on-primary-soft: #003731;
+  --clinic-secondary: #8c3d99;
+  --clinic-surface: #f6faf8;
+  --clinic-surface-low: #f0f5f2;
+  --clinic-surface-container: #eaefed;
+  --clinic-outline: #bcc9c6;
+  --clinic-text: #171d1b;
+  --clinic-text-muted: #3d4947;
+}
+
+body {
+  color: var(--clinic-text);
+  font-family: "Instrument Sans", Inter, sans-serif !important;
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined" !important;
+  font-feature-settings: "liga";
+}
+
+h1,
+h2,
+h3,
+h4,
+[class~="font-headline"]:not(.material-symbols-outlined),
+[class~="font-headline-md"]:not(.material-symbols-outlined),
+[class~="font-headline-lg"]:not(.material-symbols-outlined),
+[class~="font-headline-sm"]:not(.material-symbols-outlined) {
+  font-family: "Red Hat Text", "Instrument Sans", sans-serif !important;
+}
+
+[class~="font-mono"],
+input[type="number"] {
+  font-family: "Source Code Pro", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+[class~="bg-primary"] {
+  background-color: var(--clinic-primary) !important;
+}
+
+[class~="text-primary"],
+[class~="hover:text-primary"]:hover {
+  color: var(--clinic-primary) !important;
+}
+
+[class~="border-primary"] {
+  border-color: var(--clinic-primary) !important;
+}
+
+[class~="bg-primary-container"] {
+  background-color: var(--clinic-primary-soft) !important;
+}
+
+[class~="text-on-primary-container"] {
+  color: var(--clinic-on-primary-soft) !important;
+}
+
+[class~="bg-secondary"] {
+  background-color: var(--clinic-secondary) !important;
+}
+
+[class~="text-secondary"] {
+  color: var(--clinic-secondary) !important;
+}
+
+[class~="bg-background"],
+[class~="bg-surface"] {
+  background-color: var(--clinic-surface) !important;
+}
+
+[class~="bg-surface-container-low"] {
+  background-color: var(--clinic-surface-low) !important;
+}
+
+[class~="bg-surface-container"],
+[class~="bg-surface-container-high"] {
+  background-color: var(--clinic-surface-container) !important;
+}
+
+[class~="bg-surface-container-lowest"],
+[class~="bg-white"] {
+  background-color: #fff !important;
+}
+
+[class~="border-outline-variant"] {
+  border-color: var(--clinic-outline) !important;
+}
+
+[class~="text-on-surface"] {
+  color: var(--clinic-text) !important;
+}
+
+[class~="text-on-surface-variant"] {
+  color: var(--clinic-text-muted) !important;
+}
+
+input,
+textarea,
+select {
+  border-color: var(--clinic-outline);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible,
+a:focus-visible {
+  outline-color: var(--clinic-primary);
+}
+
+table thead {
+  background-color: var(--clinic-surface-low);
+}
+
+[class~="text-violet-700"],
+[class~="text-violet-800"],
+[class~="text-violet-900"] {
+  color: var(--clinic-primary) !important;
+}
+
+[class~="bg-violet-700"] {
+  background-color: var(--clinic-primary) !important;
+}
+
+[class~="hover:bg-violet-800"]:hover {
+  background-color: #00544e !important;
+}
+
+[class~="bg-violet-50"] {
+  background-color: var(--clinic-primary-soft) !important;
+}
+
+[class~="border-violet-100"],
+[class~="border-violet-200"],
+[class~="border-violet-300"] {
+  border-color: var(--clinic-outline) !important;
+}
+
+html.dark {
+  --clinic-primary: #59c7b5;
+  --clinic-primary-soft: #17473f;
+  --clinic-on-primary-soft: #d7f5ef;
+  --clinic-secondary: #d6a0dd;
+  --clinic-surface: #0f172a;
+  --clinic-surface-low: #1e293b;
+  --clinic-surface-container: #273449;
+  --clinic-outline: #475569;
+  --clinic-text: #f1f5f9;
+  --clinic-text-muted: #cbd5e1;
+}
+
+html.dark [class~="bg-primary"] {
+  background-color: #00685e !important;
+}
+
+html.dark [class~="text-primary"],
+html.dark [class~="hover:text-primary"]:hover {
+  color: var(--clinic-primary) !important;
+}
+
+html.dark [class~="bg-primary-container"] {
+  background-color: var(--clinic-primary-soft) !important;
+}
+
+html.dark [class~="bg-background"],
+html.dark [class~="bg-surface"] {
+  background-color: var(--clinic-surface) !important;
+}
+
+html.dark [class~="bg-surface-container-low"] {
+  background-color: var(--clinic-surface-low) !important;
+}
+
+html.dark [class~="bg-surface-container"],
+html.dark [class~="bg-surface-container-high"] {
+  background-color: var(--clinic-surface-container) !important;
+}
+
+html.dark [class~="bg-surface-container-lowest"],
+html.dark [class~="bg-white"] {
+  background-color: #111827 !important;
+}
+
+html.dark [class~="border-outline-variant"] {
+  border-color: var(--clinic-outline) !important;
+}
+
+@media (min-width: 1024px) {
+  body[class~="md:pl-80"] {
+    padding-left: 15rem !important;
+  }
+
+  body > aside[class~="w-80"] {
+    width: 15rem !important;
+  }
+
+  body > main[class~="md:p-margin-desktop"] {
+    padding: 1.5rem !important;
   }
 }

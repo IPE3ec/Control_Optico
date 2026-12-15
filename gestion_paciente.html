@@ -6,29 +6,29 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./theme.css?v=11"/>
-<script src="./theme.js?v=8"></script>
+<link rel="stylesheet" href="./theme.css?v=13"/>
+<script src="./theme.js?v=9"></script>
 <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     "colors": {
-                        "primary": "#7B2FBE",
-                        "primary-container": "#F3E5F5",
-                        "on-primary-container": "#4A148C",
-                        "secondary": "#2E7D32",
-                        "secondary-container": "#E8F5E9",
-                        "on-secondary-container": "#1B5E20",
+                        "primary": "#00685E",
+                        "primary-container": "#E7F4F0",
+                        "on-primary-container": "#003731",
+                        "secondary": "#8C3D99",
+                        "secondary-container": "#FFEBFB",
+                        "on-secondary-container": "#570066",
                         "tertiary-fixed": "#e0e3e6",
-                        "on-primary-fixed": "#1e003c",
+                        "on-primary-fixed": "#002f2a",
                         "tertiary-container": "#55595c",
-                        "secondary-fixed-dim": "#a5d6a7",
+                        "secondary-fixed-dim": "#e9b5ef",
                         "tertiary-fixed-dim": "#c4c7ca",
                         "on-surface": "#181c20",
                         "surface-dim": "#d7dadf",
                         "on-error": "#ffffff",
-                        "on-primary-fixed-variant": "#6200ea",
+                        "on-primary-fixed-variant": "#00544e",
                         "outline": "#727784",
                         "on-tertiary": "#ffffff",
                         "inverse-surface": "#2d3135",
@@ -36,32 +36,32 @@
                         "on-secondary": "#ffffff",
                         "on-surface-variant": "#424752",
                         "background": "#f7f9ff",
-                        "on-secondary-fixed": "#002107",
+                        "on-secondary-fixed": "#3c0049",
                         "surface-container-highest": "#e0e3e8",
                         "surface-variant": "#e0e3e8",
                         "on-tertiary-container": "#ccd0d3",
                         "surface-container-high": "#e5e8ee",
                         "error": "#ba1a1a",
-                        "primary-fixed-dim": "#d1bcff",
-                        "on-secondary-fixed-variant": "#1b5e20",
+                        "primary-fixed-dim": "#b3dfd7",
+                        "on-secondary-fixed-variant": "#6b3a78",
                         "on-error-container": "#93000a",
                         "on-primary": "#ffffff",
                         "on-background": "#181c20",
                         "surface-bright": "#f7f9ff",
-                        "on-primary-container": "#2a005e",
+                        "on-primary-container": "#003731",
                         "inverse-on-surface": "#eef1f6",
-                        "primary-fixed": "#f3e5f5",
+                        "primary-fixed": "#e7f4f0",
                         "outline-variant": "#c2c6d4",
                         "on-tertiary-fixed": "#181c1e",
-                        "surface-tint": "#7B2FBE",
+                        "surface-tint": "#00685E",
                         "surface-container-lowest": "#ffffff",
                         "surface-container-low": "#f1f4f9",
-                        "inverse-primary": "#d1bcff",
+                        "inverse-primary": "#80d5c7",
                         "tertiary": "#3e4244",
                         "surface-container": "#ebeef3",
                         "surface": "#f7f9ff",
                         "on-tertiary-fixed-variant": "#43474a",
-                        "secondary-fixed": "#c8e6c9"
+                        "secondary-fixed": "#ffebfb"
                     },
                     "borderRadius": {
                         "DEFAULT": "0.25rem",
@@ -341,12 +341,13 @@
     </div>
   </form>
 </dialog>
-<script src="./control-optico-config.js?v=6"></script>
-<script type="module" src="./auth-client.js?v=8"></script>
-<script src="./module-access.js?v=9"></script>
-<script src="./patient-filters.js?v=9"></script>
+<script src="./control-optico-config.js?v=8"></script>
+<script type="module" src="./auth-client.js?v=9"></script>
+<script src="./module-access.js?v=10"></script>
+<script src="./patient-filters.js?v=10"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
+  const requestedPatientId = new URLSearchParams(location.search).get('id') || '';
   const moduleReady = window.initializeOpticalModule('clinic');
   document.querySelectorAll('[data-page]').forEach(link => {
     link.href = `${link.dataset.page}?cliente=${encodeURIComponent(opticaId)}`;
@@ -375,6 +376,7 @@
   let appointmentsLoaded = false;
   let appointmentsRequest = null;
   let activeFilter = 'all';
+  let requestedPatientOpened = false;
 
   function escapeHtml(value) {
     return String(value || '').replace(/[&<>"']/g, char => ({
@@ -438,7 +440,8 @@
           <h3>${escapeHtml(patient.name)}</h3>
           <p>${escapeHtml(patientPhoneLabel(patient))} · ${ageLabel}</p>
         </div>
-        <button type="button" class="edit-patient patient-card-action" data-id="${escapeHtml(patient.id)}" aria-label="Abrir ficha de ${escapeHtml(patient.name)}">Abrir ficha</button>
+        <a class="patient-card-action" href="historia_clinica.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}">Ver historia clínica</a>
+        <button type="button" class="edit-patient patient-card-action" data-id="${escapeHtml(patient.id)}" aria-label="Editar ficha de ${escapeHtml(patient.name)}">Editar ficha</button>
       </article>
     `;
     }).join('');
@@ -509,6 +512,10 @@
       if (!Array.isArray(patientsResult.patients)) throw new Error('El servidor devolvió una lista de pacientes inválida.');
       patients = patientsResult.patients;
       renderPatients();
+      if (requestedPatientId && !requestedPatientOpened) {
+        requestedPatientOpened = true;
+        await openPatient(requestedPatientId);
+      }
     } catch (error) {
       grid.hidden = false;
       grid.setAttribute('aria-busy', 'false');
