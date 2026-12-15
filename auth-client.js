@@ -69,11 +69,16 @@ window.ControlOpticoAPIReady = (async () => {
           idToken: await user.getIdToken(),
         }),
       });
+      const body = await response.text();
       let result;
       try {
-        result = await response.json();
+        result = JSON.parse(body);
       } catch {
-        throw new Error("El Apps Script no devolvió JSON. Verifica su URL y despliegue.");
+        const isHtml = /^\s*(?:<!doctype\s+html|<html)/i.test(body);
+        const message = isHtml
+          ? "El Apps Script devolvió HTML en lugar de JSON. Verifica que la URL /exec corresponda a un despliegue activo y que sus permisos permitan recibir esta solicitud."
+          : "El Apps Script devolvió una respuesta no válida. Verifica su despliegue y vuelve a intentarlo.";
+        throw new Error(`${message} (HTTP ${response.status}).`);
       }
       if (!response.ok || !result.success) {
         const error = new Error(result.message || `Apps Script respondió ${response.status}.`);

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html class="light" lang="pt-br">
+<html class="light" lang="es">
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-  <script src="./control-optico-config.js?v=3"></script>
+  <script src="./control-optico-config.js?v=4"></script>
   <style>
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -143,29 +143,29 @@
     </div>
   </div>
   <nav class="flex-1">
-    <a class="bg-primary-container text-white font-bold rounded-r-full mr-4 px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
+    <a data-page="dashboard.html" class="bg-primary-container text-white font-bold rounded-r-full mr-4 px-4 py-3 flex items-center gap-md transition-colors duration-200" href="dashboard.html">
       <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span> Dashboard
     </a>
     <a data-clinic-only data-page="gestion_paciente.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="gestion_paciente.html">
-      <span class="material-symbols-outlined" data-icon="groups">groups</span> Patients
+      <span class="material-symbols-outlined" data-icon="groups">groups</span> Pacientes
     </a>
-    <a data-clinic-only class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
-      <span class="material-symbols-outlined" data-icon="description">description</span> Clinical History
-    </a>
-    <a data-clinic-only class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
-      <span class="material-symbols-outlined" data-icon="medical_services">medical_services</span> Prescriptions
+    <a data-clinic-only data-page="gestion_paciente.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="gestion_paciente.html">
+      <span class="material-symbols-outlined" data-icon="description">description</span> Historia clínica
     </a>
     <a data-clinic-only data-page="agenda-citas.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="agenda-citas.html">
       <span class="material-symbols-outlined" data-icon="event">event</span> Agenda
     </a>
-    <a class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
-      <span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span> Billing
+    <a data-sales-only data-page="ventas.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="ventas.html">
+      <span class="material-symbols-outlined" data-icon="point_of_sale">point_of_sale</span> Ventas
     </a>
-    <a class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="#">
-      <span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span> Inventory
+    <a data-inventory-only data-page="inventario.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="inventario.html">
+      <span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span> Inventario
+    </a>
+    <a data-finance-only data-page="finanzas.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="finanzas.html">
+      <span class="material-symbols-outlined" data-icon="payments">payments</span> Finanzas
     </a>
     <a data-admin-only hidden data-page="usuarios.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="usuarios.html">
-      <span class="material-symbols-outlined">manage_accounts</span> Usuarios y roles
+      <span class="material-symbols-outlined">manage_accounts</span> Equipo y perfiles
     </a>
   </nav>
 </aside>
@@ -189,158 +189,89 @@
       <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Dashboard Gerencial</h2>
       <p class="text-body-md text-on-surface-variant" id="welcomeMessage">Bem-vindo, Dr. Practitioner. Veja o desempenho da clínica hoje.</p>
     </div>
-    <button class="bg-primary text-white px-lg py-md rounded-xl flex items-center gap-sm hover:opacity-90 transition-all active:scale-95 shadow-md">
+    <a href="https://wa.me/593984016027?text=Hola%2C%20necesito%20ayuda%20con%20Control%20%C3%93ptico." target="_blank" rel="noopener noreferrer" class="bg-primary text-white px-lg py-md rounded-xl flex items-center gap-sm hover:opacity-90 transition-all active:scale-95 shadow-md">
       <span class="material-symbols-outlined" data-icon="campaign">campaign</span>
-      <span class="font-label-md">Send WhatsApp Campaign</span>
-    </button>
+      <span class="font-label-md">Contactar por WhatsApp</span>
+    </a>
   </section>
 
-  <!-- Tarjetas de resumen (datos dinámicos) -->
   <section data-clinic-only class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
     <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
-      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs">
-        <span class="material-symbols-outlined text-primary" data-icon="group_add">group_add</span> New Patients
-      </p>
-      <div class="flex items-end justify-between mt-sm">
-        <h3 class="text-headline-md font-bold" id="newPatientsCount">0</h3>
-        <span class="text-label-sm text-secondary-brand bg-green-100 px-2 py-0.5 rounded-full font-bold">+12%</span>
-      </div>
+      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs"><span class="material-symbols-outlined text-primary">groups</span> Pacientes registrados</p>
+      <h3 class="text-headline-md font-bold mt-sm" id="newPatientsCount">—</h3>
+    </div>
+    <div data-sales-only class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
+      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs"><span class="material-symbols-outlined text-primary">payments</span> Ventas de este mes</p>
+      <h3 class="text-headline-md font-bold mt-sm" id="monthlySales">—</h3>
     </div>
     <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
-      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs">
-        <span class="material-symbols-outlined text-primary" data-icon="payments">payments</span> Monthly Sales
-      </p>
-      <div class="flex items-end justify-between mt-sm">
-        <h3 class="text-headline-md font-bold" id="monthlySales">$0</h3>
-        <span class="text-label-sm text-primary bg-primary-fixed px-2 py-0.5 rounded-full">Target 85%</span>
-      </div>
+      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs"><span class="material-symbols-outlined text-primary">event_available</span> Citas confirmadas o atendidas</p>
+      <h3 class="text-headline-md font-bold mt-sm" id="appointmentsAttended">—</h3>
     </div>
     <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
-      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs">
-        <span class="material-symbols-outlined text-primary" data-icon="event_available">event_available</span> Appointments Attended
-      </p>
-      <div class="flex items-end justify-between mt-sm">
-        <h3 class="text-headline-md font-bold" id="appointmentsAttended">0</h3>
-        <span class="text-label-sm text-on-surface-variant">Today</span>
-      </div>
-    </div>
-    <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
-      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs">
-        <span class="material-symbols-outlined text-error" data-icon="event_busy">event_busy</span> Missed Appointments
-      </p>
-      <div class="flex items-end justify-between mt-sm">
-        <h3 class="text-headline-md font-bold" id="missedAppointments">0</h3>
-        <span class="text-label-sm text-error bg-error-container px-2 py-0.5 rounded-full">-8%</span>
-      </div>
+      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs"><span class="material-symbols-outlined text-error">event_busy</span> Citas canceladas</p>
+      <h3 class="text-headline-md font-bold mt-sm" id="missedAppointments">—</h3>
     </div>
   </section>
 
-  <!-- Sección de inteligencia comercial -->
-  <section data-sales-only class="bento-grid">
-    <div class="col-span-12 lg:col-span-8 bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm flex flex-col gap-lg">
-      <div class="flex items-center justify-between">
-        <h3 class="text-headline-md font-bold flex items-center gap-sm">
-          <span class="material-symbols-outlined text-primary" data-icon="insights">insights</span> Commercial Intelligence
-        </h3>
-        <button class="text-primary font-label-md hover:underline">View All Intelligence</button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
-        <div class="bg-primary-fixed/30 p-md rounded-lg border-l-4 border-primary flex items-start gap-md">
-          <span class="material-symbols-outlined text-primary mt-1" data-icon="medical_information">medical_information</span>
-          <div>
-            <h4 class="font-bold text-body-md">Retention Alert</h4>
-            <p class="text-body-sm text-on-surface-variant">15 Patients due for annual check-up in the next 7 days.</p>
-            <button class="mt-sm text-primary font-label-md flex items-center gap-xs">Automate Outreach <span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span></button>
-          </div>
-        </div>
-        <div class="bg-error-container/20 p-md rounded-lg border-l-4 border-error flex items-start gap-md">
-          <span class="material-symbols-outlined text-error mt-1" data-icon="inventory">inventory</span>
-          <div>
-            <h4 class="font-bold text-body-md">Inventory Risk</h4>
-            <p class="text-body-sm text-on-surface-variant">8 Lenses near expiration or below safety stock levels.</p>
-            <button class="mt-sm text-error font-label-md flex items-center gap-xs">Review Stock <span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span></button>
-          </div>
-        </div>
-      </div>
-      <div class="h-48 w-full bg-surface-container rounded-lg overflow-hidden relative">
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <p class="text-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Predictive Sales Growth Chart</p>
-        </div>
-        <div class="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-primary/10 to-transparent"></div>
-      </div>
-    </div>
-    <div class="col-span-12 lg:col-span-4 bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm">
-      <h3 class="text-headline-md font-bold mb-lg flex items-center gap-sm">
-        <span class="material-symbols-outlined text-primary" data-icon="star">star</span> Top Products
-      </h3>
-      <div class="space-y-md">
-        <div class="flex items-center gap-md p-sm hover:bg-surface-container rounded-lg transition-colors cursor-pointer group">
-          <div class="w-12 h-12 bg-secondary-container rounded-lg flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-on-secondary-container" data-icon="eyeglasses">eyeglasses</span>
-          </div>
-          <div class="flex-1">
-            <p class="font-bold text-body-md group-hover:text-primary transition-colors">Ray-Ban Wayfarer Classic</p>
-            <p class="text-label-sm text-on-surface-variant">Frames • 42 units sold</p>
-          </div>
-          <span class="material-symbols-outlined text-secondary-brand" data-icon="trending_up">trending_up</span>
-        </div>
-        <div class="flex items-center gap-md p-sm hover:bg-surface-container rounded-lg transition-colors cursor-pointer group border-t border-outline-variant pt-md">
-          <div class="w-12 h-12 bg-secondary-container rounded-lg flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-on-secondary-container" data-icon="blur_circular">blur_circular</span>
-          </div>
-          <div class="flex-1">
-            <p class="font-bold text-body-md group-hover:text-primary transition-colors">Varilux Comfort Max</p>
-            <p class="text-label-sm text-on-surface-variant">Lenses • 38 pairs sold</p>
-          </div>
-          <span class="material-symbols-outlined text-secondary-brand" data-icon="trending_up">trending_up</span>
-        </div>
-        <div class="flex items-center gap-md p-sm hover:bg-surface-container rounded-lg transition-colors cursor-pointer group border-t border-outline-variant pt-md">
-          <div class="w-12 h-12 bg-secondary-container rounded-lg flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-on-secondary-container" data-icon="eyeglasses">eyeglasses</span>
-          </div>
-          <div class="flex-1">
-            <p class="font-bold text-body-md group-hover:text-primary transition-colors">Oakley Holbrook Prizm</p>
-            <p class="text-label-sm text-on-surface-variant">Frames • 29 units sold</p>
-          </div>
-          <span class="material-symbols-outlined text-on-surface-variant" data-icon="trending_flat">trending_flat</span>
-        </div>
-        <div class="flex items-center gap-md p-sm hover:bg-surface-container rounded-lg transition-colors cursor-pointer group border-t border-outline-variant pt-md">
-          <div class="w-12 h-12 bg-secondary-container rounded-lg flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-on-secondary-container" data-icon="visibility">visibility</span>
-          </div>
-          <div class="flex-1">
-            <p class="font-bold text-body-md group-hover:text-primary transition-colors">Acuvue Oasys 1-Day</p>
-            <p class="text-label-sm text-on-surface-variant">Contacts • 24 boxes sold</p>
-          </div>
-          <span class="material-symbols-outlined text-secondary-brand" data-icon="trending_up">trending_up</span>
-        </div>
-      </div>
-      <button class="w-full mt-lg border border-primary text-primary py-sm rounded-lg font-label-md hover:bg-primary-fixed transition-colors">View Inventory Stats</button>
-    </div>
+  <section data-finance-only class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-4">
+    <article class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg"><p class="text-label-sm text-on-surface-variant">Subtotal de ventas</p><strong id="financeSales" class="mt-sm block text-headline-md">—</strong></article>
+    <article class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg"><p class="text-label-sm text-on-surface-variant">Impuesto recaudado</p><strong id="financeTax" class="mt-sm block text-headline-md">—</strong></article>
+    <article class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg"><p class="text-label-sm text-on-surface-variant">Gastos del mes</p><strong id="financeExpenses" class="mt-sm block text-headline-md">—</strong></article>
+    <article class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg"><p class="text-label-sm text-on-surface-variant">Balance de caja</p><strong id="financeBalance" class="mt-sm block text-headline-md">—</strong></article>
+  </section>
+
+  <section class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-4">
+    <a data-clinic-only data-page="gestion_paciente.html" href="gestion_paciente.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
+      <span class="material-symbols-outlined text-primary">groups</span><h3 class="mt-sm font-bold">Pacientes e historia clínica</h3><p class="mt-1 text-sm text-on-surface-variant">Fichas y antecedentes clínicos.</p>
+    </a>
+    <a data-clinic-only data-page="agenda-citas.html" href="agenda-citas.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
+      <span class="material-symbols-outlined text-primary">event</span><h3 class="mt-sm font-bold">Agenda</h3><p class="mt-1 text-sm text-on-surface-variant">Citas y seguimiento de pacientes.</p>
+    </a>
+    <a data-sales-only data-page="ventas.html" href="ventas.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
+      <span class="material-symbols-outlined text-primary">point_of_sale</span><h3 class="mt-sm font-bold">Punto de venta</h3><p class="mt-1 text-sm text-on-surface-variant">Registrar ventas y consultar comprobantes internos.</p>
+    </a>
+    <a data-inventory-only data-page="inventario.html" href="inventario.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
+      <span class="material-symbols-outlined text-primary">inventory_2</span><h3 class="mt-sm font-bold">Inventario</h3><p class="mt-1 text-sm text-on-surface-variant">Existencias, entradas y salidas.</p>
+    </a>
+    <a data-finance-only data-page="finanzas.html" href="finanzas.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
+      <span class="material-symbols-outlined text-primary">payments</span><h3 class="mt-sm font-bold">Finanzas</h3><p class="mt-1 text-sm text-on-surface-variant">Ingresos, impuesto y gastos.</p>
+    </a>
+    <a data-admin-only hidden data-page="usuarios.html" href="usuarios.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
+      <span class="material-symbols-outlined text-primary">manage_accounts</span><h3 class="mt-sm font-bold">Equipo y perfiles</h3><p class="mt-1 text-sm text-on-surface-variant">Administrar usuarios y permisos.</p>
+    </a>
   </section>
 </main>
 
 <!-- FOOTER MOBILE -->
-<nav class="md:hidden fixed bottom-0 w-full z-50 bg-surface dark:bg-surface-dim font-label-sm text-label-sm border-t border-outline-variant dark:border-outline shadow-lg flex justify-around items-center h-20 pb-safe px-2">
-  <a class="flex flex-col items-center justify-center bg-primary text-white rounded-full px-4 py-1 active:scale-90 transition-all" href="#">
+<nav aria-label="Navegación móvil" class="md:hidden fixed bottom-0 w-full z-50 overflow-x-auto bg-surface dark:bg-surface-dim font-label-sm text-label-sm border-t border-outline-variant dark:border-outline shadow-lg flex justify-start gap-2 items-center h-20 pb-safe px-2">
+  <a data-page="dashboard.html" class="shrink-0 flex flex-col items-center justify-center bg-primary text-white rounded-full px-4 py-1 active:scale-90 transition-all" href="dashboard.html">
     <span class="material-symbols-outlined" data-icon="home">home</span>
-    <span>Home</span>
+    <span>Inicio</span>
   </a>
-  <a data-page="gestion_paciente.html" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="gestion_paciente.html">
+  <a data-clinic-only data-page="gestion_paciente.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="gestion_paciente.html">
     <span class="material-symbols-outlined" data-icon="person">person</span>
-    <span>Patients</span>
+    <span>Pacientes</span>
   </a>
-  <a data-page="agenda-citas.html" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="agenda-citas.html">
+  <a data-clinic-only data-page="agenda-citas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="agenda-citas.html">
     <span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
     <span>Agenda</span>
   </a>
-  <a data-admin-only hidden data-page="usuarios.html" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="usuarios.html">
-    <span class="material-symbols-outlined">manage_accounts</span>
-    <span>Usuarios</span>
+  <a data-sales-only data-page="ventas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="ventas.html">
+    <span class="material-symbols-outlined" data-icon="point_of_sale">point_of_sale</span>
+    <span>Ventas</span>
   </a>
-  <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="#">
+  <a data-inventory-only data-page="inventario.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="inventario.html">
+    <span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+    <span>Stock</span>
+  </a>
+  <a data-finance-only data-page="finanzas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="finanzas.html">
     <span class="material-symbols-outlined" data-icon="payments">payments</span>
-    <span>Sales</span>
+    <span>Finanzas</span>
+  </a>
+  <a data-admin-only hidden data-page="usuarios.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-secondary-container/50 active:scale-90 transition-all" href="usuarios.html">
+    <span class="material-symbols-outlined">manage_accounts</span>
+    <span>Equipo</span>
   </a>
 </nav>
 
@@ -358,6 +289,50 @@
   // ================================================================
   // CARGAR DATOS DEL DASHBOARD
   // ================================================================
+  function showTrialGraceNotice(trial) {
+    if (!trial || trial.phase !== 'grace') return;
+    const noticeKey = `control-optico-trial-warning-${opticaId}-${trial.day}`;
+    try {
+      if (localStorage.getItem(noticeKey)) return;
+      localStorage.setItem(noticeKey, 'shown');
+    } catch (error) {
+      console.warn('No se pudo guardar el estado del aviso de prueba gratuita.', error);
+    }
+
+    const overlay = document.createElement('div');
+    overlay.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'trialNoticeTitle');
+    const panel = document.createElement('section');
+    panel.className = 'w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl';
+    const title = document.createElement('h2');
+    title.id = 'trialNoticeTitle';
+    title.className = 'text-xl font-bold text-slate-900';
+    title.textContent = 'Tu prueba gratuita terminó';
+    const message = document.createElement('p');
+    message.className = 'mt-3 text-sm leading-6 text-slate-600';
+    message.textContent = `Hoy es el día ${trial.day} de 15. Conservas acceso completo hasta el ${trial.graceEndDate}. Desde el día 16 el acceso se suspenderá automáticamente. Elige un plan anual para continuar sin interrupciones.`;
+    const actions = document.createElement('div');
+    actions.className = 'mt-6 flex flex-col gap-3 sm:flex-row';
+    const contact = document.createElement('a');
+    contact.className = 'flex-1 rounded-xl bg-[#25D366] px-4 py-3 text-center font-semibold text-white hover:opacity-90';
+    contact.href = `https://wa.me/593984016027?text=${encodeURIComponent('Hola, quiero elegir un plan anual para Control Óptico.')}`;
+    contact.target = '_blank';
+    contact.rel = 'noopener noreferrer';
+    contact.textContent = 'Consultar planes por WhatsApp';
+    const close = document.createElement('button');
+    close.className = 'flex-1 rounded-xl bg-slate-100 px-4 py-3 font-semibold text-slate-700 hover:bg-slate-200';
+    close.type = 'button';
+    close.textContent = 'Continuar usando Control Óptico';
+    close.addEventListener('click', () => overlay.remove());
+    actions.append(contact, close);
+    panel.append(title, message, actions);
+    overlay.append(panel);
+    document.body.append(overlay);
+    close.focus();
+  }
+
   async function loadDashboardData() {
     try {
       await window.ControlOpticoAPIReady;
@@ -368,10 +343,13 @@
       }
       const scope = { opticaId };
       const access = await window.ControlOpticoAPI.request('licenseStatus', scope);
+      showTrialGraceNotice(access.trial);
       const isAdmin = access.role === 'admin';
       const canClinic = isAdmin || access.permissions?.clinic === true;
       const canSales = isAdmin || access.permissions?.sales === true;
-      document.getElementById('clinicRoleHeader').textContent = isAdmin ? 'Administrador' : 'Empleado';
+      const canInventory = isAdmin || access.permissions?.inventory === true;
+      const canFinance = isAdmin || access.permissions?.finance === true;
+      document.getElementById('clinicRoleHeader').textContent = isAdmin ? 'Administrador' : (access.jobRole || 'Personal');
       document.querySelectorAll('[data-admin-only]').forEach(element => {
         element.hidden = !isAdmin;
         element.classList.toggle('hidden', !isAdmin);
@@ -383,6 +361,14 @@
       document.querySelectorAll('[data-sales-only]').forEach(element => {
         element.hidden = !canSales;
         element.classList.toggle('hidden', !canSales);
+      });
+      document.querySelectorAll('[data-inventory-only]').forEach(element => {
+        element.hidden = !canInventory;
+        element.classList.toggle('hidden', !canInventory);
+      });
+      document.querySelectorAll('[data-finance-only]').forEach(element => {
+        element.hidden = !canFinance;
+        element.classList.toggle('hidden', !canFinance);
       });
 
       // 1. Cargar configuración de la óptica (nombre, colores, etc.)
@@ -397,7 +383,7 @@
         }
         if (config.nombre_doctor) {
           document.getElementById('doctorNameHeader').textContent = config.nombre_doctor;
-          document.getElementById('welcomeMessage').textContent = `Bem-vindo, ${config.nombre_doctor}. Veja o desempenho da clínica hoje.`;
+          document.getElementById('welcomeMessage').textContent = `Bienvenido, ${config.nombre_doctor}. Revisa la actividad de tu óptica.`;
         }
         // Aplicar colores personalizados
         if (config.primary) {
@@ -405,29 +391,72 @@
         }
       }
 
-      // 2. Cargar citas para obtener estadísticas
-      const appointmentsResponse = canClinic
-        ? await window.ControlOpticoAPI.request('getAppointments', scope)
-        : { appointments: [] };
-      const citas = appointmentsResponse.appointments;
+      const today = new Date();
+      const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+      const formatMoney = value => new Intl.NumberFormat('es-EC', {
+        style: 'currency', currency: 'USD', minimumFractionDigits: 2,
+      }).format(Number(value) || 0);
 
-      if (citas && Array.isArray(citas)) {
-        // Contar citas por estado
-        const total = citas.length;
-        const atendidas = citas.filter(c => c['Estado Cita'] === 'Asistió' || c['Estado Cita'] === 'Confirmada').length;
-        const perdidas = citas.filter(c => c['Estado Cita'] === 'Cancelada').length;
+      if (canClinic) {
+        const [patientsResponse, appointmentsResponse] = await Promise.all([
+          window.ControlOpticoAPI.request('listPatients', scope),
+          window.ControlOpticoAPI.request('getAppointments', scope),
+        ]);
+        if (!Array.isArray(patientsResponse.patients) || !Array.isArray(appointmentsResponse.appointments)) {
+          throw new Error('El servidor devolvió datos de pacientes o citas inválidos.');
+        }
+        document.getElementById('newPatientsCount').textContent = patientsResponse.patients.length;
+        const citas = appointmentsResponse.appointments;
+        document.getElementById('appointmentsAttended').textContent = citas.filter(c =>
+          ['Asistió', 'Confirmada'].includes(c['Estado Cita'])
+        ).length;
+        document.getElementById('missedAppointments').textContent = citas.filter(c =>
+          c['Estado Cita'] === 'Cancelada'
+        ).length;
+      }
 
-        document.getElementById('appointmentsAttended').textContent = atendidas;
-        document.getElementById('missedAppointments').textContent = perdidas;
+      if (canSales) {
+        const result = await window.ControlOpticoAPI.request('listSales', { ...scope, month });
+        if (!Array.isArray(result.sales)) throw new Error('El servidor devolvió una lista de ventas inválida.');
+        document.getElementById('monthlySales').textContent = formatMoney(
+          result.sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0)
+        );
+      }
 
-        // Otros datos (puedes expandir según tus necesidades)
-        document.getElementById('newPatientsCount').textContent = total;
-        // Para ventas, necesitarías otra hoja (6_Ventas_Finanzas)
-        // document.getElementById('monthlySales').textContent = '$' + ventasTotales;
+      if (canFinance) {
+        const result = await window.ControlOpticoAPI.request('getFinanceSummary', { ...scope, month });
+        document.getElementById('financeSales').textContent = formatMoney(result.totals.sales);
+        document.getElementById('financeTax').textContent = formatMoney(result.totals.tax);
+        document.getElementById('financeExpenses').textContent = formatMoney(result.totals.expenses);
+        document.getElementById('financeBalance').textContent = formatMoney(result.totals.balance);
       }
 
     } catch (error) {
       console.error('❌ Error al cargar datos del dashboard:', error);
+      if (error.code === 'trial_expired') {
+        const overlay = document.createElement('div');
+        overlay.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        const panel = document.createElement('section');
+        panel.className = 'w-full max-w-lg rounded-2xl bg-white p-6 text-center shadow-2xl';
+        const title = document.createElement('h2');
+        title.className = 'text-xl font-bold text-slate-900';
+        title.textContent = 'Tu prueba gratuita terminó';
+        const message = document.createElement('p');
+        message.className = 'mt-3 text-sm leading-6 text-slate-600';
+        message.textContent = 'El acceso a Control Óptico está suspendido desde el día 16. Contacta a IPE3 para elegir una licencia anual.';
+        const contact = document.createElement('a');
+        contact.className = 'mt-5 block rounded-xl bg-[#25D366] px-4 py-3 font-semibold text-white hover:opacity-90';
+        contact.href = `https://wa.me/593984016027?text=${encodeURIComponent('Hola, quiero elegir un plan anual para Control Óptico.')}`;
+        contact.target = '_blank';
+        contact.rel = 'noopener noreferrer';
+        contact.textContent = 'Consultar planes por WhatsApp';
+        panel.append(title, message, contact);
+        overlay.append(panel);
+        document.body.append(overlay);
+        return;
+      }
       // Mostrar mensaje de error amigable
       const errorBox = document.createElement('div');
       errorBox.className = 'bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mt-4';

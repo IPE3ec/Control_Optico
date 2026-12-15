@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finanzas | Control Óptico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./control-optico-config.js?v=4"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  <header class="border-b bg-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+      <div><p class="text-sm text-slate-500">Control Óptico · <span data-user-role></span></p><h1 class="text-2xl font-bold text-violet-800">Finanzas</h1></div>
+      <nav class="flex flex-wrap gap-3 text-sm font-semibold">
+        <a data-module-page="dashboard.html" class="text-violet-700 hover:underline">Panel</a>
+        <a data-module-permission="sales" data-module-page="ventas.html" class="text-violet-700 hover:underline">Ventas</a>
+        <a data-module-permission="inventory" data-module-page="inventario.html" class="text-violet-700 hover:underline">Inventario</a>
+        <a data-module-permission="finance" data-module-page="finanzas.html" class="text-violet-700 hover:underline">Finanzas</a>
+        <a data-admin-only hidden data-module-page="usuarios.html" class="text-violet-700 hover:underline">Equipo</a>
+      </nav>
+    </div>
+  </header>
+  <main class="mx-auto max-w-6xl space-y-6 p-4">
+    <section class="flex flex-wrap items-end justify-between gap-4 rounded-2xl border bg-white p-5 shadow-sm">
+      <div><h2 class="text-lg font-bold">Resumen mensual</h2><p class="text-sm text-slate-500">Valores en dólares estadounidenses (USD).</p></div>
+      <label class="text-sm font-medium">Período
+        <input id="month" type="month" class="ml-2 rounded-lg border-slate-300">
+      </label>
+    </section>
+    <div id="financeMessage" class="hidden rounded-lg p-3 text-sm" role="status" aria-live="polite"></div>
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <article class="rounded-2xl border bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Ventas antes de impuesto</p><strong id="salesTotal" class="mt-2 block text-2xl">$0.00</strong></article>
+      <article class="rounded-2xl border bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Impuesto recaudado</p><strong id="taxTotal" class="mt-2 block text-2xl">$0.00</strong></article>
+      <article class="rounded-2xl border bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Gastos</p><strong id="expenseTotal" class="mt-2 block text-2xl">$0.00</strong></article>
+      <article class="rounded-2xl border bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Balance de caja</p><strong id="balanceTotal" class="mt-2 block text-2xl">$0.00</strong></article>
+    </section>
+    <section class="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+      <form id="expenseForm" class="h-fit space-y-4 rounded-2xl border bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-bold">Registrar gasto</h2>
+        <label class="block text-sm font-medium">Fecha
+          <input id="expenseDate" type="date" required class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <label class="block text-sm font-medium">Categoría
+          <input id="expenseCategory" required maxlength="100" placeholder="Arriendo, servicios, suministros..." class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <label class="block text-sm font-medium">Descripción
+          <input id="expenseDescription" maxlength="500" class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <label class="block text-sm font-medium">Beneficiario (opcional)
+          <input id="expensePayee" maxlength="180" class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block text-sm font-medium">Valor USD
+            <input id="expenseAmount" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-lg border-slate-300">
+          </label>
+          <label class="block text-sm font-medium">Forma de pago
+            <select id="expensePayment" class="mt-1 w-full rounded-lg border-slate-300"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option><option>Otro</option></select>
+          </label>
+        </div>
+        <button id="saveExpense" class="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white">Guardar gasto</button>
+      </form>
+      <section class="rounded-2xl border bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-bold">Gastos del período</h2>
+        <div id="expensesList" class="mt-4 space-y-3 text-sm" aria-live="polite">Cargando gastos...</div>
+      </section>
+    </section>
+    <form id="taxForm" hidden class="flex flex-wrap items-end gap-3 rounded-2xl border bg-white p-5 shadow-sm">
+      <label class="text-sm font-medium">Impuesto aplicado a nuevas ventas (%)
+        <input id="taxRate" type="number" min="0" max="100" step="0.01" required class="mt-1 block w-40 rounded-lg border-slate-300">
+      </label>
+      <button class="rounded-lg border border-violet-300 px-4 py-2 font-semibold text-violet-800">Guardar impuesto</button>
+      <p class="w-full text-xs text-slate-500">La tasa inicial es 15%. Cambiarla solo afecta ventas nuevas; los registros históricos conservan su cálculo.</p>
+    </form>
+  </main>
+  <script type="module" src="./auth-client.js"></script>
+  <script src="./module-access.js"></script>
+  <script type="module">
+    const monthInput = document.getElementById("month");
+    const expensesList = document.getElementById("expensesList");
+    const financeMessage = document.getElementById("financeMessage");
+    const expenseDate = document.getElementById("expenseDate");
+
+    function showMessage(text, error = false) {
+      financeMessage.textContent = text;
+      financeMessage.className = "rounded-lg p-3 text-sm " + (error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700");
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[char]);
+    }
+
+    function localDateInputValue() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    async function loadFinance() {
+      const [summary, expenses] = await Promise.all([
+        window.ControlOpticoAPI.request("getFinanceSummary", { month: monthInput.value }),
+        window.ControlOpticoAPI.request("listExpenses", { month: monthInput.value }),
+      ]);
+      document.getElementById("salesTotal").textContent = window.formatOpticalMoney(summary.totals.sales);
+      document.getElementById("taxTotal").textContent = window.formatOpticalMoney(summary.totals.tax);
+      document.getElementById("expenseTotal").textContent = window.formatOpticalMoney(summary.totals.expenses);
+      document.getElementById("balanceTotal").textContent = window.formatOpticalMoney(summary.totals.balance);
+      if (!expenses.expenses.length) {
+        expensesList.textContent = "No hay gastos registrados en este período.";
+        return;
+      }
+      expensesList.innerHTML = expenses.expenses.map(expense => `
+        <article class="rounded-xl border p-4">
+          <div class="flex justify-between gap-3"><strong>${escapeHtml(expense.category)}</strong><strong>${window.formatOpticalMoney(expense.amount)}</strong></div>
+          <p class="mt-1 text-slate-600">${escapeHtml(expense.description)}${expense.payee ? ` · ${escapeHtml(expense.payee)}` : ""}</p>
+          <p class="mt-1 text-xs text-slate-500">${escapeHtml(expense.date)} · ${escapeHtml(expense.paymentMethod)}</p>
+        </article>`).join("");
+    }
+
+    monthInput.value = window.opticalMonth();
+    expenseDate.value = localDateInputValue();
+    monthInput.addEventListener("change", () => loadFinance().catch(error => showMessage(error.message, true)));
+    document.getElementById("expenseForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("saveExpense");
+      button.disabled = true;
+      try {
+        await window.ControlOpticoAPI.request("saveExpense", {
+          expense: {
+            date: expenseDate.value,
+            category: document.getElementById("expenseCategory").value.trim(),
+            description: document.getElementById("expenseDescription").value.trim(),
+            payee: document.getElementById("expensePayee").value.trim(),
+            amount: Number(document.getElementById("expenseAmount").value),
+            paymentMethod: document.getElementById("expensePayment").value,
+          },
+        });
+        event.currentTarget.reset();
+        expenseDate.value = localDateInputValue();
+        await loadFinance();
+        showMessage("Gasto guardado.");
+      } catch (error) {
+        showMessage(error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    document.getElementById("taxForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        await window.ControlOpticoAPI.request("setConfig", {
+          config: { tax_rate: document.getElementById("taxRate").value },
+        });
+        showMessage("Impuesto actualizado para las nuevas ventas.");
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    });
+
+    try {
+      const context = await window.initializeOpticalModule("finance");
+      if (context) {
+        const settings = await window.ControlOpticoAPI.request("getConfig");
+        document.getElementById("taxRate").value = settings.config.tax_rate || "15";
+        document.getElementById("taxForm").hidden = context.access.role !== "admin";
+        await loadFinance();
+      }
+    } catch (error) {
+      showMessage(`No se pudo cargar finanzas: ${error.message}`, true);
+      expensesList.textContent = "Verifica tu acceso e inténtalo nuevamente.";
+    }
+  </script>
+</body>
+</html>

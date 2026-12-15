@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ventas | Control Óptico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./control-optico-config.js?v=4"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  <header class="border-b bg-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+      <div><p class="text-sm text-slate-500">Control Óptico · <span data-user-role></span></p><h1 class="text-2xl font-bold text-violet-800">Ventas</h1></div>
+      <nav class="flex flex-wrap gap-3 text-sm font-semibold">
+        <a data-module-page="dashboard.html" class="text-violet-700 hover:underline">Panel</a>
+        <a data-module-permission="sales" data-module-page="ventas.html" class="text-violet-700 hover:underline">Ventas</a>
+        <a data-module-permission="inventory" data-module-page="inventario.html" class="text-violet-700 hover:underline">Inventario</a>
+        <a data-module-permission="finance" data-module-page="finanzas.html" class="text-violet-700 hover:underline">Finanzas</a>
+        <a data-admin-only hidden data-module-page="usuarios.html" class="text-violet-700 hover:underline">Equipo</a>
+      </nav>
+    </div>
+  </header>
+  <main class="mx-auto grid max-w-6xl gap-6 p-4 lg:grid-cols-[0.9fr_1.1fr]">
+    <section class="rounded-2xl border bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-bold">Registrar venta</h2>
+      <p class="mt-1 text-sm text-slate-500">Precios en USD. El impuesto configurado se suma al subtotal.</p>
+      <div id="saleMessage" class="my-4 hidden rounded-lg p-3 text-sm" role="status" aria-live="polite"></div>
+      <form id="saleForm" class="space-y-4">
+        <label class="block text-sm font-medium">Cliente (opcional)
+          <input id="customer" maxlength="180" class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <label class="block text-sm font-medium">Producto
+          <select id="product" required class="mt-1 w-full rounded-lg border-slate-300"></select>
+        </label>
+        <div class="flex gap-3">
+          <label class="flex-1 text-sm font-medium">Cantidad
+            <input id="quantity" type="number" min="1" step="1" value="1" required class="mt-1 w-full rounded-lg border-slate-300">
+          </label>
+          <button id="addItem" type="button" class="self-end rounded-lg border border-violet-300 px-4 py-2 font-semibold text-violet-800">Agregar</button>
+        </div>
+        <label class="block text-sm font-medium">Forma de pago
+          <select id="paymentMethod" class="mt-1 w-full rounded-lg border-slate-300">
+            <option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option><option>Otro</option>
+          </select>
+        </label>
+        <div class="rounded-xl bg-slate-50 p-4">
+          <h3 class="font-semibold">Detalle</h3>
+          <div id="cart" class="mt-2 space-y-2 text-sm text-slate-600">Agrega productos a la venta.</div>
+          <dl class="mt-4 space-y-1 border-t pt-3 text-sm">
+            <div class="flex justify-between"><dt>Subtotal</dt><dd id="subtotal">$0.00</dd></div>
+            <div class="flex justify-between"><dt>Impuesto (<span id="taxRate">15</span>%)</dt><dd id="tax">$0.00</dd></div>
+            <div class="flex justify-between text-base font-bold"><dt>Total</dt><dd id="total">$0.00</dd></div>
+          </dl>
+        </div>
+        <button id="submitSale" type="submit" class="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white disabled:opacity-50">Guardar venta</button>
+      </form>
+    </section>
+    <section class="rounded-2xl border bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-bold">Ventas del mes</h2><input id="month" type="month" class="rounded-lg border-slate-300"></div>
+      <div id="salesList" class="mt-4 space-y-3 text-sm" aria-live="polite">Cargando ventas...</div>
+    </section>
+  </main>
+  <script type="module" src="./auth-client.js"></script>
+  <script src="./module-access.js"></script>
+  <script type="module">
+    const form = document.getElementById("saleForm");
+    const productSelect = document.getElementById("product");
+    const message = document.getElementById("saleMessage");
+    const salesList = document.getElementById("salesList");
+    const monthInput = document.getElementById("month");
+    const cart = [];
+    let items = [];
+    let taxRate = 15;
+    let context;
+
+    function showMessage(text, error = false) {
+      message.textContent = text;
+      message.className = "my-4 rounded-lg p-3 text-sm " + (error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700");
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[char]);
+    }
+
+    function updateTotals() {
+      const subtotal = cart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+      const tax = Math.round(subtotal * taxRate) / 100;
+      document.getElementById("subtotal").textContent = window.formatOpticalMoney(subtotal);
+      document.getElementById("tax").textContent = window.formatOpticalMoney(tax);
+      document.getElementById("total").textContent = window.formatOpticalMoney(subtotal + tax);
+      document.getElementById("taxRate").textContent = String(taxRate);
+      const cartElement = document.getElementById("cart");
+      if (!cart.length) {
+        cartElement.textContent = "Agrega productos a la venta.";
+        return;
+      }
+      cartElement.innerHTML = cart.map((item, index) =>
+        `<div class="flex justify-between gap-3"><span>${item.quantity} × ${escapeHtml(item.name)}</span><span>${window.formatOpticalMoney(item.quantity * item.unitPrice)} <button type="button" data-remove="${index}" class="ml-2 text-rose-700" aria-label="Quitar ${escapeHtml(item.name)}">Quitar</button></span></div>`
+      ).join("");
+      cartElement.querySelectorAll("[data-remove]").forEach(button => button.addEventListener("click", () => {
+        cart.splice(Number(button.dataset.remove), 1);
+        updateTotals();
+      }));
+    }
+
+    async function loadProducts() {
+      const result = await window.ControlOpticoAPI.request("listInventory");
+      items = result.items;
+      productSelect.replaceChildren(...items.filter(item => item.stock > 0).map(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = `${item.name} · ${window.formatOpticalMoney(item.price)} · Stock ${item.stock}`;
+        return option;
+      }));
+      if (!productSelect.options.length) {
+        const option = document.createElement("option");
+        option.textContent = "No hay productos con existencias";
+        option.value = "";
+        productSelect.append(option);
+        document.getElementById("submitSale").disabled = true;
+      }
+    }
+
+    async function loadSales() {
+      const result = await window.ControlOpticoAPI.request("listSales", { month: monthInput.value });
+      if (!result.sales.length) {
+        salesList.textContent = "No hay ventas registradas en este mes.";
+        return;
+      }
+      salesList.innerHTML = result.sales.map(sale => `
+        <article class="rounded-xl border p-4">
+          <div class="flex justify-between gap-3"><strong>${window.formatOpticalMoney(sale.total)}</strong><time>${new Date(sale.date).toLocaleDateString("es-EC")}</time></div>
+          <p class="mt-1 text-slate-600">${escapeHtml(sale.customer || "Cliente general")} · ${escapeHtml(sale.paymentMethod)}</p>
+          <p class="mt-1 text-xs text-slate-500">${sale.items.map(item => `${item.quantity} × ${escapeHtml(item.name)}`).join(" · ")}</p>
+          <p class="mt-1 text-xs text-slate-500">Subtotal ${window.formatOpticalMoney(sale.subtotal)} · Impuesto ${window.formatOpticalMoney(sale.tax)}</p>
+        </article>`).join("");
+    }
+
+    document.getElementById("addItem").addEventListener("click", () => {
+      const product = items.find(item => item.id === productSelect.value);
+      const quantity = Number(document.getElementById("quantity").value);
+      if (!product || !Number.isInteger(quantity) || quantity < 1) return showMessage("Selecciona un producto y una cantidad entera válida.", true);
+      const existing = cart.find(item => item.productId === product.id);
+      const nextQuantity = (existing?.quantity || 0) + quantity;
+      if (nextQuantity > product.stock) return showMessage(`Solo hay ${product.stock} unidades de ${product.name}.`, true);
+      if (existing) existing.quantity = nextQuantity;
+      else cart.push({ productId: product.id, name: product.name, quantity: quantity, unitPrice: product.price });
+      message.className = "hidden";
+      updateTotals();
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!cart.length) return showMessage("Agrega al menos un producto.", true);
+      const submit = document.getElementById("submitSale");
+      submit.disabled = true;
+      try {
+        const result = await window.ControlOpticoAPI.request("createSale", {
+          sale: {
+            customer: document.getElementById("customer").value.trim(),
+            paymentMethod: document.getElementById("paymentMethod").value,
+            items: cart.map(item => ({ productId: item.productId, quantity: item.quantity })),
+          },
+        });
+        cart.length = 0;
+        form.reset();
+        await Promise.all([loadProducts(), loadSales()]);
+        updateTotals();
+        showMessage(`Venta guardada. Total: ${window.formatOpticalMoney(result.sale.total)}.`);
+      } catch (error) {
+        showMessage(error.message, true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    monthInput.value = window.opticalMonth();
+    monthInput.addEventListener("change", () => loadSales().catch(error => { salesList.textContent = error.message; }));
+    try {
+      context = await window.initializeOpticalModule("sales");
+      if (context) {
+        const config = await window.ControlOpticoAPI.request("getConfig");
+        if (config.config.tax_rate !== undefined && config.config.tax_rate !== "") {
+          taxRate = Number(config.config.tax_rate);
+          if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) throw new Error("La tasa de impuesto configurada no es válida.");
+        }
+        await Promise.all([loadProducts(), loadSales()]);
+        updateTotals();
+      }
+    } catch (error) {
+      showMessage(`No se pudo cargar ventas: ${error.message}`, true);
+      salesList.textContent = "Verifica tu acceso e inténtalo nuevamente.";
+    }
+  </script>
+</body>
+</html>

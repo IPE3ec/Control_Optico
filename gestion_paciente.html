@@ -366,10 +366,12 @@
     </div>
   </form>
 </dialog>
-<script src="./control-optico-config.js?v=3"></script>
+<script src="./control-optico-config.js?v=4"></script>
 <script type="module" src="./auth-client.js"></script>
+<script src="./module-access.js"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
+  const moduleReady = window.initializeOpticalModule('clinic');
   document.querySelectorAll('[data-page]').forEach(link => {
     link.href = `${link.dataset.page}?cliente=${encodeURIComponent(opticaId)}`;
   });
@@ -434,12 +436,8 @@
 
   async function loadPatients() {
     try {
-      await window.ControlOpticoAPIReady;
-      const user = await window.ControlOpticoAuth.getReadyUser();
-      if (!user || !opticaId) {
-        location.replace('login.html');
-        return;
-      }
+      const context = await moduleReady;
+      if (!context) return;
       const result = await window.ControlOpticoAPI.request('listPatients', { opticaId });
       if (!Array.isArray(result.patients)) throw new Error('El servidor devolvió una lista de pacientes inválida.');
       patients = result.patients;

@@ -46,7 +46,7 @@
       },
     }
   </script>
-  <script src="./control-optico-config.js?v=3"></script>
+  <script src="./control-optico-config.js?v=4"></script>
   
   <style>
     /* Asegura que los iconos se muestren correctamente */
@@ -203,10 +203,12 @@
 
   <!-- ===== SCRIPTS ===== -->
   <script type="module" src="./auth-client.js"></script>
+  <script src="./module-access.js"></script>
   <script type="module">
     // ====== CONFIGURACIÓN ======
     const urlParams = new URLSearchParams(window.location.search);
     const opticaId = urlParams.get('cliente') || '';
+    const moduleReady = window.initializeOpticalModule('clinic');
     document.querySelectorAll('[data-page]').forEach(link => {
       link.href = `${link.dataset.page}?cliente=${encodeURIComponent(opticaId)}`;
     });
@@ -230,12 +232,8 @@
     // ====== FUNCIONES ======
     async function loadAppointments(filter = 'all') {
       try {
-        await window.ControlOpticoAPIReady;
-        const user = await window.ControlOpticoAuth.getReadyUser();
-        if (!user || !opticaId) {
-          window.location.replace('login.html');
-          return;
-        }
+        const context = await moduleReady;
+        if (!context) return;
         const result = await window.ControlOpticoAPI.request('getAppointments', { opticaId });
         renderAppointments(result.appointments, filter);
       } catch (error) {

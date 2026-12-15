@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#7B2FBE">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script src="./control-optico-config.js?v=3"></script>
+  <script src="./control-optico-config.js?v=4"></script>
   <style>
     body { 
       font-family: 'Plus Jakarta Sans', sans-serif; 
@@ -63,6 +63,7 @@
     let currentView = 'login';
     let currentOpticaId = new URLSearchParams(location.search).get('cliente') || '';
     let currentAccessMessage = '';
+    let currentAccessReason = '';
 
     // ================================================================
     // FUNCIONES DE NAVEGACIÓN MULTI-TENANT
@@ -132,11 +133,19 @@
       return `
         <div class="animate-fade-up">
           <h2 class="text-2xl font-bold text-[#424242] tracking-tight">📝 Registro de Usuario</h2>
-          <p class="text-gray-400 text-sm mt-1 mb-5">Crea una cuenta con correo verificado. Si tu óptica ya tiene licencia, su administrador debe activar tu correo; si eres responsable de una óptica nueva, inicia sesión después de verificarlo para enviar la solicitud a NUKLEO360.</p>
+          <p class="text-gray-400 text-sm mt-1 mb-5">Registra tu óptica y sus datos de contacto. Verifica el correo; NUKLEO revisará la solicitud y, al aprobarla, iniciará una prueba gratuita de 10 días.</p>
           <div class="space-y-4">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Nombre de la óptica *</label>
+              <input id="regOpticaName" autocomplete="organization" required maxlength="180" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Ej: Óptica Central">
+            </div>
             <div>
               <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Nombre del responsable</label>
               <input id="regDoctor" autocomplete="name" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Ej: Ana Gómez">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Teléfono de contacto *</label>
+              <input type="tel" id="regPhone" autocomplete="tel" required maxlength="60" pattern="[+()0-9 .-]{7,60}" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="+593 99 123 4567">
             </div>
             <div>
               <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Correo electrónico *</label>
@@ -158,13 +167,15 @@
     }
 
     function renderPending() {
+      const trialExpired = currentAccessReason === 'trial_expired';
       return `
         <div class="text-center p-4 animate-fade-up">
           <div class="w-14 h-14 bg-amber-50 rounded-2xl border border-amber-100 flex items-center justify-center mx-auto mb-4">
             <span class="material-symbols-outlined text-3xl text-amber-500 animate-pulse">hourglass_empty</span>
           </div>
-          <h2 class="text-xl font-bold text-[#424242] tracking-tight">Acceso pendiente</h2>
+          <h2 class="text-xl font-bold text-[#424242] tracking-tight">${trialExpired ? 'Prueba gratuita finalizada' : 'Acceso pendiente'}</h2>
           <p id="accessMessage" class="text-gray-500 mt-2 text-sm leading-relaxed"></p>
+          ${trialExpired ? '<a class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 font-semibold text-white hover:bg-[#1fb95a]" href="https://wa.me/593984016027?text=Hola%2C%20quiero%20elegir%20un%20plan%20para%20Control%20%C3%93ptico." target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chat</span>Consultar planes por WhatsApp</a>' : ''}
           <button id="volverLoginPending" class="mt-6 w-full bg-gray-100 hover:bg-gray-200 text-[#424242] py-3 rounded-xl font-semibold text-sm">Regresar al Inicio</button>
         </div>
       `;
@@ -187,8 +198,9 @@
     }
 
     function handleLoginError(error) {
-      if (['not_found', 'multiple_licenses', 'inactive', 'payment_pending', 'invalid_dates', 'not_yet_valid', 'expired', 'drive_folder_missing', 'spreadsheets_missing', 'user_not_authorized', 'optica_request_pending'].includes(error.code)) {
+      if (['not_found', 'multiple_licenses', 'inactive', 'payment_pending', 'invalid_dates', 'not_yet_valid', 'expired', 'trial_expired', 'drive_folder_missing', 'spreadsheets_missing', 'user_not_authorized', 'optica_request_pending'].includes(error.code)) {
         currentAccessMessage = error.message;
+        currentAccessReason = error.code;
         currentView = 'pending';
         renderApp();
       } else {
@@ -302,24 +314,35 @@
       else if (currentView === 'register') {
         const regBtn = document.getElementById('doRegisterBtn');
         regBtn?.addEventListener('click', async () => {
+          const opticaName = document.getElementById('regOpticaName').value.trim();
           const doctor = document.getElementById('regDoctor').value.trim();
+          const phoneInput = document.getElementById('regPhone');
+          const phone = phoneInput.value.trim();
           const emailInput = document.getElementById('regCorreo');
           const correo = emailInput.value.trim();
           const password = document.getElementById('regPassword').value;
-          if (!doctor || !correo || !emailInput.checkValidity() || password.length < 6) {
-            alert('Ingresa tu nombre, un correo válido y una contraseña de al menos 6 caracteres.');
+          if (!opticaName || !doctor || !phone || !phoneInput.checkValidity() || !correo || !emailInput.checkValidity() || password.length < 6) {
+            alert('Ingresa el nombre de la óptica, responsable, teléfono, correo válido y una contraseña de al menos 6 caracteres.');
             return;
           }
           regBtn.disabled = true;
           try {
             await window.ControlOpticoAPIReady;
-            await window.ControlOpticoAuth.signUp(correo, password, doctor);
+            const signedInUser = window.ControlOpticoAuth.currentUser;
+            if (!signedInUser || signedInUser.email?.toLowerCase() !== correo.toLowerCase()) {
+              await window.ControlOpticoAuth.signUp(correo, password, doctor);
+            }
+            await window.ControlOpticoAPI.request('registerOpticaProfile', { opticaName, phone });
             await window.ControlOpticoAuth.signOut();
-            alert('Cuenta creada. Verifica el correo y luego inicia sesión. Si la óptica aún no tiene licencia, NUKLEO360 recibirá una solicitud para revisión.');
+            alert('Cuenta creada y datos de la óptica registrados. Verifica el correo y luego inicia sesión. NUKLEO revisará la solicitud; la prueba gratuita comenzará cuando el superadministrador la apruebe.');
             currentView = 'login';
             renderApp();
           } catch (error) {
-            alert(error.message || 'No se pudo crear la cuenta.');
+            const signedInUser = window.ControlOpticoAuth?.currentUser;
+            const retryMessage = signedInUser?.email?.toLowerCase() === correo.toLowerCase()
+              ? ' La cuenta ya está creada; revisa los datos y vuelve a pulsar Finalizar Registro para guardar el perfil.'
+              : '';
+            alert((error.message || 'No se pudo crear la cuenta.') + retryMessage);
           } finally {
             regBtn.disabled = false;
           }

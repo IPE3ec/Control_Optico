@@ -9,8 +9,11 @@ function doPost(request) {
     const body = request && request.postData && request.postData.contents;
     if (!body || body.length > 30000) throw new Error("Solicitud vacía o demasiado grande.");
     const data = JSON.parse(body);
-    const identity = verifyControlOpticoIdentity_(data.idToken);
     const action = String(data.action || "");
+    const identity = verifyControlOpticoIdentity_(data.idToken, action === "registerOpticaProfile");
+    if (action === "registerOpticaProfile") {
+      return jsonOutput_(registerControlOpticaOpticaProfile_(identity, data));
+    }
     const opticaId = String(data.opticaId || "").trim();
     const license = getControlOpticoLicense_(identity.email, opticaId);
     if (!license.licensed) {
@@ -45,7 +48,9 @@ function doPost(request) {
         licensed: true,
         opticaId: license.opticaId,
         expiresAt: license.expiresAt,
+        trial: license.trial || null,
         role: access.role,
+        jobRole: access.jobRole,
         permissions: access.permissions,
       });
     }
@@ -59,6 +64,14 @@ function doPost(request) {
     if (action === "getAppointments") return jsonOutput_(getControlOpticoAppointments_(operationsSpreadsheet));
     if (action === "saveAppointment") return jsonOutput_(saveControlOpticoAppointment_(operationsSpreadsheet, data.cita));
     if (action === "deleteAppointment") return jsonOutput_(deleteControlOpticoAppointment_(operationsSpreadsheet, data.citaId));
+    if (action === "listInventory") return jsonOutput_(listControlOpticoInventory_(operationsSpreadsheet));
+    if (action === "saveInventoryItem") return jsonOutput_(saveControlOpticoInventoryItem_(operationsSpreadsheet, data.item));
+    if (action === "adjustInventory") return jsonOutput_(adjustControlOpticoInventory_(operationsSpreadsheet, data.movement, identity.email));
+    if (action === "listSales") return jsonOutput_(listControlOpticoSales_(operationsSpreadsheet, data.month));
+    if (action === "createSale") return jsonOutput_(createControlOpticoSale_(operationsSpreadsheet, data.sale, identity.email));
+    if (action === "listExpenses") return jsonOutput_(listControlOpticoExpenses_(operationsSpreadsheet, data.month));
+    if (action === "saveExpense") return jsonOutput_(saveControlOpticoExpense_(operationsSpreadsheet, data.expense, identity.email));
+    if (action === "getFinanceSummary") return jsonOutput_(getControlOpticoFinanceSummary_(operationsSpreadsheet, data.month));
     if (action === "listPatients") return jsonOutput_(listControlOpticoPatients_(clinicalSpreadsheet));
     if (action === "getPatient") return jsonOutput_(getControlOpticoPatient_(clinicalSpreadsheet, data.id));
     if (action === "savePatient") return jsonOutput_(saveControlOpticoPatient_(clinicalSpreadsheet, data.patient));
@@ -77,7 +90,7 @@ function jsonOutput_(value) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function verifyControlOpticoIdentity_(idToken) {
+function verifyControlOpticoIdentity_(idToken, allowUnverified) {
   const apiKey = PropertiesService.getScriptProperties().getProperty("FIREBASE_WEB_API_KEY");
   if (!apiKey) throw new Error("Falta configurar FIREBASE_WEB_API_KEY.");
   if (typeof idToken !== "string" || !idToken) throw new Error("Inicia sesión para continuar.");
@@ -94,13 +107,15 @@ function verifyControlOpticoIdentity_(idToken) {
   if (response.getResponseCode() !== 200) throw new Error("La sesión expiró. Inicia sesión nuevamente.");
   const result = JSON.parse(response.getContentText() || "{}");
   const user = result.users && result.users[0];
-  if (!user || !user.localId || !user.email || user.emailVerified !== true || user.disabled === true) {
+  if (!user || !user.localId || !user.email || user.disabled === true ||
+      (!allowUnverified && user.emailVerified !== true)) {
     throw new Error("La cuenta debe estar activa y tener el correo verificado.");
   }
   return {
     uid: user.localId,
     email: String(user.email).trim().toLowerCase(),
     name: String(user.displayName || "").trim(),
+    emailVerified: user.emailVerified === true,
   };
 }
 
@@ -155,6 +170,41 @@ function requestControlOpticoOpticaAccess_(email, name) {
   return result;
 }
 
+function registerControlOpticaOpticaProfile_(identity, data) {
+  const opticaName = String(data.opticaName || "").trim();
+  const phone = String(data.phone || "").trim();
+  if (!opticaName || opticaName.length > 180) {
+    throw new Error("Escribe el nombre de la óptica (máximo 180 caracteres).");
+  }
+  if (!/^[+()\-\d\s.]{7,60}$/.test(phone)) {
+    throw new Error("Escribe un teléfono válido para la óptica.");
+  }
+  const properties = PropertiesService.getScriptProperties();
+  const apiUrl = String(properties.getProperty("NUKLEO_API_URL") || "").trim();
+  const secret = String(properties.getProperty("CONTROL_OPTICO_LICENSE_SECRET") || "");
+  if (!apiUrl || secret.length < 32) {
+    throw new Error("El servicio de registro de ópticas no está configurado.");
+  }
+  const response = UrlFetchApp.fetch(apiUrl, {
+    method: "post",
+    contentType: "text/plain;charset=utf-8",
+    payload: JSON.stringify({
+      type: "controlOpticoLicense",
+      action: "registerOpticaProfile",
+      secret: secret,
+      email: identity.email,
+      name: identity.name,
+      opticaName: opticaName,
+      phone: phone,
+    }),
+    muteHttpExceptions: true,
+  });
+  if (response.getResponseCode() >= 300) throw new Error("No se pudo guardar el registro de la óptica.");
+  const result = JSON.parse(response.getContentText() || "{}");
+  if (!result.success) throw new Error(result.message || "NUKLEO360 no pudo guardar los datos de la óptica.");
+  return { success: true };
+}
+
 function getControlOpticoUserAccess_(operationsSpreadsheet, email, adminEmail) {
   const normalizedEmail = String(email || "").trim().toLowerCase();
   const normalizedAdminEmail = String(adminEmail || "").trim().toLowerCase();
@@ -162,7 +212,8 @@ function getControlOpticoUserAccess_(operationsSpreadsheet, email, adminEmail) {
     return {
       authorized: true,
       role: "admin",
-      permissions: { clinic: true, sales: true, finance: true },
+      jobRole: "Administrador",
+      permissions: { clinic: true, sales: true, inventory: true, finance: true },
     };
   }
 
@@ -174,16 +225,18 @@ function getControlOpticoUserAccess_(operationsSpreadsheet, email, adminEmail) {
   if (matches.length !== 1) return { authorized: false };
 
   const user = controlOpticoUserFromRow_(table.headers, matches[0].values);
-  if (normalizeControlOpticoHeader_(user.role) !== "empleado" ||
-      normalizeControlOpticoHeader_(user.status) !== "activo") {
+  if (normalizeControlOpticoHeader_(user.status) !== "activo") {
     return { authorized: false };
   }
+  const sales = controlOpticoEnabled_(user.sales);
   return {
     authorized: true,
     role: "employee",
+    jobRole: controlOpticoEmployeeRole_(user.role),
     permissions: {
       clinic: controlOpticoEnabled_(user.clinic),
-      sales: controlOpticoEnabled_(user.sales),
+      sales: sales,
+      inventory: user.inventory === "" ? sales : controlOpticoEnabled_(user.inventory),
       finance: controlOpticoEnabled_(user.finance),
     },
   };
@@ -206,7 +259,40 @@ function requireControlOpticoAction_(access, action) {
     }
     return;
   }
+  const salesActions = ["listSales", "createSale"];
+  if (salesActions.indexOf(action) >= 0) {
+    if (access.role !== "admin" && !access.permissions.sales) {
+      throw new Error("El administrador no habilitó el acceso a ventas para este empleado.");
+    }
+    return;
+  }
+  const inventoryActions = ["listInventory", "saveInventoryItem", "adjustInventory"];
+  if (inventoryActions.indexOf(action) >= 0) {
+    if (access.role !== "admin" && !access.permissions.inventory) {
+      throw new Error("El administrador no habilitó el acceso a inventario para este empleado.");
+    }
+    if (["saveInventoryItem", "adjustInventory"].indexOf(action) >= 0 && access.role !== "admin") {
+      throw new Error("Solo el administrador puede registrar productos y movimientos de inventario.");
+    }
+    return;
+  }
+  const financeActions = ["listExpenses", "saveExpense", "getFinanceSummary"];
+  if (financeActions.indexOf(action) >= 0) {
+    if (access.role !== "admin" && !access.permissions.finance) {
+      throw new Error("El administrador no habilitó el acceso a finanzas para este empleado.");
+    }
+    return;
+  }
   throw new Error("Acción no válida.");
+}
+
+function controlOpticoEmployeeRole_(value) {
+  const role = String(value || "").trim();
+  const knownRoles = ["Optometrista", "Vendedor", "Finanzas", "Personalizado"];
+  if (knownRoles.indexOf(role) >= 0) return role;
+  if (normalizeControlOpticoHeader_(role) === "empleado") return "Personalizado";
+  if (!role) return "Personalizado";
+  throw new Error("Selecciona un perfil de empleado válido.");
 }
 
 function controlOpticoEnabled_(value) {
@@ -226,6 +312,7 @@ function controlOpticoLicenseMessage_(reason) {
     expired: "La licencia venció. Contacta al administrador para renovarla.",
     drive_folder_missing: "La licencia no tiene una carpeta clínica configurada.",
     spreadsheets_missing: "La licencia no tiene configuradas las hojas clínicas y operativas.",
+    trial_expired: "Tu prueba gratuita terminó. El acceso está suspendido; contacta a IPE3 para elegir una licencia.",
     user_not_authorized: "El administrador de la óptica debe activar tu correo en Usuarios y Roles.",
     optica_request_pending: "Tu solicitud de registro de óptica se envió a NUKLEO360 para revisión del superadministrador.",
   };
@@ -288,6 +375,7 @@ function controlOpticoUserFromRow_(headers, values) {
     clinic: read(["Puede ver clínica"]),
     sales: read(["Puede vender"]),
     finance: read(["Puede gestionar finanzas"]),
+    inventory: read(["Puede gestionar inventario"]),
     status: read(["Estado"]),
   };
 }
@@ -301,6 +389,11 @@ function listControlOpticoUsers_(operationsSpreadsheet, adminEmail) {
     .filter(function (user) {
       return user.email && user.email.trim().toLowerCase() !== admin;
     })
+    .map(function (user) {
+      user.role = controlOpticoEmployeeRole_(user.role);
+      if (user.inventory === "") user.inventory = user.sales;
+      return user;
+    })
     .sort(function (left, right) { return left.name.localeCompare(right.name, "es"); });
   return { success: true, users: users };
 }
@@ -309,22 +402,24 @@ function saveControlOpticoUser_(operationsSpreadsheet, input, adminEmail) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new Error("Los datos del empleado no son válidos.");
   }
-  const allowed = ["id", "email", "name", "branch", "status", "permissions"];
+  const allowed = ["id", "email", "name", "role", "branch", "status", "permissions"];
   if (Object.keys(input).some(function (key) { return allowed.indexOf(key) < 0; })) {
     throw new Error("El registro del empleado contiene campos no permitidos.");
   }
   const permissions = input.permissions;
-  const permissionKeys = ["clinic", "sales", "finance"];
+  const permissionKeys = ["clinic", "sales", "finance", "inventory"];
   if (!permissions || typeof permissions !== "object" || Array.isArray(permissions) ||
-      Object.keys(permissions).length !== permissionKeys.length ||
-      permissionKeys.some(function (key) { return typeof permissions[key] !== "boolean"; }) ||
-      Object.keys(permissions).some(function (key) { return permissionKeys.indexOf(key) < 0; })) {
+      Object.keys(permissions).some(function (key) { return permissionKeys.indexOf(key) < 0; }) ||
+      ["clinic", "sales", "finance"].some(function (key) { return typeof permissions[key] !== "boolean"; }) ||
+      (Object.prototype.hasOwnProperty.call(permissions, "inventory") &&
+        typeof permissions.inventory !== "boolean")) {
     throw new Error("Los permisos del empleado no son válidos.");
   }
   const email = String(input.email || "").trim().toLowerCase();
   const name = String(input.name || "").trim();
   const branch = String(input.branch || "").trim();
   const status = String(input.status || "Activo").trim();
+  const role = controlOpticoEmployeeRole_(input.role);
   const admin = String(adminEmail || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     throw new Error("Escribe un correo válido para el empleado.");
@@ -361,13 +456,25 @@ function saveControlOpticoUser_(operationsSpreadsheet, input, adminEmail) {
     id: existing ? String(existing.values[idIndex] || "") : Utilities.getUuid(),
     email: email,
     name: name,
-    role: "Empleado",
+    role: role,
     branch: branch,
     clinic: permissions.clinic === true,
     sales: permissions.sales === true,
     finance: permissions.finance === true,
+    inventory: typeof permissions.inventory === "boolean" ? permissions.inventory : permissions.sales === true,
     status: status,
   };
+  const inventoryIndex = controlOpticoHeaderIndex_(table.headers, ["Puede gestionar inventario"], false);
+  if (inventoryIndex < 0) {
+    const newColumn = table.headers.length + 1;
+    table.sheet.getRange(1, newColumn).setValue("Puede gestionar inventario");
+    controlOpticoRows_(table).forEach(function (entry) {
+      const current = controlOpticoUserFromRow_(table.headers, entry.values);
+      const initialPermission = controlOpticoEnabled_(current.sales) ? "Sí" : "No";
+      table.sheet.getRange(entry.rowNumber, newColumn).setValue(initialPermission);
+    });
+    table.headers.push("Puede gestionar inventario");
+  }
   controlOpticoWriteFields_(table, existing, [
     { names: ["ID usuario"], value: user.id, required: true },
     { names: ["Correo"], value: user.email, required: true },
@@ -377,9 +484,410 @@ function saveControlOpticoUser_(operationsSpreadsheet, input, adminEmail) {
     { names: ["Puede ver clínica"], value: user.clinic ? "Sí" : "No", required: true },
     { names: ["Puede vender"], value: user.sales ? "Sí" : "No", required: true },
     { names: ["Puede gestionar finanzas"], value: user.finance ? "Sí" : "No", required: true },
+    { names: ["Puede gestionar inventario"], value: user.inventory ? "Sí" : "No", required: true },
     { names: ["Estado"], value: user.status, required: true },
   ]);
   return { success: true, user: user };
+}
+
+function getOrCreateControlOpticoTable_(spreadsheet, name, headers) {
+  let sheet = spreadsheet.getSheetByName(name);
+  if (!sheet) sheet = spreadsheet.insertSheet(name);
+  if (!sheet.getLastColumn()) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  }
+  const columnCount = Math.max(sheet.getLastColumn(), headers.length);
+  const existingHeaders = sheet.getRange(1, 1, 1, columnCount).getDisplayValues()[0];
+  if (!existingHeaders.some(function (value) { return String(value || "").trim(); })) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    return { sheet: sheet, headers: headers.slice() };
+  }
+  headers.forEach(function (header) {
+    if (controlOpticoHeaderIndex_(existingHeaders, [header], false) >= 0) return;
+    const newColumn = existingHeaders.length + 1;
+    sheet.getRange(1, newColumn).setValue(header);
+    existingHeaders.push(header);
+  });
+  return { sheet: sheet, headers: existingHeaders };
+}
+
+function getControlOpticoTableRows_(table) {
+  const lastRow = table.sheet.getLastRow();
+  if (lastRow < 2) return [];
+  return table.sheet.getRange(2, 1, lastRow - 1, table.headers.length).getValues()
+    .map(function (values, index) {
+      const record = { rowNumber: index + 2 };
+      table.headers.forEach(function (header, column) {
+        const value = values[column];
+        record[header] = value instanceof Date
+          ? Utilities.formatDate(value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm:ss")
+          : (value == null ? "" : value);
+      });
+      return record;
+    });
+}
+
+function findControlOpticoTableRecord_(table, header, value) {
+    const index = controlOpticoHeaderIndex_(table.headers, [header], true);
+    const target = String(value || "");
+    return getControlOpticoTableRows_(table).find(function (record) {
+      return String(record[header] || "") === target;
+    }) || null;
+}
+
+function controlOpticoNumber_(value, label, min, max) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < min || number > max) {
+    throw new Error(label + " debe ser un número entre " + min + " y " + max + ".");
+  }
+  return number;
+}
+
+function controlOpticoMonth_(value) {
+  const month = String(value || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM"));
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error("El período debe tener formato AAAA-MM.");
+  return month;
+}
+
+function getControlOpticoTaxRate_(operationsSpreadsheet) {
+  const result = getControlOpticoConfig_(operationsSpreadsheet);
+  const rate = result.config.tax_rate === undefined || result.config.tax_rate === ""
+    ? 15
+    : controlOpticoNumber_(result.config.tax_rate, "El impuesto", 0, 100);
+  return rate;
+}
+
+function listControlOpticoInventory_(operationsSpreadsheet) {
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Inventario", [
+    "ID producto", "Nombre", "Categoría", "SKU", "Costo", "Precio", "Existencia", "Stock mínimo", "Actualizado",
+  ]);
+  return {
+    success: true,
+    items: getControlOpticoTableRows_(table).filter(function (item) { return item["ID producto"]; })
+      .map(function (item) {
+        return {
+          id: item["ID producto"],
+          name: item.Nombre,
+          category: item["Categoría"],
+          sku: item.SKU,
+          cost: Number(item.Costo) || 0,
+          price: Number(item.Precio) || 0,
+          stock: Number(item.Existencia) || 0,
+          stockMin: Number(item["Stock mínimo"]) || 0,
+          updatedAt: item.Actualizado,
+        };
+      }),
+  };
+}
+
+function saveControlOpticoInventoryItem_(operationsSpreadsheet, input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("El producto no es válido.");
+  const id = String(input.id || "").trim();
+  const name = String(input.name || "").trim();
+  const category = String(input.category || "").trim();
+  const sku = String(input.sku || "").trim();
+  if (id && !/^[A-Za-z0-9._-]{1,100}$/.test(id)) throw new Error("El ID del producto no es válido.");
+  if (!name || name.length > 180) throw new Error("Escribe el nombre del producto (máximo 180 caracteres).");
+  if (category.length > 100 || sku.length > 80) throw new Error("La categoría o SKU excede el largo permitido.");
+  const cost = controlOpticoNumber_(input.cost, "El costo", 0, 10000000);
+  const price = controlOpticoNumber_(input.price, "El precio", 0, 10000000);
+  const stockMin = controlOpticoNumber_(input.stockMin, "El stock mínimo", 0, 1000000);
+  if (!Number.isInteger(stockMin)) throw new Error("El stock mínimo debe ser un número entero.");
+  return withControlOpticoScriptLock_(function () {
+    const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Inventario", [
+      "ID producto", "Nombre", "Categoría", "SKU", "Costo", "Precio", "Existencia", "Stock mínimo", "Actualizado",
+    ]);
+    const existing = id ? findControlOpticoTableRecord_(table, "ID producto", id) : null;
+    if (id && !existing) throw new Error("No se encontró el producto que quieres actualizar.");
+    const productId = existing ? id : Utilities.getUuid();
+    const currentStock = existing ? Number(existing.Existencia) || 0 : 0;
+    const updatedAt = new Date().toISOString();
+    controlOpticoWriteFields_(table, existing, [
+      { names: ["ID producto"], value: productId, required: true },
+      { names: ["Nombre"], value: name, required: true },
+      { names: ["Categoría"], value: category, required: true },
+      { names: ["SKU"], value: sku, required: true },
+      { names: ["Costo"], value: (Math.round(cost * 100) / 100).toFixed(2), required: true },
+      { names: ["Precio"], value: (Math.round(price * 100) / 100).toFixed(2), required: true },
+      { names: ["Existencia"], value: currentStock, required: true },
+      { names: ["Stock mínimo"], value: stockMin, required: true },
+      { names: ["Actualizado"], value: updatedAt, required: true },
+    ]);
+    return { success: true, item: { id: productId, name: name, category: category, sku: sku, cost: cost, price: price, stock: currentStock, stockMin: stockMin, updatedAt: updatedAt } };
+  });
+}
+
+function withControlOpticoScriptLock_(callback) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    return callback();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function appendControlOpticoTableRow_(table, values) {
+  const row = table.headers.map(function (header) {
+    return controlOpticoSafeCellValue_(values[header] === undefined ? "" : values[header]);
+  });
+  table.sheet.appendRow(row);
+  return table.sheet.getLastRow();
+}
+
+function recordControlOpticoInventoryMovement_(spreadsheet, product, type, quantity, note, actorEmail, timestamp) {
+  const table = getOrCreateControlOpticoTable_(spreadsheet, "Movimientos inventario", [
+    "ID movimiento", "Fecha", "ID producto", "Producto", "Tipo", "Cantidad", "Nota", "Usuario",
+  ]);
+  return appendControlOpticoTableRow_(table, {
+    "ID movimiento": Utilities.getUuid(),
+    Fecha: timestamp,
+    "ID producto": product.id,
+    Producto: product.name,
+    Tipo: type,
+    Cantidad: quantity,
+    Nota: note,
+    Usuario: actorEmail,
+  });
+}
+
+function adjustControlOpticoInventory_(operationsSpreadsheet, input, actorEmail) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("El movimiento no es válido.");
+  const productId = String(input.productId || "").trim();
+  const type = String(input.type || "");
+  const quantity = controlOpticoNumber_(input.quantity, "La cantidad", 1, 1000000);
+  if (!Number.isInteger(quantity)) throw new Error("La cantidad del movimiento debe ser un número entero.");
+  const note = String(input.note || "").trim();
+  if (!/^[A-Za-z0-9._-]{1,100}$/.test(productId)) throw new Error("Selecciona un producto válido.");
+  if (["entrada", "salida"].indexOf(type) < 0) throw new Error("El movimiento debe ser entrada o salida.");
+  if (note.length > 300) throw new Error("La nota excede el largo permitido.");
+
+  return withControlOpticoScriptLock_(function () {
+    const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Inventario", [
+      "ID producto", "Nombre", "Categoría", "SKU", "Costo", "Precio", "Existencia", "Stock mínimo", "Actualizado",
+    ]);
+    const existing = findControlOpticoTableRecord_(table, "ID producto", productId);
+    if (!existing) throw new Error("No se encontró el producto.");
+    const stockIndex = controlOpticoHeaderIndex_(table.headers, ["Existencia"], true);
+    const updatedIndex = controlOpticoHeaderIndex_(table.headers, ["Actualizado"], true);
+    const currentStock = Number(existing.Existencia) || 0;
+    const currentUpdatedAt = existing.Actualizado;
+    if (type === "salida" && quantity > currentStock) throw new Error("La salida excede las existencias disponibles.");
+    const nextStock = currentStock + (type === "entrada" ? quantity : -quantity);
+    const product = { id: productId, name: existing.Nombre };
+    const timestamp = new Date().toISOString();
+    try {
+      table.sheet.getRange(existing.rowNumber, stockIndex + 1).setValue(nextStock);
+      table.sheet.getRange(existing.rowNumber, updatedIndex + 1).setValue(timestamp);
+      recordControlOpticoInventoryMovement_(operationsSpreadsheet, product, type, quantity, note, actorEmail, timestamp);
+    } catch (error) {
+      table.sheet.getRange(existing.rowNumber, stockIndex + 1).setValue(currentStock);
+      table.sheet.getRange(existing.rowNumber, updatedIndex + 1).setValue(currentUpdatedAt);
+      throw error;
+    }
+    return { success: true, productId: productId, stock: nextStock };
+  });
+}
+
+function normalizeControlOpticoSale_(input, inventory, taxRate, actorEmail) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("La venta no es válida.");
+  const customer = String(input.customer || "").trim();
+  const paymentMethod = String(input.paymentMethod || "").trim();
+  if (customer.length > 180) throw new Error("El nombre del cliente excede el largo permitido.");
+  if (["Efectivo", "Tarjeta", "Transferencia", "Otro"].indexOf(paymentMethod) < 0) {
+    throw new Error("Selecciona un método de pago válido.");
+  }
+  if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > 50) {
+    throw new Error("Agrega entre 1 y 50 productos a la venta.");
+  }
+  const productsById = Object.create(null);
+  inventory.forEach(function (item) { productsById[item.id] = item; });
+  const quantities = Object.create(null);
+  const items = input.items.map(function (entry) {
+    const id = String(entry && entry.productId || "");
+    const quantity = controlOpticoNumber_(entry && entry.quantity, "La cantidad", 1, 10000);
+    if (!Number.isInteger(quantity)) throw new Error("La cantidad de productos debe ser un número entero.");
+    const product = productsById[id];
+    if (!product) throw new Error("Uno de los productos seleccionados ya no está disponible.");
+    quantities[id] = (quantities[id] || 0) + quantity;
+    if (quantities[id] > product.stock) throw new Error("Existencias insuficientes para " + product.name + ".");
+    return { productId: id, name: product.name, quantity: quantity, unitPrice: product.price };
+  });
+  const subtotal = Math.round(items.reduce(function (sum, item) {
+    return sum + item.quantity * item.unitPrice;
+  }, 0) * 100) / 100;
+  const tax = Math.round(subtotal * taxRate * 100) / 100;
+  const groupedItems = Object.create(null);
+  items.forEach(function (item) {
+    if (!groupedItems[item.productId]) groupedItems[item.productId] = item;
+    else groupedItems[item.productId].quantity += item.quantity;
+  });
+  const saleItems = Object.keys(groupedItems).map(function (id) { return groupedItems[id]; });
+  return {
+    id: Utilities.getUuid(),
+    date: new Date().toISOString(),
+    seller: actorEmail,
+    customer: customer,
+    paymentMethod: paymentMethod,
+    items: saleItems,
+    subtotal: subtotal,
+    taxRate: taxRate,
+    tax: tax,
+    total: Math.round((subtotal + tax) * 100) / 100,
+  };
+}
+
+function createControlOpticoSale_(operationsSpreadsheet, input, actorEmail) {
+  return withControlOpticoScriptLock_(function () {
+    const inventoryTable = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Inventario", [
+      "ID producto", "Nombre", "Categoría", "SKU", "Costo", "Precio", "Existencia", "Stock mínimo", "Actualizado",
+    ]);
+    const inventory = listControlOpticoInventory_(operationsSpreadsheet).items;
+    const taxRate = getControlOpticoTaxRate_(operationsSpreadsheet) / 100;
+    const sale = normalizeControlOpticoSale_(input, inventory, taxRate, actorEmail);
+    const salesTable = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Ventas", [
+      "ID venta", "Fecha", "Vendedor", "Cliente", "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos",
+    ]);
+    const productsToUpdate = sale.items.map(function (item) {
+      const existing = findControlOpticoTableRecord_(inventoryTable, "ID producto", item.productId);
+      const stockIndex = controlOpticoHeaderIndex_(inventoryTable.headers, ["Existencia"], true);
+      const updatedIndex = controlOpticoHeaderIndex_(inventoryTable.headers, ["Actualizado"], true);
+      return {
+        item: item,
+        row: existing,
+        index: stockIndex,
+        oldStock: Number(existing.Existencia) || 0,
+        updatedIndex: updatedIndex,
+        oldUpdatedAt: existing.Actualizado || "",
+      };
+    });
+    const timestamp = sale.date;
+    const movementTable = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Movimientos inventario", [
+      "ID movimiento", "Fecha", "ID producto", "Producto", "Tipo", "Cantidad", "Nota", "Usuario",
+    ]);
+    const appendedRows = [];
+    try {
+      productsToUpdate.forEach(function (entry) {
+        inventoryTable.sheet.getRange(entry.row.rowNumber, entry.index + 1).setValue(entry.oldStock - entry.item.quantity);
+        inventoryTable.sheet.getRange(entry.row.rowNumber, entry.updatedIndex + 1).setValue(timestamp);
+      });
+      sale.items.forEach(function (item) {
+        const movementRow = appendControlOpticoTableRow_(movementTable, {
+          "ID movimiento": Utilities.getUuid(), Fecha: timestamp, "ID producto": item.productId,
+          Producto: item.name, Tipo: "venta", Cantidad: -item.quantity, Nota: "Venta " + sale.id, Usuario: actorEmail,
+        });
+        appendedRows.push({ table: movementTable, row: movementRow });
+      });
+      const saleRow = appendControlOpticoTableRow_(salesTable, {
+        "ID venta": sale.id, Fecha: sale.date, Vendedor: sale.seller, Cliente: sale.customer,
+        Subtotal: sale.subtotal.toFixed(2), "Impuesto %": (sale.taxRate * 100).toFixed(2),
+        Impuesto: sale.tax.toFixed(2), Total: sale.total.toFixed(2), "Método de pago": sale.paymentMethod,
+        Productos: JSON.stringify(sale.items),
+      });
+      appendedRows.push({ table: salesTable, row: saleRow });
+    } catch (error) {
+      productsToUpdate.forEach(function (entry) {
+        inventoryTable.sheet.getRange(entry.row.rowNumber, entry.index + 1).setValue(entry.oldStock);
+        inventoryTable.sheet.getRange(entry.row.rowNumber, entry.updatedIndex + 1).setValue(entry.oldUpdatedAt);
+      });
+      appendedRows.reverse().forEach(function (entry) { entry.table.sheet.deleteRow(entry.row); });
+      throw error;
+    }
+    return { success: true, sale: sale };
+  });
+}
+
+function listControlOpticoSales_(operationsSpreadsheet, month) {
+  const period = controlOpticoMonth_(month);
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Ventas", [
+    "ID venta", "Fecha", "Vendedor", "Cliente", "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos",
+  ]);
+  const sales = getControlOpticoTableRows_(table).filter(function (row) {
+    return row["ID venta"] && String(row.Fecha).slice(0, 7) === period;
+  }).map(function (row) {
+    let items = [];
+    try { items = JSON.parse(row.Productos || "[]"); } catch (error) {
+      throw new Error("Hay una venta con productos inválidos en la hoja.");
+    }
+    return {
+      id: row["ID venta"], date: row.Fecha, seller: row.Vendedor, customer: row.Cliente,
+      subtotal: Number(row.Subtotal) || 0, taxRate: Number(row["Impuesto %"]) || 0,
+      tax: Number(row.Impuesto) || 0, total: Number(row.Total) || 0,
+      paymentMethod: row["Método de pago"], items: items,
+    };
+  });
+  sales.reverse();
+  return { success: true, sales: sales };
+}
+
+function saveControlOpticoExpense_(operationsSpreadsheet, input, actorEmail) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("El gasto no es válido.");
+  const category = String(input.category || "").trim();
+  const description = String(input.description || "").trim();
+  const payee = String(input.payee || "").trim();
+  const paymentMethod = String(input.paymentMethod || "").trim();
+  const amount = controlOpticoNumber_(input.amount, "El valor del gasto", 0.01, 10000000);
+  const date = String(input.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      new Date(date + "T00:00:00Z").toISOString().slice(0, 10) !== date) {
+    throw new Error("La fecha del gasto no es válida.");
+  }
+  if (!category || category.length > 100 || description.length > 500 || payee.length > 180) {
+    throw new Error("Completa una categoría válida y revisa los largos de los campos.");
+  }
+  if (["Efectivo", "Tarjeta", "Transferencia", "Otro"].indexOf(paymentMethod) < 0) {
+    throw new Error("Selecciona un método de pago válido.");
+  }
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Gastos", [
+    "ID gasto", "Fecha", "Categoría", "Descripción", "Beneficiario", "Valor", "Método de pago", "Registrado por",
+  ]);
+  const expense = {
+    id: Utilities.getUuid(), date: date, category: category, description: description,
+    payee: payee, amount: Math.round(amount * 100) / 100, paymentMethod: paymentMethod, createdBy: actorEmail,
+  };
+  appendControlOpticoTableRow_(table, {
+    "ID gasto": expense.id, Fecha: expense.date, Categoría: expense.category,
+    Descripción: expense.description, Beneficiario: expense.payee, Valor: expense.amount.toFixed(2),
+    "Método de pago": expense.paymentMethod, "Registrado por": expense.createdBy,
+  });
+  return { success: true, expense: expense };
+}
+
+function listControlOpticoExpenses_(operationsSpreadsheet, month) {
+  const period = controlOpticoMonth_(month);
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Gastos", [
+    "ID gasto", "Fecha", "Categoría", "Descripción", "Beneficiario", "Valor", "Método de pago", "Registrado por",
+  ]);
+  const expenses = getControlOpticoTableRows_(table).filter(function (row) {
+    return row["ID gasto"] && String(row.Fecha).slice(0, 7) === period;
+  }).map(function (row) {
+    return {
+      id: row["ID gasto"], date: row.Fecha, category: row.Categoría, description: row.Descripción,
+      payee: row.Beneficiario, amount: Number(row.Valor) || 0, paymentMethod: row["Método de pago"],
+      createdBy: row["Registrado por"],
+    };
+  });
+  expenses.reverse();
+  return { success: true, expenses: expenses };
+}
+
+function getControlOpticoFinanceSummary_(operationsSpreadsheet, month) {
+  const period = controlOpticoMonth_(month);
+  const sales = listControlOpticoSales_(operationsSpreadsheet, period).sales;
+  const expenses = listControlOpticoExpenses_(operationsSpreadsheet, period).expenses;
+  const totals = sales.reduce(function (result, sale) {
+    result.sales += sale.subtotal;
+    result.tax += sale.tax;
+    result.income += sale.total;
+    return result;
+  }, { sales: 0, tax: 0, income: 0 });
+  totals.expenses = expenses.reduce(function (sum, expense) { return sum + expense.amount; }, 0);
+  totals.balance = Math.round((totals.income - totals.expenses) * 100) / 100;
+  totals.sales = Math.round(totals.sales * 100) / 100;
+  totals.tax = Math.round(totals.tax * 100) / 100;
+  totals.income = Math.round(totals.income * 100) / 100;
+  totals.expenses = Math.round(totals.expenses * 100) / 100;
+  return { success: true, month: period, currency: "USD", totals: totals, salesCount: sales.length, expenseCount: expenses.length };
 }
 
 function controlOpticoSafeCellValue_(value) {
@@ -429,6 +937,7 @@ function setControlOpticoConfig_(operationsSpreadsheet, input, actorEmail) {
     color_texto: 20,
     color_fondo: 20,
     font_family: 80,
+    tax_rate: 6,
   };
   const config = {};
   Object.keys(input).forEach(function (key) {
@@ -442,6 +951,7 @@ function setControlOpticoConfig_(operationsSpreadsheet, input, actorEmail) {
     if (key === "font_family" && !/^[A-Za-z0-9 ,'-]+$/.test(value)) {
       throw new Error("La tipografía no es válida.");
     }
+    if (key === "tax_rate") controlOpticoNumber_(value, "El impuesto", 0, 100);
     config[key] = value;
   });
 

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario | Control Óptico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./control-optico-config.js?v=4"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  <header class="border-b bg-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+      <div><p class="text-sm text-slate-500">Control Óptico · <span data-user-role></span></p><h1 class="text-2xl font-bold text-violet-800">Inventario</h1></div>
+      <nav class="flex flex-wrap gap-3 text-sm font-semibold">
+        <a data-module-page="dashboard.html" class="text-violet-700 hover:underline">Panel</a>
+        <a data-module-permission="sales" data-module-page="ventas.html" class="text-violet-700 hover:underline">Ventas</a>
+        <a data-module-permission="inventory" data-module-page="inventario.html" class="text-violet-700 hover:underline">Inventario</a>
+        <a data-module-permission="finance" data-module-page="finanzas.html" class="text-violet-700 hover:underline">Finanzas</a>
+        <a data-admin-only hidden data-module-page="usuarios.html" class="text-violet-700 hover:underline">Equipo</a>
+      </nav>
+    </div>
+  </header>
+  <main class="mx-auto grid max-w-6xl gap-6 p-4 lg:grid-cols-[0.8fr_1.2fr]">
+    <section id="productPanel" hidden class="h-fit rounded-2xl border bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-bold">Producto</h2>
+      <div id="inventoryMessage" class="my-4 hidden rounded-lg p-3 text-sm" role="status" aria-live="polite"></div>
+      <form id="productForm" class="space-y-3">
+        <input id="productId" type="hidden">
+        <label class="block text-sm font-medium">Nombre
+          <input id="productName" required maxlength="180" class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <label class="block text-sm font-medium">Categoría
+          <input id="productCategory" maxlength="100" class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <label class="block text-sm font-medium">SKU
+          <input id="productSku" maxlength="80" class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block text-sm font-medium">Costo USD
+            <input id="productCost" type="number" min="0" step="0.01" value="0" required class="mt-1 w-full rounded-lg border-slate-300">
+          </label>
+          <label class="block text-sm font-medium">Precio USD
+            <input id="productPrice" type="number" min="0" step="0.01" value="0" required class="mt-1 w-full rounded-lg border-slate-300">
+          </label>
+        </div>
+        <label class="block text-sm font-medium">Avisar cuando el stock llegue a
+          <input id="productMinimum" type="number" min="0" step="1" value="0" required class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <button class="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white">Guardar producto</button>
+        <button id="clearProduct" type="button" class="w-full rounded-xl border px-4 py-2 text-sm font-semibold">Limpiar</button>
+      </form>
+      <form id="movementForm" class="mt-6 space-y-3 border-t pt-5">
+        <h3 class="font-semibold">Movimiento de existencias</h3>
+        <label class="block text-sm font-medium">Producto
+          <select id="movementProduct" required class="mt-1 w-full rounded-lg border-slate-300"></select>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block text-sm font-medium">Tipo
+            <select id="movementType" class="mt-1 w-full rounded-lg border-slate-300"><option value="entrada">Entrada</option><option value="salida">Salida</option></select>
+          </label>
+          <label class="block text-sm font-medium">Cantidad
+            <input id="movementQuantity" type="number" min="1" step="1" value="1" required class="mt-1 w-full rounded-lg border-slate-300">
+          </label>
+        </div>
+        <label class="block text-sm font-medium">Nota (opcional)
+          <input id="movementNote" maxlength="300" class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
+        <button class="w-full rounded-xl border border-violet-300 px-4 py-2 font-semibold text-violet-800">Registrar movimiento</button>
+      </form>
+    </section>
+    <section class="rounded-2xl border bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="text-lg font-bold">Productos</h2><p class="text-sm text-slate-500">El stock se descuenta automáticamente en cada venta.</p></div>
+        <button id="addProduct" hidden class="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white">Nuevo producto</button>
+      </div>
+      <div id="inventoryMessageList" class="my-4 hidden rounded-lg p-3 text-sm" role="status" aria-live="polite"></div>
+      <div id="inventoryList" class="mt-4 space-y-3" aria-live="polite">Cargando inventario...</div>
+    </section>
+  </main>
+  <script type="module" src="./auth-client.js"></script>
+  <script src="./module-access.js"></script>
+  <script type="module">
+    const list = document.getElementById("inventoryList");
+    const productPanel = document.getElementById("productPanel");
+    const productForm = document.getElementById("productForm");
+    const movementForm = document.getElementById("movementForm");
+    const inventoryMessage = document.getElementById("inventoryMessage");
+    let items = [];
+    let context;
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[char]);
+    }
+
+    function showMessage(text, error = false) {
+      inventoryMessage.textContent = text;
+      inventoryMessage.className = "my-4 rounded-lg p-3 text-sm " + (error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700");
+    }
+
+    function clearProductForm() {
+      productForm.reset();
+      document.getElementById("productId").value = "";
+      document.getElementById("productCost").value = "0";
+      document.getElementById("productPrice").value = "0";
+      document.getElementById("productMinimum").value = "0";
+    }
+
+    function renderItems() {
+      if (!items.length) {
+        list.textContent = "Aún no hay productos. El administrador puede registrar el inventario inicial.";
+        return;
+      }
+      list.innerHTML = items.map(item => `
+        <article class="rounded-xl border p-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><h3 class="font-semibold">${escapeHtml(item.name)}</h3><p class="text-sm text-slate-500">${escapeHtml(item.category)}${item.sku ? ` · SKU ${escapeHtml(item.sku)}` : ""}</p></div>
+            <span class="rounded-full px-3 py-1 text-sm font-semibold ${item.stock <= item.stockMin ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}">Stock: ${item.stock}</span>
+          </div>
+          <div class="mt-3 flex flex-wrap justify-between gap-2 text-sm text-slate-600"><span>Costo ${window.formatOpticalMoney(item.cost)} · Precio ${window.formatOpticalMoney(item.price)}</span><span>Mínimo ${item.stockMin}</span></div>
+          ${context.access.role === "admin" ? `<button type="button" class="edit-product mt-3 rounded-lg border px-3 py-1.5 text-sm font-semibold text-violet-800" data-id="${escapeHtml(item.id)}">Editar</button>` : ""}
+        </article>`).join("");
+      list.querySelectorAll(".edit-product").forEach(button => button.addEventListener("click", () => {
+        const item = items.find(row => row.id === button.dataset.id);
+        document.getElementById("productId").value = item.id;
+        document.getElementById("productName").value = item.name;
+        document.getElementById("productCategory").value = item.category;
+        document.getElementById("productSku").value = item.sku;
+        document.getElementById("productCost").value = item.cost;
+        document.getElementById("productPrice").value = item.price;
+        document.getElementById("productMinimum").value = item.stockMin;
+        productPanel.hidden = false;
+        productForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      }));
+    }
+
+    async function loadItems() {
+      const result = await window.ControlOpticoAPI.request("listInventory");
+      items = result.items;
+      const select = document.getElementById("movementProduct");
+      select.replaceChildren(...items.map(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = `${item.name} · Stock ${item.stock}`;
+        return option;
+      }));
+      renderItems();
+    }
+
+    document.getElementById("addProduct").addEventListener("click", () => {
+      clearProductForm();
+      productPanel.hidden = false;
+      productForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("clearProduct").addEventListener("click", clearProductForm);
+    productForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        await window.ControlOpticoAPI.request("saveInventoryItem", {
+          item: {
+            id: document.getElementById("productId").value,
+            name: document.getElementById("productName").value.trim(),
+            category: document.getElementById("productCategory").value.trim(),
+            sku: document.getElementById("productSku").value.trim(),
+            cost: Number(document.getElementById("productCost").value),
+            price: Number(document.getElementById("productPrice").value),
+            stockMin: Number(document.getElementById("productMinimum").value),
+          },
+        });
+        clearProductForm();
+        await loadItems();
+        showMessage("Producto guardado.");
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    });
+    movementForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        await window.ControlOpticoAPI.request("adjustInventory", {
+          movement: {
+            productId: document.getElementById("movementProduct").value,
+            type: document.getElementById("movementType").value,
+            quantity: Number(document.getElementById("movementQuantity").value),
+            note: document.getElementById("movementNote").value.trim(),
+          },
+        });
+        movementForm.reset();
+        await loadItems();
+        showMessage("Movimiento registrado y existencias actualizadas.");
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    });
+    try {
+      context = await window.initializeOpticalModule("inventory");
+      if (context) {
+        if (context.access.role === "admin") {
+          productPanel.hidden = false;
+          document.getElementById("addProduct").hidden = false;
+        } else {
+          document.getElementById("inventoryMessageList").textContent = "El inventario es de solo consulta para este perfil.";
+          document.getElementById("inventoryMessageList").className = "my-4 rounded-lg bg-violet-50 p-3 text-sm text-violet-800";
+        }
+        await loadItems();
+      }
+    } catch (error) {
+      list.textContent = `No se pudo cargar el inventario: ${error.message}`;
+    }
+  </script>
+</body>
+</html>

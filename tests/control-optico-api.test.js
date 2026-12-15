@@ -1,0 +1,189 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "ControlOptico.gs"), "utf8");
+let nextId = 0;
+const context = vm.createContext({
+  console,
+  Date,
+  Error,
+  JSON,
+  LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+  Math,
+  Number,
+  Object,
+  RegExp,
+  Session: { getScriptTimeZone: () => "UTC" },
+  String,
+  Utilities: {
+    formatDate: date => date.toISOString(),
+    getUuid: () => `test-${++nextId}`,
+  },
+});
+vm.runInContext(source, context);
+
+const inventory = [
+  { id: "frame-1", name: "Armazón", price: 10, stock: 5 },
+  { id: "lens-1", name: "Lente", price: 19.99, stock: 2 },
+];
+
+function makeSpreadsheet(initialSheets) {
+  class Sheet {
+    constructor(rows = []) {
+      this.rows = rows.map(row => row.slice());
+    }
+
+    getLastColumn() {
+      return this.rows.reduce((max, row) => Math.max(max, row.length), 0);
+    }
+
+    getLastRow() {
+      return this.rows.length;
+    }
+
+    getRange(row, column, rowCount = 1, columnCount = 1) {
+      const ensure = () => {
+        while (this.rows.length < row + rowCount - 1) this.rows.push([]);
+        for (const values of this.rows) {
+          while (values.length < column + columnCount - 1) values.push("");
+        }
+      };
+      return {
+        getValues: () => Array.from({ length: rowCount }, (_, r) =>
+          Array.from({ length: columnCount }, (_, c) => this.rows[row + r - 1]?.[column + c - 1] ?? "")
+        ),
+        getDisplayValues: () => Array.from({ length: rowCount }, (_, r) =>
+          Array.from({ length: columnCount }, (_, c) => String(this.rows[row + r - 1]?.[column + c - 1] ?? ""))
+        ),
+        setValue: value => {
+          ensure();
+          this.rows[row - 1][column - 1] = value;
+        },
+        setValues: values => {
+          ensure();
+          values.forEach((valuesRow, r) => valuesRow.forEach((value, c) => {
+            this.rows[row + r - 1][column + c - 1] = value;
+          }));
+        },
+      };
+    }
+
+    appendRow(row) {
+      this.rows.push(row.slice());
+    }
+
+    deleteRow(row) {
+      this.rows.splice(row - 1, 1);
+    }
+  }
+
+  const sheets = new Map(Object.entries(initialSheets).map(([name, rows]) => [name, new Sheet(rows)]));
+  return {
+    getSheetByName: name => sheets.get(name) || null,
+    insertSheet: name => {
+      const sheet = new Sheet();
+      sheets.set(name, sheet);
+      return sheet;
+    },
+    getSheet: name => sheets.get(name),
+  };
+}
+
+test("sale totals use 15% tax on subtotal and combine repeated product lines", () => {
+  const sale = context.normalizeControlOpticoSale_({
+    customer: "Cliente",
+    paymentMethod: "Efectivo",
+    items: [
+      { productId: "frame-1", quantity: 1 },
+      { productId: "frame-1", quantity: 2 },
+    ],
+  }, inventory, 0.15, "seller@example.com");
+
+  assert.equal(sale.subtotal, 30);
+  assert.equal(sale.tax, 4.5);
+  assert.equal(sale.total, 34.5);
+  assert.equal(sale.items.length, 1);
+  assert.equal(sale.items[0].quantity, 3);
+});
+
+test("sale creation records a single transaction and reduces stock once per product", () => {
+  const spreadsheet = makeSpreadsheet({
+    "Configuración": [
+      ["Clave", "Valor no secreto", "Actualizado por", "Actualizado el"],
+      ["tax_rate", "15", "", ""],
+    ],
+    Inventario: [
+      ["ID producto", "Nombre", "Categoría", "SKU", "Costo", "Precio", "Existencia", "Stock mínimo", "Actualizado"],
+      ["frame-1", "Armazón", "Marco", "FR-1", 4, 10, 5, 1, "2026-01-01"],
+    ],
+  });
+
+  const result = context.createControlOpticoSale_(spreadsheet, {
+    paymentMethod: "Efectivo",
+    items: [
+      { productId: "frame-1", quantity: 1 },
+      { productId: "frame-1", quantity: 2 },
+    ],
+  }, "seller@example.com");
+
+  assert.equal(result.sale.total, 34.5);
+  assert.equal(spreadsheet.getSheet("Inventario").rows[1][6], 2);
+  assert.equal(spreadsheet.getSheet("Ventas").rows.length, 2);
+  assert.equal(spreadsheet.getSheet("Movimientos inventario").rows.length, 2);
+  assert.equal(JSON.parse(spreadsheet.getSheet("Ventas").rows[1][9])[0].quantity, 3);
+});
+
+test("sale rejects quantities that exceed available stock after combining lines", () => {
+  assert.throws(() => context.normalizeControlOpticoSale_({
+    paymentMethod: "Efectivo",
+    items: [
+      { productId: "lens-1", quantity: 2 },
+      { productId: "lens-1", quantity: 1 },
+    ],
+  }, inventory, 0.15, "seller@example.com"), /Existencias insuficientes/);
+});
+
+test("inventory adjustment rolls back stock and timestamp when movement logging fails", () => {
+  const spreadsheet = makeSpreadsheet({
+    Inventario: [
+      ["ID producto", "Nombre", "Categoría", "SKU", "Costo", "Precio", "Existencia", "Stock mínimo", "Actualizado"],
+      ["frame-1", "Armazón", "Marco", "FR-1", 4, 10, 5, 1, "2026-01-01"],
+    ],
+    "Movimientos inventario": [
+      ["ID movimiento", "Fecha", "ID producto", "Producto", "Tipo", "Cantidad", "Nota", "Usuario"],
+    ],
+  });
+  spreadsheet.getSheet("Movimientos inventario").appendRow = () => {
+    throw new Error("movement log write failed");
+  };
+
+  assert.throws(() => context.adjustControlOpticoInventory_(
+    spreadsheet,
+    { productId: "frame-1", type: "entrada", quantity: 2 },
+    "admin@example.com",
+  ), /movement log write failed/);
+  assert.equal(spreadsheet.getSheet("Inventario").rows[1][6], 5);
+  assert.equal(spreadsheet.getSheet("Inventario").rows[1][8], "2026-01-01");
+});
+
+test("sales roles cannot use admin-only inventory writes or finance actions", () => {
+  const sellerAccess = {
+    role: "employee",
+    permissions: { sales: true, inventory: true, finance: false, clinic: false },
+  };
+  assert.doesNotThrow(() => context.requireControlOpticoAction_(sellerAccess, "createSale"));
+  assert.throws(() => context.requireControlOpticoAction_(sellerAccess, "adjustInventory"), /Solo el administrador/);
+  assert.throws(() => context.requireControlOpticoAction_(sellerAccess, "saveExpense"), /finanzas/);
+});
+
+test("finance roles can record expenses but cannot access sales detail", () => {
+  const financeAccess = {
+    role: "employee",
+    permissions: { sales: false, inventory: false, finance: true, clinic: false },
+  };
+  assert.doesNotThrow(() => context.requireControlOpticoAction_(financeAccess, "saveExpense"));
+  assert.throws(() => context.requireControlOpticoAction_(financeAccess, "listSales"), /ventas/);
+});

@@ -1,5 +1,20 @@
 const CACHE_NAME = 'control-optico-v6';
-const urlsToCache = ['./', './login.html', './dashboard.html', './icon.svg', 'https://cdn.tailwindcss.com', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap', 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0'];
+const urlsToCache = [
+  './',
+  './login.html',
+  './dashboard.html',
+  './ventas.html',
+  './inventario.html',
+  './finanzas.html',
+  './usuarios.html',
+  './module-access.js',
+  './auth-client.js',
+  './control-optico-config.js?v=4',
+  './icon.svg',
+  'https://cdn.tailwindcss.com',
+  'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
+  'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0',
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache)).then(() => self.skipWaiting()));
