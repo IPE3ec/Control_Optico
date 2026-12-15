@@ -1,4 +1,4 @@
-const CACHE_NAME = 'control-optico-v22';
+const CACHE_NAME = 'control-optico-v23';
 const urlsToCache = [
   './',
   './login.html',
@@ -19,7 +19,7 @@ const urlsToCache = [
   './theme.js?v=10',
   './theme.css?v=15',
   './auth-client.js?v=10',
-  './control-optico-config.js?v=9',
+  './control-optico-config.js?v=10',
   'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap',
   './style.css',
   './icon.svg',

@@ -1,5 +1,5 @@
 window.CONTROL_OPTICO_CONFIG = {
-  apiUrl: "https://script.google.com/macros/s/AKfycbxS8IyUZo-ROJhdThDWQaS_KJ3_XTrjsYthh0Bv23E6tsOVwAYXnBppredlm37H2CFO/exec",
+  apiUrl: "https://script.google.com/macros/s/AKfycby7KOVl-Y33H-C6x5tLBdwEAd6R4-1LTCNQ1ZWD_xMlyeFdR3N5CubeCQM2ZNzIKihs/exec",
   firebase: {
     apiKey: "AIzaSyAjIdo0cGKSSCmvtofByGwEB7eyXgLd5BE",
     authDomain: "ipe3-engineering.firebaseapp.com",
