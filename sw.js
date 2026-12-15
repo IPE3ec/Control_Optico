@@ -1,4 +1,4 @@
-const CACHE_NAME = 'control-optico-v5';
+const CACHE_NAME = 'control-optico-v6';
 const urlsToCache = ['./', './login.html', './dashboard.html', './icon.svg', 'https://cdn.tailwindcss.com', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap', 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0'];
 
 self.addEventListener('install', event => {
