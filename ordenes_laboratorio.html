@@ -16,7 +16,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link rel="stylesheet" href="./theme.css?v=14">
+  <link rel="stylesheet" href="./theme.css?v=15">
   <script src="./theme.js?v=10"></script>
   <style>
     body { font-family: "Instrument Sans", sans-serif; background: #f6faf8; }
@@ -43,7 +43,7 @@
 <body class="min-h-screen text-on-surface">
   <div class="lab-shell">
     <aside class="lab-sidebar">
-      <a data-module-page="dashboard.html" href="dashboard.html" class="flex items-center gap-3 px-2 py-2 no-underline"><span class="material-symbols-outlined text-3xl text-primary">visibility</span><span><strong id="brandName" class="block text-primary">Óptica GM</strong><small class="text-secondary">good look</small></span></a>
+      <a data-module-page="dashboard.html" href="dashboard.html" class="flex items-center gap-3 px-2 py-2 no-underline"><img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-10 w-10 object-contain"><span data-default-brand-icon class="material-symbols-outlined text-3xl text-primary">visibility</span><span><strong id="brandName" class="block text-primary">Óptica GM</strong><small class="text-secondary">good look</small></span></a>
       <div class="mt-5 border-b border-outline-variant pb-4"><strong data-user-name class="text-sm">Cargando perfil...</strong><small data-user-role class="block text-xs text-on-surface-variant">Usuario</small></div>
       <nav class="lab-nav mt-4 grid gap-1 text-sm" aria-label="Navegación principal">
         <a data-module-page="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Resumen general</a>
@@ -108,8 +108,8 @@
   </dialog>
 
   <script src="./control-optico-config.js?v=9"></script>
-  <script type="module" src="./auth-client.js?v=9"></script>
-  <script src="./module-access.js?v=11"></script>
+  <script type="module" src="./auth-client.js?v=10"></script>
+  <script src="./module-access.js?v=12"></script>
   <script src="./patient-filters.js?v=10"></script>
   <script type="module">
     const dialog = document.getElementById("orderDialog");

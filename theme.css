@@ -2,6 +2,63 @@
 
 :root {
   color-scheme: light;
+  --clinic-primary: #00685e;
+  --clinic-secondary: #8c3d99;
+  --clinic-tertiary: #0369a1;
+  --clinic-neutral: #424242;
+  --clinic-text: #171d1b;
+  --clinic-background: #f6faf8;
+  --clinic-font-family: "Instrument Sans", sans-serif;
+}
+
+body {
+  color: var(--clinic-text);
+  font-family: var(--clinic-font-family);
+}
+
+.bg-background {
+  background-color: var(--clinic-background) !important;
+}
+
+.text-on-surface {
+  color: var(--clinic-text) !important;
+}
+
+.bg-primary {
+  background-color: var(--clinic-primary) !important;
+}
+
+.text-primary {
+  color: var(--clinic-primary) !important;
+}
+
+.border-primary {
+  border-color: var(--clinic-primary) !important;
+}
+
+.bg-secondary {
+  background-color: var(--clinic-secondary) !important;
+}
+
+.text-secondary {
+  color: var(--clinic-secondary) !important;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: .9rem;
+  height: .9rem;
+  border: 2px solid #b8d8d1;
+  border-top-color: var(--clinic-primary);
+  border-radius: 50%;
+  vertical-align: -0.12em;
+  animation: control-optico-spin .7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation-duration: 2s;
+  }
 }
 
 [hidden] {

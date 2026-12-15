@@ -47,7 +47,7 @@
     }
   </script>
   <script src="./control-optico-config.js?v=9"></script>
-  <link rel="stylesheet" href="./theme.css?v=14"/>
+  <link rel="stylesheet" href="./theme.css?v=15"/>
   <script src="./theme.js?v=10"></script>
   
   <style>
@@ -87,8 +87,8 @@
   <!-- ===== HEADER ===== -->
   <header class="bg-surface w-full top-0 sticky border-b border-outline-variant shadow-sm flex justify-between items-center px-4 md:px-8 h-16 z-40 md:hidden">
     <div class="flex items-center gap-3">
-      <img id="logoImg" src="" alt="Logo" style="display:none; max-height:40px;">
-      <span id="brandName" class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</span>
+      <img id="logoImg" data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden max-h-10 max-w-16 object-contain">
+      <span id="brandName" data-brand-name class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</span>
     </div>
     <div class="flex items-center gap-4">
       <button id="bellBtn" class="material-symbols-outlined text-on-surface-variant p-2 rounded-full hover:bg-surface-container-low transition-colors relative">
@@ -106,7 +106,8 @@
   <aside class="hidden md:flex flex-col py-6 h-full w-60 fixed left-0 top-0 bg-surface border-r border-outline-variant shadow-md z-50">
     <div class="px-6 mb-8 flex items-center gap-4">
       <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
-        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">visibility</span>
+        <img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-10 w-10 rounded-full object-contain">
+        <span data-default-brand-icon class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">visibility</span>
       </div>
       <div>
         <p data-user-name class="font-headline-md text-body-md font-bold text-primary">Cargando perfil...</p>
@@ -248,8 +249,8 @@
   </div>
 
   <!-- ===== SCRIPTS ===== -->
-  <script type="module" src="./auth-client.js?v=9"></script>
-  <script src="./module-access.js?v=11"></script>
+  <script type="module" src="./auth-client.js?v=10"></script>
+  <script src="./module-access.js?v=12"></script>
   <script type="module">
     // ====== CONFIGURACIÓN ======
     const urlParams = new URLSearchParams(window.location.search);

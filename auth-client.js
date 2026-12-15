@@ -19,6 +19,57 @@ window.ControlOpticoAPIReady = (async () => {
     }, reject);
   });
 
+  let pendingApiRequests = 0;
+  let apiLoaderTimer = 0;
+  let apiLoader = null;
+  function getApiLoader() {
+    if (apiLoader) return apiLoader;
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes control-optico-spin { to { transform: rotate(360deg); } }
+      .control-optico-api-loader {
+        position: fixed; right: 1rem; bottom: 1rem; z-index: 120;
+        display: inline-flex; align-items: center; gap: .65rem;
+        border: 1px solid #bcc9c6; border-radius: 9999px;
+        background: #fff; color: #173a35; padding: .7rem 1rem;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .16);
+        font: 600 .85rem/1.2 "Instrument Sans", sans-serif;
+      }
+      .control-optico-api-loader[hidden] { display: none; }
+      .control-optico-api-loader::before {
+        width: 1rem; height: 1rem; content: "";
+        border: 2px solid #b8d8d1; border-top-color: #00685e;
+        border-radius: 50%; animation: control-optico-spin .7s linear infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .control-optico-api-loader::before { animation-duration: 2s; }
+      }
+    `;
+    document.head.append(style);
+    apiLoader = document.createElement("div");
+    apiLoader.className = "control-optico-api-loader";
+    apiLoader.setAttribute("role", "status");
+    apiLoader.setAttribute("aria-live", "polite");
+    apiLoader.textContent = "Cargando información...";
+    apiLoader.hidden = true;
+    document.body.append(apiLoader);
+    return apiLoader;
+  }
+  function beginApiRequest() {
+    pendingApiRequests += 1;
+    const loader = getApiLoader();
+    if (pendingApiRequests === 1) {
+      apiLoaderTimer = window.setTimeout(() => { loader.hidden = false; }, 180);
+    }
+  }
+  function endApiRequest() {
+    pendingApiRequests = Math.max(0, pendingApiRequests - 1);
+    if (pendingApiRequests === 0) {
+      window.clearTimeout(apiLoaderTimer);
+      if (apiLoader) apiLoader.hidden = true;
+    }
+  }
+
   window.ControlOpticoAuth = {
     get currentUser() {
       return auth.currentUser;
@@ -53,50 +104,55 @@ window.ControlOpticoAPIReady = (async () => {
 
   window.ControlOpticoAPI = {
     async request(action, values = {}) {
-      const user = auth.currentUser;
-      if (!user) throw new Error("Inicia sesión para continuar.");
-      const apiUrl = String(window.CONTROL_OPTICO_CONFIG?.apiUrl || "").trim();
-      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(apiUrl)) {
-        throw new Error("Configura la URL /exec del nuevo Apps Script de Control Óptico.");
-      }
-      const idToken = await user.getIdToken();
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
-      let response;
-      let body;
+      beginApiRequest();
       try {
-        response = await fetch(apiUrl, {
-          method: "POST",
-          mode: "cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ ...values, action, idToken }),
-          signal: controller.signal,
-        });
-        body = await response.text();
-      } catch (error) {
-        if (error.name === "AbortError") {
-          throw new Error("El servidor tardó demasiado en responder. Intenta de nuevo.");
+        const user = auth.currentUser;
+        if (!user) throw new Error("Inicia sesión para continuar.");
+        const apiUrl = String(window.CONTROL_OPTICO_CONFIG?.apiUrl || "").trim();
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(apiUrl)) {
+          throw new Error("Configura la URL /exec del nuevo Apps Script de Control Óptico.");
         }
-        throw error;
+        const idToken = await user.getIdToken();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        let response;
+        let body;
+        try {
+          response = await fetch(apiUrl, {
+            method: "POST",
+            mode: "cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ ...values, action, idToken }),
+            signal: controller.signal,
+          });
+          body = await response.text();
+        } catch (error) {
+          if (error.name === "AbortError") {
+            throw new Error("El servidor tardó demasiado en responder. Intenta de nuevo.");
+          }
+          throw error;
+        } finally {
+          clearTimeout(timeout);
+        }
+        let result;
+        try {
+          result = JSON.parse(body);
+        } catch {
+          const isHtml = /^\s*(?:<!doctype\s+html|<html)/i.test(body);
+          const message = isHtml
+            ? "El Apps Script devolvió HTML en lugar de JSON. Verifica que la URL /exec corresponda a un despliegue activo y que sus permisos permitan recibir esta solicitud."
+            : "El Apps Script devolvió una respuesta no válida. Verifica su despliegue y vuelve a intentarlo.";
+          throw new Error(`${message} (HTTP ${response.status}).`);
+        }
+        if (!response.ok || !result.success) {
+          const error = new Error(result.message || `Apps Script respondió ${response.status}.`);
+          error.code = result.reason || result.code || "";
+          throw error;
+        }
+        return result;
       } finally {
-        clearTimeout(timeout);
+        endApiRequest();
       }
-      let result;
-      try {
-        result = JSON.parse(body);
-      } catch {
-        const isHtml = /^\s*(?:<!doctype\s+html|<html)/i.test(body);
-        const message = isHtml
-          ? "El Apps Script devolvió HTML en lugar de JSON. Verifica que la URL /exec corresponda a un despliegue activo y que sus permisos permitan recibir esta solicitud."
-          : "El Apps Script devolvió una respuesta no válida. Verifica su despliegue y vuelve a intentarlo.";
-        throw new Error(`${message} (HTTP ${response.status}).`);
-      }
-      if (!response.ok || !result.success) {
-        const error = new Error(result.message || `Apps Script respondió ${response.status}.`);
-        error.code = result.reason || result.code || "";
-        throw error;
-      }
-      return result;
     },
   };
 

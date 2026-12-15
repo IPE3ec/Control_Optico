@@ -192,6 +192,93 @@ test("finance roles can record expenses but cannot access sales detail", () => {
   assert.throws(() => context.requireControlOpticoAction_(financeAccess, "listSales"), /ventas/);
 });
 
+test("configuration stores the VAT rate and validates supported logo data", () => {
+  const spreadsheet = makeSpreadsheet({
+    "Configuración": [[
+      "Clave", "Valor no secreto", "Actualizado por", "Actualizado el",
+    ]],
+  });
+  const logo = "data:image/jpeg;base64,/9j/2Q==";
+  context.setControlOpticoConfig_(spreadsheet, { tax_rate: "15", logo_data: logo }, "admin@example.com");
+  const result = context.getControlOpticoConfig_(spreadsheet);
+
+  assert.equal(result.config.tax_rate, "15");
+  assert.equal(result.config.logo_data, logo);
+  assert.throws(() => context.setControlOpticoConfig_(spreadsheet, {
+    logo_data: "data:text/html;base64,PGh0bWw+",
+  }, "admin@example.com"), /logotipo debe ser una imagen/);
+  assert.throws(() => context.setControlOpticoConfig_(spreadsheet, {
+    logo_data: `data:image/jpeg;base64,${"A".repeat(43000)}`,
+  }, "admin@example.com"), /excede el largo permitido/);
+});
+
+test("active employee records authorize verified employee accounts by email", () => {
+  const spreadsheet = makeSpreadsheet({
+    "Usuarios y Roles": [[
+      "ID usuario", "Correo", "Nombre", "Rol", "Sucursal", "Puede ver clínica",
+      "Puede vender", "Puede gestionar finanzas", "Puede gestionar inventario", "Estado",
+    ], [
+      "employee-1", "staff@example.com", "Personal de prueba", "Optometrista", "Centro",
+      "Sí", "No", "No", "No", "Activo",
+    ]],
+  });
+  const activeAccess = context.getControlOpticoUserAccess_(
+    spreadsheet, "staff@example.com", "admin@example.com",
+  );
+  const inactiveAccess = context.getControlOpticoUserAccess_(
+    spreadsheet, "other@example.com", "admin@example.com",
+  );
+
+  assert.equal(activeAccess.authorized, true);
+  assert.equal(activeAccess.role, "employee");
+  assert.equal(activeAccess.jobRole, "Optometrista");
+  assert.equal(activeAccess.permissions.clinic, true);
+  assert.equal(inactiveAccess.authorized, false);
+});
+
+test("employee invitations open the dedicated password-creation flow", () => {
+  const usersPage = fs.readFileSync(path.join(__dirname, "..", "usuarios.html"), "utf8");
+  const loginPage = fs.readFileSync(path.join(__dirname, "..", "login.html"), "utf8");
+  const employeeHandler = loginPage.match(
+    /else if \(currentView === 'employee-register'\) \{([\s\S]*?)\n      \}\n      else if \(currentView === 'register'\)/,
+  );
+
+  assert.match(usersPage, /registro:\s*'empleado'/);
+  assert.match(loginPage, /currentView = employeeInvite \? 'employee-register' : 'login'/);
+  assert.ok(employeeHandler, "employee registration handler should exist");
+  assert.match(employeeHandler[1], /signUp\(email, password, name\)/);
+  assert.match(employeeHandler[1], /password !== confirmation/);
+  assert.doesNotMatch(employeeHandler[1], /registerOpticaProfile/);
+});
+
+test("team page reuses its prefetched list and reloads after employee changes", () => {
+  const usersPage = fs.readFileSync(path.join(__dirname, "..", "usuarios.html"), "utf8");
+  assert.match(usersPage, /await loadUsers\(await usersResultPromise\);/);
+  assert.match(usersPage, /await loadUsers\(\);\s*\}\s*catch \(error\)/);
+});
+
+test("settings expose and persist IVA and logo controls from one configuration load", () => {
+  const settings = fs.readFileSync(path.join(__dirname, "..", "config.html"), "utf8");
+  const finance = fs.readFileSync(path.join(__dirname, "..", "finanzas.html"), "utf8");
+
+  assert.match(settings, /id="tax_rate" type="number"/);
+  assert.match(settings, /id="logoFile" type="file"/);
+  assert.match(settings, /"font_family", "tax_rate", "logo_data"/);
+  assert.match(settings, /context\.configReady/);
+  assert.match(finance, /id="taxRateLabel"/);
+  assert.doesNotMatch(finance, /id="taxForm"/);
+});
+
+test("dashboard starts independent module data loads without serial waits", () => {
+  const dashboard = fs.readFileSync(path.join(__dirname, "..", "dashboard.html"), "utf8");
+
+  assert.match(dashboard, /const dataTasks = \[\]/);
+  assert.match(dashboard, /dataTasks\.push\(window\.ControlOpticoAPI\.request\('listSales'/);
+  assert.match(dashboard, /dataTasks\.push\(window\.ControlOpticoAPI\.request\('getFinanceSummary'/);
+  assert.match(dashboard, /dataTasks\.push\(window\.ControlOpticoAPI\.request\('listInventory'/);
+  assert.match(dashboard, /await Promise\.all\(dataTasks\)/);
+});
+
 test("module navigation keeps the optical ID while access validation is pending", async () => {
   const links = [{ dataset: { modulePage: "ordenes_laboratorio.html" }, href: "ordenes_laboratorio.html" }];
   let resolveApiReady;

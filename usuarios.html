@@ -3,61 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00685E">
   <title>Usuarios y roles | Control Óptico</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: { colors: {
+      primary: "#00685E", "primary-container": "#E7F4F0", "on-primary-container": "#003731",
+      secondary: "#8C3D99", "outline-variant": "#BCC9C6",
+    }, fontFamily: { headline: ['"Red Hat Text"', "sans-serif"], body: ['"Instrument Sans"', "sans-serif"] } } } };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
   <script src="./control-optico-config.js?v=9"></script>
-  <link rel="stylesheet" href="./theme.css?v=14">
+  <link rel="stylesheet" href="./theme.css?v=15">
   <script src="./theme.js?v=10"></script>
-  <style>body { font-family: Inter, sans-serif; background: #fbf8ff; }</style>
+  <style>
+    body { font-family: "Instrument Sans", sans-serif; background: #f6faf8; }
+    .team-shell { min-height: 100vh; display: flex; }
+    .team-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; width: 15rem; flex-direction: column; justify-content: space-between; border-right: 1px solid #bcc9c6; background: #fff; padding: 1rem; }
+    .team-main { min-width: 0; flex: 1; margin-left: 15rem; }
+    .team-card { min-width: 0; border: 1px solid #bcc9c6; border-radius: .5rem; background: #fff; padding: 1.25rem; }
+    .team-nav a { display: flex; align-items: center; gap: .65rem; border-radius: .4rem; color: #3d4947; padding: .7rem .75rem; text-decoration: none; }
+    .team-nav a[aria-current="page"] { background: #e7f4f0; color: #003731; font-weight: 700; }
+    .team-mobile-nav { display: none; }
+    @media (max-width: 767px) {
+      .team-sidebar { display: none; }
+      .team-main { margin-left: 0; padding-bottom: 5rem; }
+      .team-layout { grid-template-columns: 1fr !important; }
+      .team-mobile-nav { position: fixed; inset: auto 0 0; z-index: 40; display: flex; gap: .25rem; overflow-x: auto; border-top: 1px solid #bcc9c6; background: #fff; padding: .5rem; }
+      .team-mobile-nav a { display: grid; min-width: 4.5rem; justify-items: center; color: #3d4947; font-size: .68rem; text-decoration: none; }
+    }
+  </style>
 </head>
-<body class="min-h-screen text-slate-800">
-  <header class="bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+<body class="min-h-screen text-on-surface">
+  <div class="team-shell">
+    <aside class="team-sidebar">
       <div>
-        <p class="text-sm text-slate-500">Control Óptico</p>
-        <h1 class="text-xl font-bold text-violet-800">Usuarios y roles</h1>
+        <a data-module-page="dashboard.html" class="flex items-center gap-3 px-2 py-2 no-underline">
+          <img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-10 w-10 object-contain">
+          <span data-default-brand-icon class="material-symbols-outlined text-3xl text-primary">visibility</span>
+          <span><strong data-brand-name class="block text-primary">Óptica GM</strong><small data-brand-tagline class="text-secondary">good look</small></span>
+        </a>
+        <div class="mt-5 border-b border-outline-variant pb-4">
+          <strong data-user-name class="text-sm">Cargando perfil...</strong>
+          <small data-user-role class="block text-xs text-on-surface-variant">Usuario</small>
+        </div>
+        <nav class="team-nav mt-4 grid gap-1 text-sm" aria-label="Navegación principal">
+          <a data-module-page="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Resumen general</a>
+          <a data-module-permission="clinic" data-module-page="agenda-citas.html"><span class="material-symbols-outlined">calendar_month</span>Agenda</a>
+          <a data-module-permission="clinic" data-module-page="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
+          <a data-module-permission="clinic" data-module-page="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span>Laboratorio</a>
+          <a data-module-permission="sales" data-module-page="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+          <a data-module-permission="finance" data-module-page="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Facturación y finanzas</a>
+          <a aria-current="page" data-admin-only data-module-page="usuarios.html"><span class="material-symbols-outlined">manage_accounts</span>Equipo y permisos</a>
+          <a data-admin-only data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
+        </nav>
       </div>
-      <a id="dashboardLink" href="dashboard.html" class="text-sm font-semibold text-violet-700 hover:underline">Volver al panel</a>
-    </div>
-  </header>
+    </aside>
+    <div class="team-main">
+      <header class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant bg-white px-4 py-4 md:px-8">
+        <div>
+          <h1 class="text-xl font-bold text-on-surface">Equipo y permisos</h1>
+          <p class="text-sm text-on-surface-variant">Administra el acceso y los permisos del personal.</p>
+        </div>
+      </header>
 
-  <main class="max-w-6xl mx-auto p-4 md:p-8 grid lg:grid-cols-[1.2fr_0.8fr] gap-6">
-    <section class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm">
+  <main class="team-layout grid grid-cols-12 items-start gap-5 p-4 md:p-8">
+    <section class="team-card col-span-7 grid gap-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <h2 class="text-lg font-bold">Equipo de la óptica</h2>
-          <p class="text-sm text-slate-500 mt-1">Asigna perfiles de Optometrista, Vendedor o Finanzas y ajusta sus permisos.</p>
+          <p class="text-sm text-on-surface-variant mt-1">Asigna perfiles y permisos para cada empleado.</p>
         </div>
-        <button id="newUserButton" type="button" class="rounded-xl bg-violet-700 px-4 py-2.5 text-white font-semibold hover:bg-violet-800">Agregar empleado</button>
+        <button id="newUserButton" type="button" class="rounded bg-primary px-4 py-2.5 text-white font-semibold hover:opacity-90">Agregar empleado</button>
       </div>
-      <div id="usersMessage" class="hidden rounded-xl p-3 mb-4 text-sm" role="status" aria-live="polite"></div>
-      <div id="usersList" class="space-y-3 text-sm text-slate-500" aria-live="polite">Cargando empleados...</div>
+      <div id="usersMessage" class="hidden rounded p-3 mb-4 text-sm" role="status" aria-live="polite"></div>
+      <div id="usersList" class="space-y-3 text-sm text-on-surface-variant" aria-live="polite"><span class="loading-spinner" aria-hidden="true"></span> Cargando empleados...</div>
     </section>
 
-    <section class="space-y-6">
-      <form id="userForm" class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm">
+    <section class="col-span-5 grid gap-5">
+      <form id="userForm" class="team-card grid gap-3">
         <div class="flex items-start justify-between gap-3 mb-5">
           <div>
             <h2 id="formTitle" class="text-lg font-bold">Agregar empleado</h2>
-            <p class="text-sm text-slate-500 mt-1">El permiso se verifica también en el servidor.</p>
+            <p class="text-sm text-on-surface-variant mt-1">El acceso y los permisos se verifican en el servidor.</p>
           </div>
-          <button id="clearFormButton" type="button" class="text-sm text-violet-700 font-semibold hover:underline">Limpiar</button>
+          <button id="clearFormButton" type="button" class="text-sm text-primary font-semibold hover:underline">Limpiar</button>
         </div>
         <input id="userId" type="hidden">
         <div class="space-y-4">
           <label class="block text-sm font-medium">Nombre
-            <input id="userName" required maxlength="180" autocomplete="name" class="mt-1 w-full rounded-lg border-slate-300" placeholder="Nombre del empleado">
+            <input id="userName" required maxlength="180" autocomplete="name" class="mt-1 w-full rounded border-outline-variant" placeholder="Nombre del empleado">
           </label>
           <label class="block text-sm font-medium">Correo de acceso
-            <input id="userEmail" type="email" required maxlength="254" autocomplete="email" class="mt-1 w-full rounded-lg border-slate-300" placeholder="empleado@optica.com">
+            <input id="userEmail" type="email" required maxlength="254" autocomplete="email" class="mt-1 w-full rounded border-outline-variant" placeholder="empleado@optica.com">
           </label>
           <label class="block text-sm font-medium">Sucursal <span class="font-normal text-slate-400">(opcional)</span>
-            <input id="userBranch" maxlength="180" class="mt-1 w-full rounded-lg border-slate-300" placeholder="Sucursal">
+            <input id="userBranch" maxlength="180" class="mt-1 w-full rounded border-outline-variant" placeholder="Sucursal">
           </label>
           <label class="block text-sm font-medium">Perfil
-            <select id="userRole" class="mt-1 w-full rounded-lg border-slate-300">
+            <select id="userRole" class="mt-1 w-full rounded border-outline-variant">
               <option value="Optometrista">Optometrista</option>
               <option value="Vendedor">Vendedor</option>
               <option value="Finanzas">Finanzas</option>
@@ -67,47 +112,85 @@
           <fieldset>
             <legend class="text-sm font-semibold mb-2">Permisos editables del perfil</legend>
             <div class="space-y-2">
-              <label class="flex gap-2 items-center text-sm"><input id="permissionClinic" type="checkbox" class="rounded border-slate-300 text-violet-700"> Clínica, pacientes e historia clínica</label>
-              <label class="flex gap-2 items-center text-sm"><input id="permissionSales" type="checkbox" class="rounded border-slate-300 text-violet-700"> Ventas</label>
-              <label class="flex gap-2 items-center text-sm"><input id="permissionInventory" type="checkbox" class="rounded border-slate-300 text-violet-700"> Consultar inventario</label>
-              <label class="flex gap-2 items-center text-sm"><input id="permissionFinance" type="checkbox" class="rounded border-slate-300 text-violet-700"> Finanzas</label>
+              <label class="flex gap-2 items-center text-sm"><input id="permissionClinic" type="checkbox" class="rounded border-outline-variant text-primary"> Clínica, pacientes e historia clínica</label>
+              <label class="flex gap-2 items-center text-sm"><input id="permissionSales" type="checkbox" class="rounded border-outline-variant text-primary"> Ventas</label>
+              <label class="flex gap-2 items-center text-sm"><input id="permissionInventory" type="checkbox" class="rounded border-outline-variant text-primary"> Consultar inventario</label>
+              <label class="flex gap-2 items-center text-sm"><input id="permissionFinance" type="checkbox" class="rounded border-outline-variant text-primary"> Finanzas</label>
             </div>
-            <p class="mt-2 text-xs text-slate-500">Las ventas descuentan existencias automáticamente. Solo el administrador puede editar productos y registrar entradas/salidas.</p>
+            <p class="mt-2 text-xs text-on-surface-variant">Las ventas descuentan existencias automáticamente. Solo el administrador puede editar productos y registrar entradas/salidas.</p>
           </fieldset>
           <label class="block text-sm font-medium">Estado
-            <select id="userStatus" class="mt-1 w-full rounded-lg border-slate-300">
+            <select id="userStatus" class="mt-1 w-full rounded border-outline-variant">
               <option value="Activo">Activo</option>
               <option value="Inactivo">Inactivo</option>
             </select>
           </label>
         </div>
-        <button id="saveUserButton" type="submit" class="mt-5 w-full rounded-xl bg-violet-700 px-4 py-3 text-white font-semibold hover:bg-violet-800 disabled:opacity-60">Guardar perfil</button>
+        <button id="saveUserButton" type="submit" class="mt-2 w-full rounded bg-primary px-4 py-3 text-white font-semibold hover:opacity-90 disabled:opacity-60">Guardar perfil</button>
       </form>
 
-      <section class="bg-violet-50 border border-violet-100 rounded-2xl p-5">
-        <h2 class="font-bold text-violet-900">Enlace para el equipo</h2>
-        <p class="text-sm text-violet-800 mt-1">Comparte este enlace para que el empleado cree su cuenta. Después, activa su correo desde esta pantalla.</p>
+      <section class="team-card bg-primary-container text-on-primary-container">
+        <h2 class="font-bold">Acceso y contraseña del empleado</h2>
+        <p class="mt-1 text-sm">Comparte el enlace con un empleado ya registrado y activo. Debe ingresar el mismo correo, crear su propia contraseña (mínimo 6 caracteres) y verificar su correo. No se guarda ni comparte su contraseña desde aquí.</p>
         <div class="flex gap-2 mt-3">
-          <input id="employeeLink" readonly class="min-w-0 flex-1 rounded-lg border-violet-200 bg-white text-sm">
-          <button id="copyLinkButton" type="button" class="shrink-0 rounded-lg bg-violet-700 px-3 py-2 text-sm text-white font-semibold">Copiar</button>
+          <input id="employeeLink" readonly aria-label="Enlace de registro para empleados" class="min-w-0 flex-1 rounded border-outline-variant bg-white text-sm text-on-surface">
+          <button id="copyLinkButton" type="button" class="shrink-0 rounded bg-primary px-3 py-2 text-sm text-white font-semibold">Copiar</button>
         </div>
       </section>
     </section>
   </main>
+    </div>
+  </div>
+  <nav class="team-mobile-nav" aria-label="Navegación móvil">
+    <a data-module-page="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Resumen</a>
+    <a data-module-permission="clinic" data-module-page="agenda-citas.html"><span class="material-symbols-outlined">calendar_month</span>Agenda</a>
+    <a data-module-permission="clinic" data-module-page="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
+    <a aria-current="page" data-admin-only data-module-page="usuarios.html"><span class="material-symbols-outlined">manage_accounts</span>Equipo</a>
+    <a data-admin-only data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Config.</a>
+  </nav>
 
-  <script type="module" src="./auth-client.js?v=9"></script>
+  <script type="module" src="./auth-client.js?v=10"></script>
+  <script src="./module-access.js?v=12"></script>
   <script type="module">
-    const opticaId = new URLSearchParams(location.search).get('cliente') || '';
-    const dashboardLink = document.getElementById('dashboardLink');
-    const employeeLink = document.getElementById('employeeLink');
-    const form = document.getElementById('userForm');
     const list = document.getElementById('usersList');
     const message = document.getElementById('usersMessage');
+    const opticaId = new URLSearchParams(location.search).get('cliente') || '';
+    let context;
+    let usersResultPromise;
+    try {
+      await window.ControlOpticoAPIReady;
+      const user = await window.ControlOpticoAuth.getReadyUser();
+      if (!user || !opticaId) {
+        location.replace('login.html');
+        throw new Error('Inicia sesión con el enlace de tu óptica.');
+      }
+      const accessPromise = window.ControlOpticoAPI.request('licenseStatus', { opticaId });
+      const configPromise = window.ControlOpticoAPI.request('getConfig', { opticaId });
+      configPromise.catch(error => console.warn('No se pudo precargar la configuración visual.', error));
+      usersResultPromise = window.ControlOpticoAPI.request('listUsers', { opticaId })
+        .then(result => ({ result }), error => ({ error }));
+      context = await window.initializeOpticalModule(undefined, {
+        user,
+        accessPromise,
+        configPromise,
+      });
+      if (!context) throw new Error('No se pudo validar el acceso a la óptica.');
+    } catch (error) {
+      list.textContent = `No se pudo validar el acceso: ${error.message}`;
+      message.textContent = `No se pudo cargar el equipo: ${error.message}`;
+      message.className = 'rounded p-3 mb-4 text-sm bg-rose-50 text-rose-700';
+      throw error;
+    }
+    if (context.access.role !== 'admin') {
+      location.replace(`dashboard.html?cliente=${encodeURIComponent(context.opticaId)}`);
+      throw new Error('Solo el administrador puede administrar el equipo.');
+    }
+    const employeeLink = document.getElementById('employeeLink');
+    const form = document.getElementById('userForm');
     let users = [];
 
-    dashboardLink.href = `dashboard.html?cliente=${encodeURIComponent(opticaId)}`;
     const invite = new URL('login.html', location.href);
-    invite.search = new URLSearchParams({ cliente: opticaId }).toString();
+    invite.search = new URLSearchParams({ cliente: opticaId, registro: 'empleado' }).toString();
     employeeLink.value = invite.href;
 
     function escapeHtml(value) {
@@ -142,10 +225,10 @@
               <span class="rounded-full px-2 py-0.5 text-xs ${String(user.status || '').toLowerCase() === 'activo' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(user.status || 'Inactivo')}</span>
             </div>
             <p class="text-slate-600 break-all">${escapeHtml(user.email)}</p>
-            <p class="text-xs text-violet-700 mt-1 font-semibold">${escapeHtml(userRoleName(user.role))}</p>
-            <p class="text-xs text-slate-500">Clínica: ${permissionText(user.clinic)} · Ventas: ${permissionText(user.sales)} · Inventario: ${permissionText(user.inventory)} · Finanzas: ${permissionText(user.finance)}</p>
+            <p class="text-xs text-primary mt-1 font-semibold">${escapeHtml(userRoleName(user.role))}</p>
+            <p class="text-xs text-on-surface-variant">Clínica: ${permissionText(user.clinic)} · Ventas: ${permissionText(user.sales)} · Inventario: ${permissionText(user.inventory)} · Finanzas: ${permissionText(user.finance)}</p>
           </div>
-          <button type="button" class="edit-user shrink-0 rounded-lg border border-violet-200 px-3 py-2 text-violet-800 font-semibold hover:bg-violet-50" data-id="${escapeHtml(user.id)}">Editar</button>
+          <button type="button" class="edit-user shrink-0 rounded border border-outline-variant px-3 py-2 text-primary font-semibold hover:bg-primary-container" data-id="${escapeHtml(user.id)}">Editar</button>
         </article>
       `).join('');
       list.querySelectorAll('.edit-user').forEach(button => {
@@ -172,20 +255,11 @@
       document.getElementById('userName').focus();
     }
 
-    async function loadUsers() {
+    async function loadUsers(initialOutcome = null) {
       try {
-        await window.ControlOpticoAPIReady;
-        const user = await window.ControlOpticoAuth.getReadyUser();
-        if (!user || !opticaId) {
-          location.replace('login.html');
-          return;
-        }
-        const access = await window.ControlOpticoAPI.request('licenseStatus', { opticaId });
-        if (access.role !== 'admin') {
-          location.replace(`dashboard.html?cliente=${encodeURIComponent(opticaId)}`);
-          return;
-        }
-        const result = await window.ControlOpticoAPI.request('listUsers', { opticaId });
+        const outcome = initialOutcome || { result: await window.ControlOpticoAPI.request('listUsers', { opticaId }) };
+        if (outcome.error) throw outcome.error;
+        const result = outcome.result;
         if (!Array.isArray(result.users)) throw new Error('El servidor devolvió una lista de usuarios inválida.');
         users = result.users;
         renderUsers();
@@ -250,7 +324,7 @@
       }
     });
 
-    loadUsers();
+    await loadUsers(await usersResultPromise);
   </script>
 </body>
 </html>

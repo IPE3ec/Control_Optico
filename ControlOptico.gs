@@ -1092,6 +1092,7 @@ function setControlOpticoConfig_(operationsSpreadsheet, input, actorEmail) {
     color_fondo: 20,
     font_family: 80,
     tax_rate: 6,
+    logo_data: 43000,
   };
   const config = {};
   Object.keys(input).forEach(function (key) {
@@ -1104,6 +1105,10 @@ function setControlOpticoConfig_(operationsSpreadsheet, input, actorEmail) {
     }
     if (key === "font_family" && !/^[A-Za-z0-9 ,'-]+$/.test(value)) {
       throw new Error("La tipografía no es válida.");
+    }
+    if (key === "logo_data" && value &&
+        !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+      throw new Error("El logotipo debe ser una imagen PNG, JPEG o WebP válida.");
     }
     if (key === "tax_rate") controlOpticoNumber_(value, "El impuesto", 0, 100);
     if (key === "ruc" && value && !/^\d{13}$/.test(value)) {

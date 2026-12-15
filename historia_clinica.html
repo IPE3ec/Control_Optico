@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00685E">
   <title>Historia Clínica Oftalmológica - Óptica GM</title>
-  <link rel="stylesheet" href="./theme.css?v=14">
+  <link rel="stylesheet" href="./theme.css?v=15">
   <script src="./theme.js?v=10"></script>
   <style>
     body { min-height: 100vh; background: var(--clinic-surface); color: var(--clinic-text); }
@@ -112,8 +112,9 @@
     <aside class="history-sidebar">
       <div>
         <div class="history-brand">
-          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-          <span>Óptica GM<small>good look</small></span>
+          <img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-8 w-8 object-contain">
+          <span data-default-brand-icon class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <span><span data-brand-name>Óptica GM</span><small data-brand-tagline>good look</small></span>
         </div>
         <nav class="history-nav" aria-label="Navegación principal">
           <a data-module-page="dashboard.html" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Resumen General</a>
@@ -220,8 +221,8 @@
   </nav>
 
   <script src="./control-optico-config.js?v=9"></script>
-  <script type="module" src="./auth-client.js?v=9"></script>
-  <script src="./module-access.js?v=11"></script>
+  <script type="module" src="./auth-client.js?v=10"></script>
+  <script src="./module-access.js?v=12"></script>
   <script src="./patient-filters.js?v=10"></script>
   <script type="module">
     const params = new URLSearchParams(location.search);

@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
   <script src="./control-optico-config.js?v=9"></script>
-  <link rel="stylesheet" href="./theme.css?v=14">
+  <link rel="stylesheet" href="./theme.css?v=15">
   <script src="./theme.js?v=10"></script>
   <style>
     .material-symbols-outlined {
@@ -135,7 +135,8 @@
 <aside class="hidden md:flex flex-col py-lg bg-surface dark:bg-surface-dim text-primary dark:text-primary-fixed-dim font-body-md text-body-md h-full w-60 fixed left-0 top-0 border-r border-outline-variant dark:border-outline shadow-md">
   <div class="px-lg mb-xl">
     <div class="flex items-center gap-2">
-      <span class="material-symbols-outlined text-primary text-3xl" aria-hidden="true">visibility</span>
+      <img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-9 w-9 object-contain">
+      <span data-default-brand-icon class="material-symbols-outlined text-primary text-3xl" aria-hidden="true">visibility</span>
       <div>
         <h1 class="font-headline-md text-headline-md text-primary" id="brandNameHeader">Óptica GM</h1>
         <p class="text-label-sm text-secondary">good look</p>
@@ -182,7 +183,8 @@
 <!-- HEADER -->
 <header class="bg-surface dark:bg-surface-dim text-primary dark:text-primary-fixed-dim font-headline-md text-headline-md w-full top-0 sticky border-b border-outline-variant dark:border-outline shadow-sm flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 w-full z-40 md:hidden">
   <div class="flex items-center gap-sm">
-    <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+    <img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-8 w-8 object-contain">
+    <span data-default-brand-icon class="material-symbols-outlined" data-icon="visibility">visibility</span>
     <div>
       <span class="font-bold" id="brandNameHeaderTop">Óptica GM</span>
       <p class="text-xs text-on-surface-variant" id="mobileDoctorName">Resumen de hoy</p>
@@ -318,7 +320,8 @@
   </a>
 </nav>
 
-<script type="module" src="./auth-client.js?v=9"></script>
+<script type="module" src="./auth-client.js?v=10"></script>
+<script src="./module-access.js?v=12"></script>
 <script type="module">
   // ================================================================
   // CONFIGURACIÓN - Cada cliente usa su propia URL de API
@@ -508,9 +511,17 @@
         element.classList.toggle('hidden', !canFinance);
       });
 
-      window.ControlOpticoAPI.request('getConfig', scope).then(configResponse => {
+      const today = new Date();
+      const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+      const formatMoney = value => new Intl.NumberFormat('es-EC', {
+        style: 'currency', currency: 'USD', minimumFractionDigits: 2,
+      }).format(Number(value) || 0);
+      const dataTasks = [];
+
+      dataTasks.push(window.ControlOpticoAPI.request('getConfig', scope).then(configResponse => {
         const config = configResponse.config;
         if (!config) return;
+        window.applyOpticalBrand(config);
         if (config.nombre_optica) {
           document.getElementById('brandNameHeader').textContent = config.nombre_optica;
           document.getElementById('brandNameHeaderTop').textContent = config.nombre_optica;
@@ -521,69 +532,65 @@
         document.getElementById('mobileDoctorName').textContent = displayName;
         document.getElementById('welcomeMessage').textContent =
           `Bienvenido, ${displayName}. Revisa la actividad de tu óptica.`;
-        if (config.primary) {
-          document.documentElement.style.setProperty('--primary', config.primary);
-        }
-      }).catch(error => showDashboardModuleError('configuración', error));
-
-      const today = new Date();
-      const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-      const formatMoney = value => new Intl.NumberFormat('es-EC', {
-        style: 'currency', currency: 'USD', minimumFractionDigits: 2,
-      }).format(Number(value) || 0);
+      }).catch(error => showDashboardModuleError('configuración', error)));
 
       if (canClinic) {
-        const [patientsResponse, appointmentsResponse] = await Promise.all([
+        dataTasks.push(Promise.all([
           window.ControlOpticoAPI.request('listPatients', scope),
           window.ControlOpticoAPI.request('getAppointments', scope),
-        ]);
-        if (!Array.isArray(patientsResponse.patients) || !Array.isArray(appointmentsResponse.appointments)) {
-          throw new Error('El servidor devolvió datos de pacientes o citas inválidos.');
-        }
-        document.getElementById('newPatientsCount').textContent = patientsResponse.patients.length;
-        dashboardAppointments = appointmentsResponse.appointments;
-        const todayKey = localDateKey(new Date());
-        document.getElementById('appointmentsAttended').textContent = dashboardAppointments
-          .filter(appointment => appointmentDateKey(appointment['Fecha Cita (AAAA-MM-DD)']) === todayKey).length;
-        renderDashboardAppointments();
+        ]).then(([patientsResponse, appointmentsResponse]) => {
+          if (!Array.isArray(patientsResponse.patients) || !Array.isArray(appointmentsResponse.appointments)) {
+            throw new Error('El servidor devolvió datos de pacientes o citas inválidos.');
+          }
+          document.getElementById('newPatientsCount').textContent = patientsResponse.patients.length;
+          dashboardAppointments = appointmentsResponse.appointments;
+          const todayKey = localDateKey(new Date());
+          document.getElementById('appointmentsAttended').textContent = dashboardAppointments
+            .filter(appointment => appointmentDateKey(appointment['Fecha Cita (AAAA-MM-DD)']) === todayKey).length;
+          renderDashboardAppointments();
+        }).catch(error => {
+          showDashboardModuleError('pacientes y citas', error);
+          document.getElementById('dashboardAppointmentsTable').innerHTML =
+            '<tr><td colspan="4" class="px-md py-5 text-on-surface-variant">No se pudieron cargar las citas.</td></tr>';
+          document.getElementById('dashboardAppointmentsMobile').textContent =
+            'No se pudieron cargar las citas.';
+        }));
       }
 
       if (canSales) {
-        try {
-          const result = await window.ControlOpticoAPI.request('listSales', { ...scope, month });
+        dataTasks.push(window.ControlOpticoAPI.request('listSales', { ...scope, month }).then(result => {
           if (!Array.isArray(result.sales)) throw new Error('El servidor devolvió una lista de ventas inválida.');
           document.getElementById('monthlySales').textContent = formatMoney(
             result.sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0)
           );
-        } catch (error) {
+        }).catch(error => {
           document.getElementById('monthlySales').textContent = 'No disponible';
           showDashboardModuleError('ventas', error);
-        }
+        }));
       }
 
       if (canFinance) {
-        try {
-          const result = await window.ControlOpticoAPI.request('getFinanceSummary', { ...scope, month });
+        dataTasks.push(window.ControlOpticoAPI.request('getFinanceSummary', { ...scope, month }).then(result => {
           document.getElementById('financeSales').textContent = formatMoney(result.totals.sales);
           document.getElementById('financeTax').textContent = formatMoney(result.totals.tax);
           document.getElementById('financeExpenses').textContent = formatMoney(result.totals.expenses);
           document.getElementById('financeBalance').textContent = formatMoney(result.totals.balance);
-        } catch (error) {
+        }).catch(error => {
           showDashboardModuleError('finanzas', error);
-        }
+        }));
       }
 
       if (canInventory) {
-        try {
-          const result = await window.ControlOpticoAPI.request('listInventory', scope);
+        dataTasks.push(window.ControlOpticoAPI.request('listInventory', scope).then(result => {
           if (!Array.isArray(result.items)) throw new Error('El servidor devolvió una lista de inventario inválida.');
           renderLowStock(result.items);
-        } catch (error) {
+        }).catch(error => {
           showDashboardModuleError('inventario', error);
           document.getElementById('lowStockCount').textContent = '—';
           document.getElementById('dashboardLowStock').textContent = 'No se pudo cargar el inventario.';
-        }
+        }));
       }
+      await Promise.all(dataTasks);
 
     } catch (error) {
       console.error('❌ Error al cargar datos del dashboard:', error);

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="./control-optico-config.js?v=9"></script>
-  <link rel="stylesheet" href="./theme.css?v=14">
+  <link rel="stylesheet" href="./theme.css?v=15">
   <script src="./theme.js?v=10"></script>
   <style>
     body { 
@@ -59,10 +59,11 @@
     <div id="appContent" class="p-8"></div>
   </div>
 
-  <script type="module" src="./auth-client.js?v=9"></script>
+  <script type="module" src="./auth-client.js?v=10"></script>
   <script type="module">
-    let currentView = 'login';
     let currentOpticaId = new URLSearchParams(location.search).get('cliente') || '';
+    const employeeInvite = new URLSearchParams(location.search).get('registro') === 'empleado' && Boolean(currentOpticaId);
+    let currentView = employeeInvite ? 'employee-register' : 'login';
     let currentAccessMessage = '';
     let currentAccessReason = '';
 
@@ -82,6 +83,7 @@
         'auth/invalid-credential': 'No coincide el correo y la contraseña. Si creaste la cuenta con Google, usa «Continuar con Google»; si olvidaste la clave, solicita un restablecimiento.',
         'auth/wrong-password': 'La contraseña no coincide. Usa «¿Olvidaste tu contraseña?» para restablecerla.',
         'auth/user-not-found': 'No encontramos esa cuenta. Revisa el correo o regístrate.',
+        'auth/email-already-in-use': 'Ese correo ya tiene una cuenta. Inicia sesión o usa «¿Olvidaste tu contraseña?» para recuperar el acceso.',
         'auth/popup-blocked': 'El navegador bloqueó Google. Permite ventanas emergentes y vuelve a intentarlo.',
         'auth/popup-closed-by-user': 'Se cerró la ventana de Google antes de terminar el acceso.',
         'auth/operation-not-allowed': 'El acceso con Google no está habilitado en Firebase.',
@@ -163,6 +165,32 @@
             </button>
             <p class="text-center text-sm text-slate-500">¿Ya posees una cuenta? <button id="goToLogin" type="button" class="text-[#00685E] font-bold hover:underline ml-0.5">Inicia sesión</button></p>
           </div>
+        </div>
+      `;
+    }
+
+    function renderEmployeeRegister() {
+      return `
+        <div class="animate-fade-up">
+          <h2 class="text-2xl font-bold text-[#424242] tracking-tight">Crear acceso de empleado</h2>
+          <p class="text-gray-500 text-sm mt-1 mb-5">Usa el mismo correo que el administrador registró en el equipo. Tú defines tu contraseña; después verifica el correo para entrar.</p>
+          <form id="employeeRegisterForm" class="space-y-4">
+            <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Nombre
+              <input id="employeeRegName" autocomplete="name" required maxlength="180" class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3 text-sm text-[#424242]">
+            </label>
+            <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Correo registrado por el administrador
+              <input id="employeeRegEmail" type="email" autocomplete="email" required maxlength="254" class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3 text-sm text-[#424242]">
+            </label>
+            <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Crea tu contraseña
+              <input id="employeeRegPassword" type="password" autocomplete="new-password" minlength="6" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3 text-sm text-[#424242]" placeholder="Mínimo 6 caracteres">
+            </label>
+            <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Confirma la contraseña
+              <input id="employeeRegConfirm" type="password" autocomplete="new-password" minlength="6" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3 text-sm text-[#424242]">
+            </label>
+            <p id="employeeRegisterStatus" class="hidden rounded-lg px-3 py-2 text-sm" role="status" aria-live="polite"></p>
+            <button id="createEmployeeAccount" type="submit" class="w-full rounded-xl bg-[#00685E] py-3.5 font-semibold text-white hover:bg-[#00544e] disabled:opacity-60">Crear cuenta y enviar verificación</button>
+            <p class="text-center text-sm text-slate-500">¿Ya tienes cuenta? <button id="employeeGoToLogin" type="button" class="font-bold text-[#00685E] hover:underline">Inicia sesión</button></p>
+          </form>
         </div>
       `;
     }
@@ -286,7 +314,10 @@
           }
           await handleLogin(correo, pwd);
         });
-        document.getElementById('goToRegister')?.addEventListener('click', () => { currentView = 'register'; renderApp(); });
+        document.getElementById('goToRegister')?.addEventListener('click', () => {
+          currentView = currentOpticaId ? 'employee-register' : 'register';
+          renderApp();
+        });
         document.getElementById('googleLoginBtn')?.addEventListener('click', handleGoogleLogin);
         document.getElementById('resetPasswordBtn')?.addEventListener('click', async () => {
           const email = document.getElementById('loginEmail').value.trim();
@@ -310,6 +341,52 @@
             status.textContent = loginErrorMessage(error);
             status.classList.remove('hidden');
           }
+        });
+      }
+      else if (currentView === 'employee-register') {
+        const form = document.getElementById('employeeRegisterForm');
+        form?.addEventListener('submit', async event => {
+          event.preventDefault();
+          if (!form.reportValidity()) return;
+          const name = document.getElementById('employeeRegName').value.trim();
+          const email = document.getElementById('employeeRegEmail').value.trim();
+          const password = document.getElementById('employeeRegPassword').value;
+          const confirmation = document.getElementById('employeeRegConfirm').value;
+          const status = document.getElementById('employeeRegisterStatus');
+          const button = document.getElementById('createEmployeeAccount');
+          if (password !== confirmation) {
+            status.className = 'rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700';
+            status.textContent = 'Las contraseñas no coinciden.';
+            status.classList.remove('hidden');
+            return;
+          }
+          button.disabled = true;
+          button.textContent = 'Creando cuenta...';
+          try {
+            await window.ControlOpticoAPIReady;
+            await window.ControlOpticoAuth.signUp(email, password, name);
+            await window.ControlOpticoAuth.signOut();
+            currentView = 'login';
+            renderApp();
+            document.getElementById('loginEmail').value = email;
+            const loginStatus = document.getElementById('loginStatus');
+            loginStatus.className = 'min-h-5 rounded-lg bg-emerald-50 px-3 py-2 text-center text-sm text-emerald-700';
+            loginStatus.textContent = 'Cuenta creada. Verifica tu correo y luego ingresa con la contraseña que acabas de crear.';
+            loginStatus.classList.remove('hidden');
+          } catch (error) {
+            status.className = 'rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700';
+            status.textContent = loginErrorMessage(error);
+            status.classList.remove('hidden');
+          } finally {
+            if (document.body.contains(button)) {
+              button.disabled = false;
+              button.textContent = 'Crear cuenta y enviar verificación';
+            }
+          }
+        });
+        document.getElementById('employeeGoToLogin')?.addEventListener('click', () => {
+          currentView = 'login';
+          renderApp();
         });
       }
       else if (currentView === 'register') {
@@ -363,6 +440,7 @@
     function renderApp() {
       let html = '';
       if (currentView === 'login') html = renderLogin();
+      else if (currentView === 'employee-register') html = renderEmployeeRegister();
       else if (currentView === 'register') html = renderRegister();
       else if (currentView === 'pending') html = renderPending();
       document.getElementById('appContent').innerHTML = html;

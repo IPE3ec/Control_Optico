@@ -16,7 +16,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link rel="stylesheet" href="./theme.css?v=14">
+  <link rel="stylesheet" href="./theme.css?v=15">
   <script src="./theme.js?v=10"></script>
   <style>
     body { font-family: "Instrument Sans", sans-serif; background: #f6faf8; }
@@ -40,7 +40,8 @@
   <div class="finance-shell">
     <aside class="finance-sidebar">
       <a data-module-page="dashboard.html" href="dashboard.html" class="flex items-center gap-3 px-2 py-2 no-underline">
-        <span class="material-symbols-outlined text-3xl text-primary">visibility</span>
+        <img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-10 w-10 object-contain">
+        <span data-default-brand-icon class="material-symbols-outlined text-3xl text-primary">visibility</span>
         <span><strong id="brandName" class="block text-primary">Óptica GM</strong><small class="text-secondary">good look</small></span>
       </a>
       <div class="mt-5 border-b border-outline-variant pb-4">
@@ -136,11 +137,10 @@
             <div id="expensesList" class="mt-3 grid gap-3 text-sm" aria-live="polite">Cargando gastos...</div>
           </section>
         </div>
-        <form id="taxForm" hidden class="finance-card flex flex-wrap items-end gap-3 p-4">
-          <label class="text-sm font-semibold">Impuesto aplicado a nuevas ventas (%)<input id="taxRate" type="number" min="0" max="100" step="0.01" required class="mt-1 block w-40 rounded border-outline-variant"></label>
-          <button type="submit" class="rounded border border-outline-variant px-4 py-2 text-sm font-semibold text-primary">Guardar impuesto</button>
-          <p class="w-full text-xs text-on-surface-variant">Cambiar la tasa solo afecta ventas nuevas; los comprobantes históricos conservan su cálculo.</p>
-        </form>
+        <section class="finance-card flex flex-wrap items-center justify-between gap-3 p-4">
+          <div><h2 class="font-semibold">IVA configurado</h2><p class="text-xs text-on-surface-variant">La tasa se administra desde la configuración de la óptica y solo afecta ventas nuevas.</p></div>
+          <div class="flex items-center gap-3"><strong id="taxRateLabel" class="text-lg text-primary">15%</strong><a data-admin-only data-module-page="config.html" class="rounded border border-outline-variant px-3 py-2 text-sm font-semibold text-primary">Editar configuración</a></div>
+        </section>
       </main>
     </div>
   </div>
@@ -152,8 +152,8 @@
     <a aria-current="page" data-module-permission="finance" data-module-page="finanzas.html"><span class="material-symbols-outlined">payments</span>Finanzas</a>
   </nav>
   <script src="./control-optico-config.js?v=9"></script>
-  <script type="module" src="./auth-client.js?v=9"></script>
-  <script src="./module-access.js?v=11"></script>
+  <script type="module" src="./auth-client.js?v=10"></script>
+  <script src="./module-access.js?v=12"></script>
   <script type="module">
     const monthInput = document.getElementById("month");
     const financeMessage = document.getElementById("financeMessage");
@@ -253,11 +253,14 @@
     document.getElementById("month").value = window.opticalMonth();
     document.getElementById("expenseDate").value = localDate();
     try {
-      const config = await window.ControlOpticoAPI.request("getConfig", { opticaId: context.opticaId });
-      if (config.config?.nombre_optica) document.getElementById("brandName").textContent = config.config.nombre_optica;
-      document.getElementById("taxRate").value = config.config?.tax_rate || "15";
-      document.getElementById("taxForm").hidden = context.access.role !== "admin";
-      await loadFinance();
+      const [savedConfig] = await Promise.all([
+        context.configReady,
+        loadFinance(),
+      ]);
+      if (!savedConfig) throw new Error("No se pudo cargar la configuración de la óptica.");
+      if (savedConfig.nombre_optica) document.getElementById("brandName").textContent = savedConfig.nombre_optica;
+      const taxRate = savedConfig.tax_rate !== undefined && savedConfig.tax_rate !== "" ? savedConfig.tax_rate : "15";
+      document.getElementById("taxRateLabel").textContent = `${taxRate}%`;
     } catch (error) {
       showMessage(`No se pudo cargar finanzas: ${error.message}`, true);
       expensesList.textContent = "Verifica tu acceso e inténtalo nuevamente.";
@@ -310,18 +313,6 @@
         showMessage(`No se pudo cerrar la caja: ${error.message}`, true);
       } finally {
         button.disabled = false;
-      }
-    });
-    document.getElementById("taxForm").addEventListener("submit", async event => {
-      event.preventDefault();
-      try {
-        await window.ControlOpticoAPI.request("setConfig", {
-          opticaId: context.opticaId,
-          config: { tax_rate: document.getElementById("taxRate").value },
-        });
-        showMessage("Impuesto actualizado para las ventas nuevas.");
-      } catch (error) {
-        showMessage(`No se pudo actualizar el impuesto: ${error.message}`, true);
       }
     });
     document.getElementById("exportReport").addEventListener("click", () => {

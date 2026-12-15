@@ -6,7 +6,7 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./theme.css?v=14"/>
+<link rel="stylesheet" href="./theme.css?v=15"/>
 <script src="./theme.js?v=10"></script>
 <script id="tailwind-config">
         tailwind.config = {
@@ -150,8 +150,9 @@
 <!-- Top Navigation Bar -->
 <header class="w-full top-0 sticky bg-surface shadow-sm border-b border-outline-variant z-40 h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop">
 <div class="clinic-header-brand flex items-center gap-sm">
-<span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">visibility</span>
-<h1 class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</h1>
+<img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-8 w-8 object-contain">
+<span data-default-brand-icon class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">visibility</span>
+<h1 data-brand-name class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</h1>
 </div>
 <div class="clinic-header-actions flex items-center gap-md">
 <button class="p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 transition-transform">
@@ -368,8 +369,8 @@
   </form>
 </dialog>
 <script src="./control-optico-config.js?v=9"></script>
-<script type="module" src="./auth-client.js?v=9"></script>
-<script src="./module-access.js?v=11"></script>
+<script type="module" src="./auth-client.js?v=10"></script>
+<script src="./module-access.js?v=12"></script>
 <script src="./patient-filters.js?v=10"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
