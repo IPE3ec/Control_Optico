@@ -90,7 +90,7 @@
       .history-refraction-mobile { display: block; padding: .75rem; }
       .history-fields { grid-template-columns: 1fr; }
       .history-field.wide { grid-column: auto; }
-      .history-mobile-nav { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--clinic-outline); background: #fff; padding: .55rem .25rem max(.55rem, env(safe-area-inset-bottom)); }
+      .history-mobile-nav { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--clinic-outline); background: #fff; padding: .55rem .25rem max(.55rem, env(safe-area-inset-bottom)); }
       .history-mobile-nav a { display: flex; flex-direction: column; align-items: center; gap: .15rem; color: var(--clinic-text-muted); font-size: .7rem; text-decoration: none; }
       .history-mobile-nav a[aria-current="page"] { color: var(--clinic-primary); font-weight: 700; }
     }
@@ -120,6 +120,7 @@
           <a data-module-permission="clinic" data-module-page="agenda-citas.html" href="agenda-citas.html"><span class="material-symbols-outlined">calendar_month</span>Agenda y WhatsApp</a>
           <a data-module-permission="clinic" data-module-page="gestion_paciente.html" href="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
           <a aria-current="page" data-module-permission="clinic" data-module-page="historia_clinica.html" href="historia_clinica.html"><span class="material-symbols-outlined">clinical_notes</span>Historia Clínica</a>
+          <a data-module-permission="clinic" data-module-page="ordenes_laboratorio.html" href="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span>Laboratorio</a>
           <a data-module-permission="sales" data-module-page="ventas.html" href="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
           <a data-module-permission="inventory" data-module-page="inventario.html" href="inventario.html"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
           <a data-module-permission="finance" data-module-page="finanzas.html" href="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Finanzas</a>
@@ -144,6 +145,7 @@
         <div class="history-topbar-actions">
           <a id="backToPatients" class="history-button" href="gestion_paciente.html"><span class="material-symbols-outlined">groups</span><span>Pacientes</span></a>
           <a id="editPatient" class="history-button primary" href="gestion_paciente.html" hidden><span class="material-symbols-outlined">edit</span><span>Editar ficha</span></a>
+          <a id="createPrescription" class="history-button primary" href="receta-oftalmologica.html" hidden><span class="material-symbols-outlined">description</span><span>Crear receta</span></a>
           <button id="printHistory" class="history-button" type="button" hidden><span class="material-symbols-outlined">print</span><span>Imprimir</span></button>
         </div>
       </header>
@@ -213,10 +215,11 @@
     <a data-module-page="dashboard.html" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span>Resumen</span></a>
     <a data-module-permission="clinic" data-module-page="agenda-citas.html" href="agenda-citas.html"><span class="material-symbols-outlined">calendar_month</span><span>Agenda</span></a>
     <a aria-current="page" data-module-permission="clinic" data-module-page="historia_clinica.html" href="historia_clinica.html"><span class="material-symbols-outlined">clinical_notes</span><span>Clínica</span></a>
+    <a data-module-permission="clinic" data-module-page="ordenes_laboratorio.html" href="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span><span>Taller</span></a>
     <a data-module-permission="sales" data-module-page="ventas.html" href="ventas.html"><span class="material-symbols-outlined">point_of_sale</span><span>Ventas</span></a>
   </nav>
 
-  <script src="./control-optico-config.js?v=8"></script>
+  <script src="./control-optico-config.js?v=9"></script>
   <script type="module" src="./auth-client.js?v=9"></script>
   <script src="./module-access.js?v=10"></script>
   <script src="./patient-filters.js?v=10"></script>
@@ -327,6 +330,8 @@
       const editUrl = `gestion_paciente.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
       document.getElementById('editPatient').href = editUrl;
       document.getElementById('editPatient').hidden = false;
+      document.getElementById('createPrescription').href = `receta-oftalmologica.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
+      document.getElementById('createPrescription').hidden = false;
       document.getElementById('printHistory').hidden = false;
       renderRefraction(patient);
 

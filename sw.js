@@ -1,4 +1,4 @@
-const CACHE_NAME = 'control-optico-v17';
+const CACHE_NAME = 'control-optico-v19';
 const urlsToCache = [
   './',
   './login.html',
@@ -6,6 +6,9 @@ const urlsToCache = [
   './gestion_paciente.html',
   './historia_clinica.html',
   './agenda-citas.html',
+  './nueva-cita.html',
+  './receta-oftalmologica.html',
+  './ordenes_laboratorio.html',
   './config.html',
   './ventas.html',
   './inventario.html',
@@ -16,7 +19,7 @@ const urlsToCache = [
   './theme.js?v=10',
   './theme.css?v=14',
   './auth-client.js?v=9',
-  './control-optico-config.js?v=8',
+  './control-optico-config.js?v=9',
   'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap',
   './style.css',
   './icon.svg',

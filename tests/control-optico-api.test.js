@@ -19,7 +19,9 @@ const context = vm.createContext({
   Session: { getScriptTimeZone: () => "UTC" },
   String,
   Utilities: {
-    formatDate: date => date.toISOString(),
+    formatDate: (date, timeZone, format) => format === "yyyy-MM-dd"
+      ? date.toISOString().slice(0, 10)
+      : date.toISOString(),
     getUuid: () => `test-${++nextId}`,
   },
 });
@@ -188,6 +190,54 @@ test("finance roles can record expenses but cannot access sales detail", () => {
   };
   assert.doesNotThrow(() => context.requireControlOpticoAction_(financeAccess, "saveExpense"));
   assert.throws(() => context.requireControlOpticoAction_(financeAccess, "listSales"), /ventas/);
+});
+
+test("finance summary returns newest invoices and safely groups unknown payment methods", () => {
+  const now = new Date().toISOString();
+  const sales = [[
+    "ID venta", "Fecha", "Vendedor", "Cliente", "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos",
+  ]];
+  for (let id = 1; id <= 21; id += 1) {
+    sales.push([
+      `sale-${id}`, now, "seller@example.com", `Cliente ${id}`, 10, 15, 1.5, id,
+      id === 21 ? "toString" : "Efectivo", "[]",
+    ]);
+  }
+  const spreadsheet = makeSpreadsheet({ Ventas: sales });
+  const result = context.getControlOpticoFinanceSummary_(spreadsheet, now.slice(0, 7));
+
+  assert.equal(result.recentInvoices.length, 20);
+  assert.equal(result.recentInvoices[0].id, "sale-21");
+  assert.equal(result.recentInvoices[19].id, "sale-2");
+  assert.equal(result.paymentBreakdown.Otro, 21);
+  assert.equal(result.todayPayments.Otro, 21);
+});
+
+test("lab order status changes record the acting user and migrate the audit column", () => {
+  const spreadsheet = makeSpreadsheet({
+    "Órdenes de laboratorio": [[
+      "ID orden", "ID paciente", "ID receta", "Laboratorio", "Armazón", "Lente",
+      "Tratamiento", "Distancia interpupilar", "Fecha de entrega", "Costo",
+      "Estado", "Notas", "Registrada por", "Actualizada",
+    ], [
+      "order-1", "patient-1", "", "Laboratorio", "Armazón", "Monofocal",
+      "", "62", "2026-12-01", 20, "En laboratorio", "", "creator@example.com", "2026-01-01",
+    ]],
+  });
+
+  const result = context.updateControlOpticoLabOrderStatus_(
+    spreadsheet, "order-1", "Control de calidad", "operator@example.com",
+  );
+  const sheet = spreadsheet.getSheet("Órdenes de laboratorio");
+  const auditColumn = sheet.rows[0].indexOf("Actualizada por");
+  const auditRows = spreadsheet.getSheet("Historial órdenes laboratorio").rows;
+
+  assert.equal(result.status, "Control de calidad");
+  assert.equal(sheet.rows[1][auditColumn], "operator@example.com");
+  assert.equal(sheet.rows[1][sheet.rows[0].indexOf("Estado")], "Control de calidad");
+  assert.equal(auditRows.length, 2);
+  assert.equal(auditRows[1][auditRows[0].indexOf("Estado anterior")], "En laboratorio");
+  assert.equal(auditRows[1][auditRows[0].indexOf("Usuario")], "operator@example.com");
 });
 
 test("clinic records stay behind the clinic permission", () => {

@@ -121,6 +121,30 @@
             min-height: max(884px, 100dvh);
         }
     </style>
+<style>
+  .patient-directory { overflow: hidden; border: 1px solid #bcc9c6; border-radius: .5rem; background: #fff; }
+  .patient-directory table { width: 100%; border-collapse: collapse; text-align: left; }
+  .patient-directory th { background: #f0f5f2; color: #3d4947; font-size: .75rem; white-space: nowrap; }
+  .patient-directory th, .patient-directory td { border-bottom: 1px solid #e1e8e5; padding: .8rem; vertical-align: middle; }
+  .patient-directory tr:last-child td { border-bottom: 0; }
+  .patient-directory-name { font-weight: 700; }
+  .patient-directory-meta { display: block; margin-top: .2rem; color: #64716e; font-size: .75rem; }
+  .patient-directory-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .patient-directory-actions a, .patient-directory-actions button { border: 1px solid #bcc9c6; border-radius: .35rem; background: #fff; color: #00685e; padding: .4rem .55rem; font-size: .75rem; font-weight: 600; text-decoration: none; }
+  .patient-directory-empty { padding: 2rem; text-align: center; color: #64716e; }
+  @media (max-width: 767px) {
+    .patient-directory { border: 0; background: transparent; overflow: visible; }
+    .patient-directory table, .patient-directory tbody { display: block; }
+    .patient-directory thead { display: none; }
+    .patient-directory tr { display: grid; gap: .35rem; margin-bottom: .75rem; border: 1px solid #bcc9c6; border-radius: .5rem; background: #fff; padding: .75rem; }
+    .patient-directory td { display: flex; justify-content: space-between; gap: .75rem; border: 0; padding: .25rem 0; font-size: .82rem; }
+    .patient-directory td::before { content: attr(data-label); color: #64716e; font-size: .73rem; font-weight: 600; }
+    .patient-directory td:first-child { display: block; }
+    .patient-directory td:first-child::before { display: none; }
+    .patient-directory td:last-child { display: block; border-top: 1px solid #e1e8e5; margin-top: .25rem; padding-top: .6rem; }
+    .patient-directory td:last-child::before { display: none; }
+  }
+</style>
 </head>
 <body class="bg-background text-on-surface min-h-screen pb-24 md:pb-0 md:pl-80">
 <!-- Top Navigation Bar -->
@@ -153,6 +177,7 @@
 <a data-page="dashboard.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="dashboard.html"><span class="material-symbols-outlined mr-4">dashboard</span><span>Panel</span></a>
 <a data-page="gestion_paciente.html" aria-current="page" class="flex items-center bg-primary-container text-on-primary-container font-bold rounded-r-full mr-4 px-4 py-3 transition-colors duration-200 font-body-md text-body-md" href="gestion_paciente.html"><span class="material-symbols-outlined mr-4">groups</span><span>Pacientes e historia clínica</span></a>
 <a data-page="agenda-citas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="agenda-citas.html"><span class="material-symbols-outlined mr-4">event</span><span>Agenda</span></a>
+<a data-module-permission="clinic" data-page="ordenes_laboratorio.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="ordenes_laboratorio.html"><span class="material-symbols-outlined mr-4">precision_manufacturing</span><span>Laboratorio</span></a>
 <a data-module-permission="sales" data-page="ventas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="ventas.html"><span class="material-symbols-outlined mr-4">point_of_sale</span><span>Ventas</span></a>
 <a data-module-permission="inventory" data-page="inventario.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="inventario.html"><span class="material-symbols-outlined mr-4">inventory_2</span><span>Inventario</span></a>
 <a data-module-permission="finance" data-page="finanzas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="finanzas.html"><span class="material-symbols-outlined mr-4">payments</span><span>Finanzas</span></a>
@@ -165,10 +190,10 @@
 <div class="patient-toolbar mb-lg flex flex-col xl:flex-row xl:items-center justify-between gap-md">
 <div>
 <div class="patient-title-row">
-<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Gestión de Pacientes</h2>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Directorio de Pacientes</h2>
 <span id="patientCount" class="patient-count" aria-live="polite">Cargando...</span>
 </div>
-<p class="text-on-surface-variant font-body-md text-body-md">Administra tu base de datos de pacientes y su historial clínico.</p>
+<p class="text-on-surface-variant font-body-md text-body-md">Busca expedientes, revisa datos de contacto y abre la historia clínica.</p>
 </div>
 <div class="patient-search relative group w-full xl:w-96">
 <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
@@ -184,7 +209,7 @@
 </div>
 <p id="patientFilterNotice" hidden class="mb-md rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status"></p>
 <!-- Patient List Grid -->
-<div id="patientGrid" hidden class="patient-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter" aria-live="polite"></div>
+<div id="patientGrid" hidden class="patient-directory" aria-live="polite"></div>
 </main>
 <!-- Floating Action Button (FAB) -->
 <button id="addPatientBtn" type="button" class="fixed bottom-24 right-6 md:bottom-10 md:right-10 w-14 h-14 bg-primary text-white rounded-2xl shadow-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 group">
@@ -206,6 +231,7 @@
 <span class="material-symbols-outlined text-[24px]">calendar_month</span>
 <span class="font-label-sm text-label-sm mt-1">Agenda</span>
 </a>
+<a data-module-permission="clinic" data-page="ordenes_laboratorio.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="ordenes_laboratorio.html"><span class="material-symbols-outlined text-[24px]">precision_manufacturing</span><span class="font-label-sm text-label-sm mt-1">Taller</span></a>
 <a data-module-permission="sales" data-page="ventas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="ventas.html">
 <span class="material-symbols-outlined text-[24px]">point_of_sale</span>
 <span class="font-label-sm text-label-sm mt-1">Ventas</span>
@@ -341,7 +367,7 @@
     </div>
   </form>
 </dialog>
-<script src="./control-optico-config.js?v=8"></script>
+<script src="./control-optico-config.js?v=9"></script>
 <script type="module" src="./auth-client.js?v=9"></script>
 <script src="./module-access.js?v=10"></script>
 <script src="./patient-filters.js?v=10"></script>
@@ -400,7 +426,7 @@
   }
 
   function patientPhoneLabel(patient) {
-    if (!patient.phone) return patient.identification || 'Sin teléfono';
+    if (!patient.phone) return 'Sin teléfono';
     try {
       return window.normalizeEcuadorianPhone(patient.phone);
     } catch (error) {
@@ -418,33 +444,33 @@
       const emptyDescription = patients.length
         ? 'Prueba con otro nombre, documento o filtro.'
         : 'Registra la primera ficha para comenzar el historial clínico.';
-      grid.innerHTML = `<div class="patient-empty-state">
-        <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
-        <h3>${emptyTitle}</h3>
-        <p>${emptyDescription}</p>
-      </div>`;
+      grid.innerHTML = `<div class="patient-directory-empty"><span class="material-symbols-outlined" aria-hidden="true">person_search</span><h3 class="mt-2 font-semibold">${emptyTitle}</h3><p class="mt-1">${emptyDescription}</p></div>`;
       return;
     }
-    grid.innerHTML = visible.map(patient => {
+    function dateLabel(value) {
+      const raw = String(value || '').match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+      if (!raw) return 'Sin registro';
+      const date = new Date(`${raw}T12:00:00`);
+      return Number.isNaN(date.getTime()) ? 'Sin registro' : date.toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    grid.innerHTML = `<div class="overflow-x-auto"><table>
+      <thead><tr><th>Paciente / expediente</th><th>WhatsApp</th><th>Última consulta</th><th>Diagnóstico / graduación</th><th>Próximo control</th><th>Acciones</th></tr></thead>
+      <tbody>${visible.map(patient => {
       const age = window.calculateOpticalPatientAge(patient.birthDate);
       const ageLabel = age === null ? 'Edad no registrada' : `${age} ${age === 1 ? 'año' : 'años'}`;
-      return `
-      <article class="patient-card">
-        <div class="patient-card-head">
-          <div class="patient-card-avatar">
-            <span class="material-symbols-outlined" aria-hidden="true">person</span>
-          </div>
-          <span class="patient-card-label">Ficha clínica</span>
-        </div>
-        <div class="patient-card-info">
-          <h3>${escapeHtml(patient.name)}</h3>
-          <p>${escapeHtml(patientPhoneLabel(patient))} · ${ageLabel}</p>
-        </div>
-        <a class="patient-card-action" href="historia_clinica.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}">Ver historia clínica</a>
-        <button type="button" class="edit-patient patient-card-action" data-id="${escapeHtml(patient.id)}" aria-label="Editar ficha de ${escapeHtml(patient.name)}">Editar ficha</button>
-      </article>
-    `;
-    }).join('');
+      const rx = [patient.sphereOd ? `OD ${escapeHtml(patient.sphereOd)}` : '', patient.sphereOi ? `OI ${escapeHtml(patient.sphereOi)}` : ''].filter(Boolean).join(' · ');
+      const diagnosis = patient.diagnosis || rx || 'Sin diagnóstico registrado';
+      const historyUrl = `historia_clinica.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
+      const prescriptionUrl = `receta-oftalmologica.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
+      return `<tr>
+        <td data-label="Paciente"><span class="patient-directory-name">${escapeHtml(patient.name)}</span><span class="patient-directory-meta">${ageLabel} · Exp. ${escapeHtml(patient.identification || String(patient.id).slice(0, 8))}</span></td>
+        <td data-label="WhatsApp">${escapeHtml(patientPhoneLabel(patient))}</td>
+        <td data-label="Última consulta">${escapeHtml(dateLabel(patient.consultationDate || patient.updatedAt || patient.createdAt))}</td>
+        <td data-label="Diagnóstico">${escapeHtml(diagnosis)}</td>
+        <td data-label="Próximo control">${escapeHtml(dateLabel(patient.followUpDate))}</td>
+        <td><div class="patient-directory-actions"><a href="${historyUrl}">Abrir historia</a><a href="${prescriptionUrl}">Receta</a><button type="button" class="edit-patient" data-id="${escapeHtml(patient.id)}">Editar</button></div></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
     grid.querySelectorAll('.edit-patient').forEach(button => {
       button.addEventListener('click', () => openPatient(button.dataset.id));
     });
@@ -506,7 +532,7 @@
         await moduleReady;
         return;
       }
-      const patientRequest = window.ControlOpticoAPI.request('listPatients', { opticaId });
+      const patientRequest = window.ControlOpticoAPI.request('listPatientDirectory', { opticaId });
       const [context, patientsResult] = await Promise.all([moduleReady, patientRequest]);
       if (!context) return;
       if (!Array.isArray(patientsResult.patients)) throw new Error('El servidor devolvió una lista de pacientes inválida.');

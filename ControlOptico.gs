@@ -61,9 +61,14 @@ function doPost(request) {
     if (action === "setConfig") return jsonOutput_(setControlOpticoConfig_(operationsSpreadsheet, data.config, identity.email));
     if (action === "listUsers") return jsonOutput_(listControlOpticoUsers_(operationsSpreadsheet, license.adminEmail));
     if (action === "saveUser") return jsonOutput_(saveControlOpticoUser_(operationsSpreadsheet, data.user, license.adminEmail));
-    if (action === "getAppointments") return jsonOutput_(getControlOpticoAppointments_(operationsSpreadsheet));
-    if (action === "saveAppointment") return jsonOutput_(saveControlOpticoAppointment_(operationsSpreadsheet, data.cita));
+    if (action === "getAppointments") return jsonOutput_(getControlOpticoAppointments_(operationsSpreadsheet, clinicalSpreadsheet));
+    if (action === "saveAppointment") return jsonOutput_(saveControlOpticoAppointment_(operationsSpreadsheet, clinicalSpreadsheet, data.cita));
     if (action === "deleteAppointment") return jsonOutput_(deleteControlOpticoAppointment_(operationsSpreadsheet, data.citaId));
+    if (action === "listLabOrders") return jsonOutput_(listControlOpticoLabOrders_(operationsSpreadsheet, clinicalSpreadsheet));
+    if (action === "saveLabOrder") return jsonOutput_(saveControlOpticoLabOrder_(operationsSpreadsheet, clinicalSpreadsheet, data.order, identity.email));
+    if (action === "updateLabOrderStatus") return jsonOutput_(updateControlOpticoLabOrderStatus_(operationsSpreadsheet, data.orderId, data.status, identity.email));
+    if (action === "listPrescriptions") return jsonOutput_(listControlOpticoPrescriptions_(clinicalSpreadsheet, data.patientId));
+    if (action === "savePrescription") return jsonOutput_(saveControlOpticoPrescription_(clinicalSpreadsheet, data.prescription, identity.email));
     if (action === "listInventory") return jsonOutput_(listControlOpticoInventory_(operationsSpreadsheet));
     if (action === "saveInventoryItem") return jsonOutput_(saveControlOpticoInventoryItem_(operationsSpreadsheet, data.item));
     if (action === "adjustInventory") return jsonOutput_(adjustControlOpticoInventory_(operationsSpreadsheet, data.movement, identity.email));
@@ -71,8 +76,11 @@ function doPost(request) {
     if (action === "createSale") return jsonOutput_(createControlOpticoSale_(operationsSpreadsheet, data.sale, identity.email));
     if (action === "listExpenses") return jsonOutput_(listControlOpticoExpenses_(operationsSpreadsheet, data.month));
     if (action === "saveExpense") return jsonOutput_(saveControlOpticoExpense_(operationsSpreadsheet, data.expense, identity.email));
+    if (action === "closeCashRegister") return jsonOutput_(closeControlOpticoCashRegister_(operationsSpreadsheet, data.closure, identity.email));
+    if (action === "listCashClosures") return jsonOutput_(listControlOpticoCashClosures_(operationsSpreadsheet, data.month));
     if (action === "getFinanceSummary") return jsonOutput_(getControlOpticoFinanceSummary_(operationsSpreadsheet, data.month));
     if (action === "listPatients") return jsonOutput_(listControlOpticoPatients_(clinicalSpreadsheet));
+    if (action === "listPatientDirectory") return jsonOutput_(listControlOpticoPatientDirectory_(clinicalSpreadsheet));
     if (action === "getPatient") return jsonOutput_(getControlOpticoPatient_(clinicalSpreadsheet, data.id));
     if (action === "savePatient") return jsonOutput_(saveControlOpticoPatient_(clinicalSpreadsheet, data.patient));
     if (action === "deletePatient") return jsonOutput_(deleteControlOpticoPatient_(clinicalSpreadsheet, data.id));
@@ -246,7 +254,9 @@ function requireControlOpticoAction_(access, action) {
   const adminActions = ["setConfig", "listUsers", "saveUser"];
   const clinicActions = [
     "getAppointments", "saveAppointment", "deleteAppointment",
-    "listPatients", "getPatient", "savePatient", "deletePatient",
+    "listPatients", "listPatientDirectory", "getPatient", "savePatient", "deletePatient",
+    "listLabOrders", "saveLabOrder", "updateLabOrderStatus",
+    "listPrescriptions", "savePrescription",
   ];
   if (["getConfig"].indexOf(action) >= 0) return;
   if (adminActions.indexOf(action) >= 0) {
@@ -276,7 +286,7 @@ function requireControlOpticoAction_(access, action) {
     }
     return;
   }
-  const financeActions = ["listExpenses", "saveExpense", "getFinanceSummary"];
+  const financeActions = ["listExpenses", "saveExpense", "getFinanceSummary", "closeCashRegister", "listCashClosures"];
   if (financeActions.indexOf(action) >= 0) {
     if (access.role !== "admin" && !access.permissions.finance) {
       throw new Error("El administrador no habilitó el acceso a finanzas para este empleado.");
@@ -871,6 +881,97 @@ function listControlOpticoExpenses_(operationsSpreadsheet, month) {
   return { success: true, expenses: expenses };
 }
 
+function closeControlOpticoCashRegister_(operationsSpreadsheet, input, actorEmail) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Los datos del cierre no son válidos.");
+  const date = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+  if (input.date && String(input.date) !== date) throw new Error("Solo se puede cerrar la caja del día actual.");
+  const counted = {
+    Efectivo: controlOpticoNumber_(input.cash, "El efectivo contado", 0, 10000000),
+    Tarjeta: controlOpticoNumber_(input.card, "El valor de tarjeta contado", 0, 10000000),
+    Transferencia: controlOpticoNumber_(input.transfer, "El valor de transferencias contado", 0, 10000000),
+    Otro: controlOpticoNumber_(input.other, "El valor de otros pagos contado", 0, 10000000),
+  };
+  return withControlOpticoScriptLock_(function () {
+    const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Cierres de caja", [
+      "ID cierre", "Fecha", "Efectivo esperado", "Efectivo contado",
+      "Tarjeta esperada", "Tarjeta contado", "Transferencia esperada",
+      "Transferencia contado", "Otros esperados", "Otros contados",
+      "Total esperado", "Total contado", "Diferencia", "Cerrado por", "Creado",
+    ]);
+    if (controlOpticoFindRow_(table, ["Fecha"], date)) throw new Error("La caja de hoy ya fue cerrada.");
+    const summary = getControlOpticoFinanceSummary_(operationsSpreadsheet, date.slice(0, 7));
+    const expected = summary.todayPayments;
+    const expectedTotal = Object.keys(expected).reduce(function (sum, method) { return sum + expected[method]; }, 0);
+    const countedTotal = Object.keys(counted).reduce(function (sum, method) { return sum + counted[method]; }, 0);
+    const closure = {
+      id: Utilities.getUuid(),
+      date: date,
+      expected: expected,
+      counted: counted,
+      totalExpected: Math.round(expectedTotal * 100) / 100,
+      totalCounted: Math.round(countedTotal * 100) / 100,
+      difference: Math.round((countedTotal - expectedTotal) * 100) / 100,
+      closedBy: actorEmail,
+      createdAt: new Date().toISOString(),
+    };
+    appendControlOpticoTableRow_(table, {
+      "ID cierre": closure.id,
+      Fecha: closure.date,
+      "Efectivo esperado": expected.Efectivo,
+      "Efectivo contado": counted.Efectivo,
+      "Tarjeta esperada": expected.Tarjeta,
+      "Tarjeta contado": counted.Tarjeta,
+      "Transferencia esperada": expected.Transferencia,
+      "Transferencia contado": counted.Transferencia,
+      "Otros esperados": expected.Otro,
+      "Otros contados": counted.Otro,
+      "Total esperado": closure.totalExpected,
+      "Total contado": closure.totalCounted,
+      Diferencia: closure.difference,
+      "Cerrado por": closure.closedBy,
+      Creado: closure.createdAt,
+    });
+    return { success: true, closure: closure };
+  });
+}
+
+function listControlOpticoCashClosures_(operationsSpreadsheet, month) {
+  const period = controlOpticoMonth_(month);
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Cierres de caja", [
+    "ID cierre", "Fecha", "Efectivo esperado", "Efectivo contado",
+    "Tarjeta esperada", "Tarjeta contado", "Transferencia esperada",
+    "Transferencia contado", "Otros esperados", "Otros contados",
+    "Total esperado", "Total contado", "Diferencia", "Cerrado por", "Creado",
+  ]);
+  const closures = getControlOpticoTableRows_(table)
+    .filter(function (row) { return row["ID cierre"] && String(row.Fecha).slice(0, 7) === period; })
+    .map(function (row) {
+      return {
+        id: String(row["ID cierre"]),
+        date: String(row.Fecha),
+        expected: {
+          Efectivo: Number(row["Efectivo esperado"]) || 0,
+          Tarjeta: Number(row["Tarjeta esperada"]) || 0,
+          Transferencia: Number(row["Transferencia esperada"]) || 0,
+          Otro: Number(row["Otros esperados"]) || 0,
+        },
+        counted: {
+          Efectivo: Number(row["Efectivo contado"]) || 0,
+          Tarjeta: Number(row["Tarjeta contado"]) || 0,
+          Transferencia: Number(row["Transferencia contado"]) || 0,
+          Otro: Number(row["Otros contados"]) || 0,
+        },
+        totalExpected: Number(row["Total esperado"]) || 0,
+        totalCounted: Number(row["Total contado"]) || 0,
+        difference: Number(row.Diferencia) || 0,
+        closedBy: String(row["Cerrado por"]),
+        createdAt: String(row.Creado),
+      };
+    });
+  closures.reverse();
+  return { success: true, closures: closures };
+}
+
 function getControlOpticoFinanceSummary_(operationsSpreadsheet, month) {
   const period = controlOpticoMonth_(month);
   const sales = listControlOpticoSales_(operationsSpreadsheet, period).sales;
@@ -887,7 +988,45 @@ function getControlOpticoFinanceSummary_(operationsSpreadsheet, month) {
   totals.tax = Math.round(totals.tax * 100) / 100;
   totals.income = Math.round(totals.income * 100) / 100;
   totals.expenses = Math.round(totals.expenses * 100) / 100;
-  return { success: true, month: period, currency: "USD", totals: totals, salesCount: sales.length, expenseCount: expenses.length };
+  const paymentBreakdown = { Efectivo: 0, Tarjeta: 0, Transferencia: 0, Otro: 0 };
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+  const todayPayments = { Efectivo: 0, Tarjeta: 0, Transferencia: 0, Otro: 0 };
+  sales.forEach(function (sale) {
+    const method = Object.prototype.hasOwnProperty.call(paymentBreakdown, sale.paymentMethod)
+      ? sale.paymentMethod
+      : "Otro";
+    paymentBreakdown[method] += sale.total;
+    const saleDate = new Date(sale.date);
+    const saleLocalDate = Number.isNaN(saleDate.getTime())
+      ? String(sale.date).slice(0, 10)
+      : Utilities.formatDate(saleDate, Session.getScriptTimeZone(), "yyyy-MM-dd");
+    if (saleLocalDate === today) todayPayments[method] += sale.total;
+  });
+  Object.keys(paymentBreakdown).forEach(function (method) {
+    paymentBreakdown[method] = Math.round(paymentBreakdown[method] * 100) / 100;
+    todayPayments[method] = Math.round(todayPayments[method] * 100) / 100;
+  });
+  return {
+    success: true,
+    month: period,
+    currency: "USD",
+    today: today,
+    totals: totals,
+    salesCount: sales.length,
+    expenseCount: expenses.length,
+    paymentBreakdown: paymentBreakdown,
+    todayPayments: todayPayments,
+    recentInvoices: sales.slice(0, 20).map(function (sale) {
+      return {
+        id: sale.id,
+        date: sale.date,
+        customer: sale.customer,
+        total: sale.total,
+        paymentMethod: sale.paymentMethod,
+        fiscalStatus: "Pendiente de firma electrónica SRI",
+      };
+    }),
+  };
 }
 
 function controlOpticoSafeCellValue_(value) {
@@ -931,6 +1070,20 @@ function setControlOpticoConfig_(operationsSpreadsheet, input, actorEmail) {
   const fields = {
     nombre_optica: 180,
     nombre_doctor: 180,
+    eslogan: 180,
+    telefono_optica: 40,
+    correo_optica: 254,
+    direccion_optica: 300,
+    ruc: 13,
+    razon_social: 180,
+    direccion_matriz: 300,
+    establecimiento_sri: 3,
+    punto_emision_sri: 3,
+    secuencia_sri: 9,
+    admin_especialidad: 120,
+    admin_identificacion_profesional: 100,
+    correo_notificaciones: 254,
+    plantilla_whatsapp: 1200,
     primary: 20,
     secondary: 20,
     tertiary: 20,
@@ -953,6 +1106,22 @@ function setControlOpticoConfig_(operationsSpreadsheet, input, actorEmail) {
       throw new Error("La tipografía no es válida.");
     }
     if (key === "tax_rate") controlOpticoNumber_(value, "El impuesto", 0, 100);
+    if (key === "ruc" && value && !/^\d{13}$/.test(value)) {
+      throw new Error("El RUC debe tener 13 dígitos.");
+    }
+    if (["establecimiento_sri", "punto_emision_sri"].indexOf(key) >= 0 && value && !/^\d{3}$/.test(value)) {
+      throw new Error("El establecimiento y el punto de emisión deben tener 3 dígitos.");
+    }
+    if (key === "secuencia_sri" && value && !/^\d{1,9}$/.test(value)) {
+      throw new Error("La secuencia SRI debe tener hasta 9 dígitos.");
+    }
+    if (["correo_optica", "correo_notificaciones"].indexOf(key) >= 0 && value &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      throw new Error("El correo electrónico no es válido.");
+    }
+    if (key === "telefono_optica" && value && !/^[+()\-\d\s.]{7,40}$/.test(value)) {
+      throw new Error("El teléfono de la óptica no es válido.");
+    }
     config[key] = value;
   });
 
@@ -981,20 +1150,35 @@ function controlOpticoAppointmentFromRow_(headers, values) {
   return {
     "ID Cita": read(["ID cita"]),
     "Nombre Paciente": read(["Paciente"]),
+    "ID Paciente": read(["ID paciente"]),
     "Especialista": read(["Optometrista"]),
     "Fecha Cita (AAAA-MM-DD)": read(["Fecha"]),
     "Hora Cita": read(["Hora"]),
     "Tipo de Control": read(["Tipo de control"]),
     "Estado Cita": read(["Estado"]),
+    "Motivo": read(["Motivo"]),
   };
 }
 
-function getControlOpticoAppointments_(operationsSpreadsheet) {
-  const table = getControlOpticoSheet_(operationsSpreadsheet, "Citas");
+function getControlOpticoAppointments_(operationsSpreadsheet, clinicalSpreadsheet) {
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Citas", [
+    "ID cita", "Paciente", "Optometrista", "Fecha", "Hora", "Tipo de control", "Estado",
+    "ID paciente", "Motivo",
+  ]);
   controlOpticoHeaderIndex_(table.headers, ["ID cita"], true);
   const appointments = controlOpticoRows_(table)
     .map(function (entry) { return controlOpticoAppointmentFromRow_(table.headers, entry.values); })
     .filter(function (appointment) { return appointment["ID Cita"]; });
+  if (clinicalSpreadsheet) {
+    const patients = listControlOpticoPatientDirectory_(clinicalSpreadsheet).patients;
+    const namesById = Object.create(null);
+    patients.forEach(function (patient) { namesById[patient.id] = patient.name; });
+    appointments.forEach(function (appointment) {
+      if (appointment["ID Paciente"] && namesById[appointment["ID Paciente"]]) {
+        appointment["Nombre Paciente"] = namesById[appointment["ID Paciente"]];
+      }
+    });
+  }
   return { success: true, appointments: appointments };
 }
 
@@ -1008,6 +1192,8 @@ function normalizeControlOpticoAppointment_(input) {
     "Hora Cita": 5,
     "Tipo de Control": 80,
     "Estado Cita": 40,
+    "ID Paciente": 100,
+    "Motivo": 1000,
   };
   const appointment = {};
   Object.keys(fields).forEach(function (key) {
@@ -1017,6 +1203,9 @@ function normalizeControlOpticoAppointment_(input) {
   });
   if (!appointment["Nombre Paciente"] || !/^\d{4}-\d{2}-\d{2}$/.test(appointment["Fecha Cita (AAAA-MM-DD)"])) {
     throw new Error("Completa el paciente y una fecha de cita válida.");
+  }
+  if (appointment["ID Paciente"] && !/^[A-Za-z0-9_-]{1,100}$/.test(appointment["ID Paciente"])) {
+    throw new Error("El ID del paciente no es válido.");
   }
   const dateParts = appointment["Fecha Cita (AAAA-MM-DD)"].split("-").map(Number);
   const parsedDate = new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2]));
@@ -1028,9 +1217,17 @@ function normalizeControlOpticoAppointment_(input) {
   return appointment;
 }
 
-function saveControlOpticoAppointment_(operationsSpreadsheet, input) {
+function saveControlOpticoAppointment_(operationsSpreadsheet, clinicalSpreadsheet, input) {
   const appointment = normalizeControlOpticoAppointment_(input);
-  const table = getControlOpticoSheet_(operationsSpreadsheet, "Citas");
+  if (appointment["ID Paciente"]) {
+    const patient = getControlOpticoPatient_(clinicalSpreadsheet, appointment["ID Paciente"]).patient;
+    if (!patient) throw new Error("No se encontró el paciente de esta cita.");
+    appointment["Nombre Paciente"] = patient.name;
+  }
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Citas", [
+    "ID cita", "Paciente", "Optometrista", "Fecha", "Hora", "Tipo de control", "Estado",
+    "ID paciente", "Motivo",
+  ]);
   const existing = controlOpticoFindRow_(table, ["ID cita"], appointment["ID Cita"]);
   controlOpticoWriteFields_(table, existing, [
     { names: ["ID cita"], value: appointment["ID Cita"], required: true },
@@ -1040,6 +1237,8 @@ function saveControlOpticoAppointment_(operationsSpreadsheet, input) {
     { names: ["Hora"], value: appointment["Hora Cita"], required: true },
     { names: ["Tipo de control"], value: appointment["Tipo de Control"], required: true },
     { names: ["Estado"], value: appointment["Estado Cita"], required: true },
+    { names: ["ID paciente"], value: appointment["ID Paciente"], required: false },
+    { names: ["Motivo"], value: appointment.Motivo, required: false },
   ]);
   return { success: true, appointment: appointment };
 }
@@ -1156,6 +1355,273 @@ function getControlOpticoPatient_(clinicalSpreadsheet, id) {
     success: true,
     patient: existing ? controlOpticoPatientFromRow_(table.headers, existing.values) : null,
   };
+}
+
+function listControlOpticoPatientDirectory_(clinicalSpreadsheet) {
+  const table = getControlOpticoPatientTable_(clinicalSpreadsheet, false);
+  const patients = controlOpticoRows_(table)
+    .map(function (entry) { return controlOpticoPatientFromRow_(table.headers, entry.values); })
+    .filter(function (patient) { return patient.id; })
+    .map(function (patient) {
+      return {
+        id: patient.id,
+        name: patient.name,
+        identification: patient.identification,
+        birthDate: patient.birthDate,
+        phone: patient.phone,
+        followUpDate: patient.followUpDate,
+        consultationDate: patient.consultationDate,
+        diagnosis: patient.diagnosis,
+        sphereOd: patient.sphereOd,
+        sphereOi: patient.sphereOi,
+        createdAt: patient.createdAt,
+        updatedAt: patient.updatedAt,
+      };
+    });
+  patients.sort(function (left, right) { return left.name.localeCompare(right.name, "es"); });
+  return { success: true, patients: patients };
+}
+
+function saveControlOpticoPrescription_(clinicalSpreadsheet, input, actorEmail) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("La receta no es válida.");
+  const patientId = String(input.patientId || "").trim();
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(patientId)) throw new Error("Selecciona un paciente válido.");
+  const result = getControlOpticoPatient_(clinicalSpreadsheet, patientId);
+  if (!result.patient) throw new Error("No se encontró el paciente de esta receta.");
+  const pd = String(input.pupillaryDistance || "").trim();
+  if (pd) controlOpticoNumber_(pd, "La distancia interpupilar", 30, 80);
+  const lensType = String(input.lensType || "").trim();
+  const notes = String(input.notes || "").trim();
+  if (lensType.length > 180 || notes.length > 1000) throw new Error("Revisa el largo de los datos de la receta.");
+  const patient = result.patient;
+  const now = new Date();
+  const prescription = {
+    id: Utilities.getUuid(),
+    folio: "REC-" + now.toISOString().slice(0, 10).replace(/-/g, "") + "-" + Utilities.getUuid().slice(0, 6).toUpperCase(),
+    patientId: patient.id,
+    patientName: patient.name,
+    identification: patient.identification,
+    date: now.toISOString().slice(0, 10),
+    followUpDate: patient.followUpDate || "",
+    pupillaryDistance: pd,
+    lensType: lensType,
+    diagnosis: patient.diagnosis || "",
+    treatmentPlan: patient.treatmentPlan || "",
+    notes: notes,
+    refraction: {
+      sphereOd: patient.sphereOd, cylinderOd: patient.cylinderOd, axisOd: patient.axisOd,
+      additionOd: patient.additionOd, acuityCorrectedOd: patient.acuityCorrectedOd,
+      sphereOi: patient.sphereOi, cylinderOi: patient.cylinderOi, axisOi: patient.axisOi,
+      additionOi: patient.additionOi, acuityCorrectedOi: patient.acuityCorrectedOi,
+    },
+    createdBy: actorEmail,
+  };
+  const table = getOrCreateControlOpticoTable_(clinicalSpreadsheet, "Recetas", [
+    "ID receta", "Folio", "ID paciente", "Paciente", "Identificación", "Fecha",
+    "Próximo control", "Distancia interpupilar", "Tipo de lente", "Diagnóstico",
+    "Plan", "Notas", "Graduación (JSON)", "Registrada por",
+  ]);
+  appendControlOpticoTableRow_(table, {
+    "ID receta": prescription.id,
+    Folio: prescription.folio,
+    "ID paciente": prescription.patientId,
+    Paciente: prescription.patientName,
+    Identificación: prescription.identification,
+    Fecha: prescription.date,
+    "Próximo control": prescription.followUpDate,
+    "Distancia interpupilar": prescription.pupillaryDistance,
+    "Tipo de lente": prescription.lensType,
+    Diagnóstico: prescription.diagnosis,
+    Plan: prescription.treatmentPlan,
+    Notas: prescription.notes,
+    "Graduación (JSON)": JSON.stringify(prescription.refraction),
+    "Registrada por": prescription.createdBy,
+  });
+  return { success: true, prescription: prescription };
+}
+
+function listControlOpticoPrescriptions_(clinicalSpreadsheet, patientId) {
+  const table = getOrCreateControlOpticoTable_(clinicalSpreadsheet, "Recetas", [
+    "ID receta", "Folio", "ID paciente", "Paciente", "Identificación", "Fecha",
+    "Próximo control", "Distancia interpupilar", "Tipo de lente", "Diagnóstico",
+    "Plan", "Notas", "Graduación (JSON)", "Registrada por",
+  ]);
+  const filterId = String(patientId || "").trim();
+  if (filterId && !/^[A-Za-z0-9_-]{1,100}$/.test(filterId)) throw new Error("El ID del paciente no es válido.");
+  const prescriptions = getControlOpticoTableRows_(table)
+    .filter(function (row) {
+      return row["ID receta"] && (!filterId || String(row["ID paciente"]) === filterId);
+    })
+    .map(function (row) {
+      let refraction = {};
+      try { refraction = JSON.parse(row["Graduación (JSON)"] || "{}"); } catch (error) {
+        throw new Error("Hay una receta con graduación inválida en la hoja clínica.");
+      }
+      return {
+        id: String(row["ID receta"]),
+        folio: String(row.Folio),
+        patientId: String(row["ID paciente"]),
+        patientName: String(row.Paciente),
+        identification: String(row.Identificación),
+        date: String(row.Fecha),
+        followUpDate: String(row["Próximo control"]),
+        pupillaryDistance: String(row["Distancia interpupilar"]),
+        lensType: String(row["Tipo de lente"]),
+        diagnosis: String(row.Diagnóstico),
+        treatmentPlan: String(row.Plan),
+        notes: String(row.Notas),
+        refraction: refraction,
+      };
+    });
+  prescriptions.reverse();
+  return { success: true, prescriptions: prescriptions };
+}
+
+function normalizeControlOpticoLabOrder_(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("La orden de laboratorio no es válida.");
+  const limits = {
+    id: 100, patientId: 100, prescriptionId: 100, provider: 180, frame: 180,
+    lens: 180, treatment: 300, pupillaryDistance: 6, deliveryDate: 10,
+    status: 40, notes: 1000,
+  };
+  const order = {};
+  Object.keys(limits).forEach(function (key) {
+    order[key] = String(input[key] || "").trim();
+    if (order[key].length > limits[key]) throw new Error("El campo " + key + " excede el largo permitido.");
+  });
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(order.patientId)) throw new Error("Selecciona un paciente válido.");
+  if (!order.provider || !order.frame || !order.lens) throw new Error("Completa el laboratorio, armazón y tipo de lente.");
+  if (order.pupillaryDistance) controlOpticoNumber_(order.pupillaryDistance, "La distancia interpupilar", 30, 80);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(order.deliveryDate)) throw new Error("La fecha de entrega no es válida.");
+  const dateParts = order.deliveryDate.split("-").map(Number);
+  const deliveryDate = new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2]));
+  if (deliveryDate.getUTCFullYear() !== dateParts[0] || deliveryDate.getUTCMonth() !== dateParts[1] - 1 ||
+      deliveryDate.getUTCDate() !== dateParts[2]) throw new Error("La fecha de entrega no es válida.");
+  order.cost = controlOpticoNumber_(input.cost || 0, "El costo de laboratorio", 0, 10000000);
+  const statuses = ["En laboratorio", "Control de calidad", "Listo para entrega", "Entregado", "Cancelada"];
+  if (!order.status) order.status = "En laboratorio";
+  if (statuses.indexOf(order.status) < 0) throw new Error("Selecciona un estado válido para la orden.");
+  if (order.prescriptionId && !/^[A-Za-z0-9_-]{1,100}$/.test(order.prescriptionId)) {
+    throw new Error("La receta vinculada no es válida.");
+  }
+  order.id = order.id || Utilities.getUuid();
+  return order;
+}
+
+function saveControlOpticoLabOrder_(operationsSpreadsheet, clinicalSpreadsheet, input, actorEmail) {
+  const order = normalizeControlOpticoLabOrder_(input);
+  const patient = getControlOpticoPatient_(clinicalSpreadsheet, order.patientId).patient;
+  if (!patient) throw new Error("No se encontró el paciente de esta orden.");
+  if (order.prescriptionId) {
+    const prescription = listControlOpticoPrescriptions_(clinicalSpreadsheet, order.patientId).prescriptions
+      .find(function (entry) { return entry.id === order.prescriptionId; });
+    if (!prescription) throw new Error("La receta no pertenece al paciente seleccionado.");
+  }
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Órdenes de laboratorio", [
+    "ID orden", "ID paciente", "ID receta", "Laboratorio", "Armazón", "Lente",
+    "Tratamiento", "Distancia interpupilar", "Fecha de entrega", "Costo",
+    "Estado", "Notas", "Registrada por", "Actualizada", "Actualizada por",
+  ]);
+  const existing = order.id === input.id
+    ? controlOpticoFindRow_(table, ["ID orden"], order.id)
+    : null;
+  if (input.id && !existing) throw new Error("No se encontró la orden que deseas editar.");
+  const now = new Date().toISOString();
+  controlOpticoWriteFields_(table, existing, [
+    { names: ["ID orden"], value: order.id, required: true },
+    { names: ["ID paciente"], value: order.patientId, required: true },
+    { names: ["ID receta"], value: order.prescriptionId, required: false },
+    { names: ["Laboratorio"], value: order.provider, required: true },
+    { names: ["Armazón"], value: order.frame, required: true },
+    { names: ["Lente"], value: order.lens, required: true },
+    { names: ["Tratamiento"], value: order.treatment, required: false },
+    { names: ["Distancia interpupilar"], value: order.pupillaryDistance, required: false },
+    { names: ["Fecha de entrega"], value: order.deliveryDate, required: true },
+    { names: ["Costo"], value: order.cost, required: true },
+    { names: ["Estado"], value: order.status, required: true },
+    { names: ["Notas"], value: order.notes, required: false },
+    { names: ["Registrada por"], value: existing ? String(existing.values[controlOpticoHeaderIndex_(table.headers, ["Registrada por"], true)] || "") : actorEmail, required: false },
+    { names: ["Actualizada"], value: now, required: false },
+    { names: ["Actualizada por"], value: actorEmail, required: false },
+  ]);
+  order.patientName = patient.name;
+  return { success: true, order: order };
+}
+
+function listControlOpticoLabOrders_(operationsSpreadsheet, clinicalSpreadsheet) {
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Órdenes de laboratorio", [
+    "ID orden", "ID paciente", "ID receta", "Laboratorio", "Armazón", "Lente",
+    "Tratamiento", "Distancia interpupilar", "Fecha de entrega", "Costo",
+    "Estado", "Notas", "Registrada por", "Actualizada", "Actualizada por",
+  ]);
+  const patients = listControlOpticoPatientDirectory_(clinicalSpreadsheet).patients;
+  const patientsById = Object.create(null);
+  patients.forEach(function (patient) { patientsById[patient.id] = patient; });
+  const orders = getControlOpticoTableRows_(table)
+    .filter(function (row) { return row["ID orden"]; })
+    .map(function (row) {
+      const patient = patientsById[String(row["ID paciente"])] || null;
+      return {
+        id: String(row["ID orden"]),
+        patientId: String(row["ID paciente"]),
+        patientName: patient ? patient.name : "Paciente eliminado",
+        patientPhone: patient ? patient.phone : "",
+        prescriptionId: String(row["ID receta"]),
+        provider: String(row.Laboratorio),
+        frame: String(row.Armazón),
+        lens: String(row.Lente),
+        treatment: String(row.Tratamiento),
+        pupillaryDistance: String(row["Distancia interpupilar"]),
+        deliveryDate: String(row["Fecha de entrega"]),
+        cost: Number(row.Costo) || 0,
+        status: String(row.Estado),
+        notes: String(row.Notas),
+        updatedAt: String(row.Actualizada),
+        updatedBy: String(row["Actualizada por"]),
+      };
+    });
+  orders.reverse();
+  return { success: true, orders: orders };
+}
+
+function updateControlOpticoLabOrderStatus_(operationsSpreadsheet, orderId, status, actorEmail) {
+  const allowed = ["En laboratorio", "Control de calidad", "Listo para entrega", "Entregado", "Cancelada"];
+  const nextStatus = String(status || "").trim();
+  if (allowed.indexOf(nextStatus) < 0) throw new Error("Selecciona un estado válido para la orden.");
+  const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Órdenes de laboratorio", [
+    "ID orden", "ID paciente", "ID receta", "Laboratorio", "Armazón", "Lente",
+    "Tratamiento", "Distancia interpupilar", "Fecha de entrega", "Costo",
+    "Estado", "Notas", "Registrada por", "Actualizada", "Actualizada por",
+  ]);
+  const existing = controlOpticoFindRow_(table, ["ID orden"], orderId);
+  if (!existing) throw new Error("No se encontró la orden de laboratorio.");
+  const statusIndex = controlOpticoHeaderIndex_(table.headers, ["Estado"], true);
+  const updatedIndex = controlOpticoHeaderIndex_(table.headers, ["Actualizada"], true);
+  const updatedByIndex = controlOpticoHeaderIndex_(table.headers, ["Actualizada por"], true);
+  const previous = {
+    status: existing.values[statusIndex],
+    updatedAt: existing.values[updatedIndex],
+    updatedBy: existing.values[updatedByIndex],
+  };
+  const now = new Date().toISOString();
+  const auditTable = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Historial órdenes laboratorio", [
+    "ID evento", "ID orden", "Estado anterior", "Estado nuevo", "Fecha", "Usuario",
+  ]);
+  try {
+    table.sheet.getRange(existing.rowNumber, statusIndex + 1).setValue(nextStatus);
+    table.sheet.getRange(existing.rowNumber, updatedIndex + 1).setValue(now);
+    table.sheet.getRange(existing.rowNumber, updatedByIndex + 1).setValue(actorEmail);
+    auditTable.sheet.appendRow([
+      Utilities.getUuid(), String(orderId), String(previous.status || ""),
+      nextStatus, now, actorEmail,
+    ]);
+  } catch (error) {
+    table.sheet.getRange(existing.rowNumber, statusIndex + 1).setValue(previous.status);
+    table.sheet.getRange(existing.rowNumber, updatedIndex + 1).setValue(previous.updatedAt);
+    table.sheet.getRange(existing.rowNumber, updatedByIndex + 1).setValue(previous.updatedBy);
+    throw error;
+  }
+  return { success: true, id: String(orderId), status: nextStatus };
 }
 
 function saveControlOpticoPatient_(clinicalSpreadsheet, input) {

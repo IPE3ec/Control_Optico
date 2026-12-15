@@ -3,140 +3,268 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Finanzas | Control Óptico</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#00685E">
+  <title>Facturación y Finanzas | Control Óptico</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: {
+      primary: "#00685E", "primary-container": "#E7F4F0", "on-primary-container": "#003731",
+      secondary: "#8C3D99", "surface": "#F6FAF8", "surface-container-low": "#F0F5F2",
+      "surface-container-lowest": "#FFFFFF", "on-surface": "#171D1B",
+      "on-surface-variant": "#3D4947", "outline-variant": "#BCC9C6",
+    }, fontFamily: { headline: ['"Red Hat Text"', "sans-serif"], body: ['"Instrument Sans"', "sans-serif"], mono: ['"Source Code Pro"', "monospace"] } } } };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="./control-optico-config.js?v=8"></script>
   <link rel="stylesheet" href="./theme.css?v=14">
   <script src="./theme.js?v=10"></script>
+  <style>
+    body { font-family: "Instrument Sans", sans-serif; background: #f6faf8; }
+    .finance-shell { min-height: 100vh; display: flex; }
+    .finance-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; width: 15rem; flex-direction: column; border-right: 1px solid #bcc9c6; background: #fff; padding: 1rem; }
+    .finance-main { min-width: 0; flex: 1; margin-left: 15rem; }
+    .finance-card { min-width: 0; border: 1px solid #bcc9c6; border-radius: .5rem; background: #fff; }
+    .finance-nav a { display: flex; align-items: center; gap: .65rem; border-radius: .4rem; color: #3d4947; padding: .7rem .75rem; text-decoration: none; }
+    .finance-nav a[aria-current="page"] { background: #e7f4f0; color: #003731; font-weight: 700; }
+    .finance-mobile-nav { display: none; }
+    @media (max-width: 767px) {
+      .finance-sidebar { display: none; }
+      .finance-main { margin-left: 0; padding-bottom: 5rem; }
+      .finance-mobile-nav { position: fixed; inset: auto 0 0; z-index: 40; display: flex; gap: .25rem; overflow-x: auto; border-top: 1px solid #bcc9c6; background: #fff; padding: .5rem; }
+      .finance-mobile-nav a { display: grid; min-width: 4.5rem; justify-items: center; color: #3d4947; font-size: .68rem; text-decoration: none; }
+    }
+    @media print { .finance-sidebar, .finance-mobile-nav, .no-print { display: none !important; } .finance-main { margin: 0; } }
+  </style>
 </head>
-<body class="min-h-screen bg-background text-on-surface pb-24 md:pb-0 md:pl-60">
-  <aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:z-40 md:w-60 md:border-r md:border-outline-variant md:bg-surface md:py-6">
-    <div class="px-5 pb-6"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-3xl text-primary">visibility</span><div><strong class="text-primary">Óptica GM</strong><small class="block text-on-surface-variant">good look</small></div></div><div class="mt-5"><strong data-user-name>Cargando perfil...</strong><small class="block text-on-surface-variant" data-user-role>Usuario</small></div></div>
-    <nav aria-label="Navegación principal" class="flex-1 space-y-1 text-sm font-semibold">
-      <a data-module-page="dashboard.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">dashboard</span>Resumen general</a>
-      <a data-module-permission="clinic" data-module-page="gestion_paciente.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">groups</span>Pacientes</a>
-      <a data-module-permission="clinic" data-module-page="agenda-citas.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">calendar_month</span>Agenda</a>
-      <a data-module-permission="sales" data-module-page="ventas.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
-      <a data-module-permission="inventory" data-module-page="inventario.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
-      <a aria-current="page" data-module-permission="finance" data-module-page="finanzas.html" class="flex items-center gap-3 rounded-r-full bg-primary-container px-5 py-3 text-on-primary-container"><span class="material-symbols-outlined">payments</span>Finanzas</a>
-      <a data-admin-only hidden data-module-page="usuarios.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">manage_accounts</span>Equipo</a>
-    </nav>
-  </aside>
-  <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface px-4 py-3 md:hidden">
-    <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary">visibility</span><div><strong class="text-primary">Óptica GM</strong><p class="text-xs text-on-surface-variant" data-user-role>Usuario</p></div></div>
-  </header>
-  <main class="mx-auto max-w-none space-y-5 p-4 md:p-6">
-    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4">
-      <div><p class="text-sm font-semibold text-secondary">Control Óptico</p><h1 class="text-2xl font-bold text-on-surface">Finanzas</h1></div>
-    </header>
-    <section class="flex flex-wrap items-end justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-lowest p-5">
-      <div><h2 class="text-lg font-bold">Resumen mensual</h2><p class="text-sm text-slate-500">Valores en dólares estadounidenses (USD).</p></div>
-      <label class="text-sm font-medium">Período
-        <input id="month" type="month" class="ml-2 rounded-lg border-slate-300">
-      </label>
-    </section>
-    <div id="financeMessage" class="hidden rounded-lg p-3 text-sm" role="status" aria-live="polite"></div>
-    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-5"><p class="text-sm text-slate-500">Ventas antes de impuesto</p><strong id="salesTotal" class="mt-2 block text-2xl">$0.00</strong></article>
-      <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-5"><p class="text-sm text-slate-500">Impuesto recaudado</p><strong id="taxTotal" class="mt-2 block text-2xl">$0.00</strong></article>
-      <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-5"><p class="text-sm text-slate-500">Gastos</p><strong id="expenseTotal" class="mt-2 block text-2xl">$0.00</strong></article>
-      <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-5"><p class="text-sm text-slate-500">Balance de caja</p><strong id="balanceTotal" class="mt-2 block text-2xl">$0.00</strong></article>
-    </section>
-    <section class="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-      <form id="expenseForm" class="h-fit space-y-4 rounded-md border border-outline-variant bg-surface-container-lowest p-5">
-        <h2 class="text-lg font-bold">Registrar gasto</h2>
-        <label class="block text-sm font-medium">Fecha
-          <input id="expenseDate" type="date" required class="mt-1 w-full rounded-lg border-slate-300">
-        </label>
-        <label class="block text-sm font-medium">Categoría
-          <input id="expenseCategory" required maxlength="100" placeholder="Arriendo, servicios, suministros..." class="mt-1 w-full rounded-lg border-slate-300">
-        </label>
-        <label class="block text-sm font-medium">Descripción
-          <input id="expenseDescription" maxlength="500" class="mt-1 w-full rounded-lg border-slate-300">
-        </label>
-        <label class="block text-sm font-medium">Beneficiario (opcional)
-          <input id="expensePayee" maxlength="180" class="mt-1 w-full rounded-lg border-slate-300">
-        </label>
-        <div class="grid grid-cols-2 gap-3">
-          <label class="block text-sm font-medium">Valor USD
-            <input id="expenseAmount" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-lg border-slate-300">
-          </label>
-          <label class="block text-sm font-medium">Forma de pago
-            <select id="expensePayment" class="mt-1 w-full rounded-lg border-slate-300"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option><option>Otro</option></select>
-          </label>
+<body>
+  <div class="finance-shell">
+    <aside class="finance-sidebar">
+      <a href="dashboard.html" class="flex items-center gap-3 px-2 py-2 no-underline">
+        <span class="material-symbols-outlined text-3xl text-primary">visibility</span>
+        <span><strong id="brandName" class="block text-primary">Óptica GM</strong><small class="text-secondary">good look</small></span>
+      </a>
+      <div class="mt-5 border-b border-outline-variant pb-4">
+        <strong data-user-name class="text-sm">Cargando perfil...</strong>
+        <small data-user-role class="block text-xs text-on-surface-variant">Usuario</small>
+      </div>
+      <nav class="finance-nav mt-4 grid gap-1 text-sm" aria-label="Navegación principal">
+        <a data-module-page="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Resumen general</a>
+        <a data-module-permission="clinic" data-module-page="agenda-citas.html"><span class="material-symbols-outlined">calendar_month</span>Agenda</a>
+        <a data-module-permission="clinic" data-module-page="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
+        <a data-module-permission="clinic" data-module-page="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span>Laboratorio</a>
+        <a data-module-permission="sales" data-module-page="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+        <a aria-current="page" data-module-permission="finance" data-module-page="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Facturación y finanzas</a>
+        <a data-admin-only data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
+      </nav>
+    </aside>
+
+    <div class="finance-main">
+      <header class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant bg-white px-4 py-4 md:px-8">
+        <div><h1 class="font-headline text-2xl font-bold text-on-surface">Facturación y Finanzas</h1><p class="text-sm text-on-surface-variant">Ingresos, egresos, corte de caja y comprobantes del período.</p></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-sm font-semibold">Período <input id="month" type="month" class="ml-2 rounded border-outline-variant"></label>
+          <button id="exportReport" type="button" class="rounded border border-outline-variant bg-white px-3 py-2 text-sm font-semibold text-primary"><span class="material-symbols-outlined align-middle">download</span> Exportar últimos 20</button>
         </div>
-        <button id="saveExpense" class="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white">Guardar gasto</button>
-      </form>
-      <section class="rounded-md border border-outline-variant bg-surface-container-lowest p-5">
-        <h2 class="text-lg font-bold">Gastos del período</h2>
-        <div id="expensesList" class="mt-4 space-y-3 text-sm" aria-live="polite">Cargando gastos...</div>
-      </section>
-    </section>
-    <form id="taxForm" hidden class="flex flex-wrap items-end gap-3 rounded-md border border-outline-variant bg-surface-container-lowest p-5">
-      <label class="text-sm font-medium">Impuesto aplicado a nuevas ventas (%)
-        <input id="taxRate" type="number" min="0" max="100" step="0.01" required class="mt-1 block w-40 rounded-lg border-slate-300">
-      </label>
-      <button class="rounded-lg border border-violet-300 px-4 py-2 font-semibold text-violet-800">Guardar impuesto</button>
-      <p class="w-full text-xs text-slate-500">La tasa inicial es 15%. Cambiarla solo afecta ventas nuevas; los registros históricos conservan su cálculo.</p>
-    </form>
-  </main>
-  <nav aria-label="Navegación móvil" class="fixed bottom-0 z-40 flex h-20 w-full items-center justify-around border-t border-outline-variant bg-surface px-1 pb-safe text-xs font-semibold md:hidden">
-    <a data-module-page="dashboard.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">dashboard</span>Resumen</a>
-    <a data-module-permission="clinic" data-module-page="agenda-citas.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">calendar_month</span>Agenda</a>
-    <a data-module-permission="sales" data-module-page="ventas.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
-    <a data-module-permission="inventory" data-module-page="inventario.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">inventory_2</span>Stock</a>
-    <a aria-current="page" data-module-permission="finance" data-module-page="finanzas.html" class="flex flex-col items-center gap-1 rounded-full bg-primary-container px-3 py-1 text-on-primary-container"><span class="material-symbols-outlined">payments</span>Finanzas</a>
+      </header>
+
+      <main class="grid gap-5 p-4 md:p-8">
+        <div id="financeMessage" class="hidden rounded-md p-3 text-sm" role="status" aria-live="polite"></div>
+        <div id="sriNotice" class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <strong>Emisión SRI pendiente:</strong> las ventas que se muestran son comprobantes internos. No son facturas electrónicas autorizadas; configura la firma electrónica desde el perfil de la óptica.
+        </div>
+
+        <section aria-label="Resumen financiero mensual" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <article class="finance-card flex flex-col justify-between gap-2 p-4"><div class="flex justify-between text-sm text-on-surface-variant"><span>Ingresos brutos</span><span class="material-symbols-outlined text-primary">trending_up</span></div><strong id="grossTotal" class="text-2xl">$0.00</strong><span id="invoiceCount" class="text-xs text-on-surface-variant">0 comprobantes internos</span></article>
+          <article class="finance-card flex flex-col justify-between gap-2 p-4"><div class="flex justify-between text-sm text-on-surface-variant"><span>Egresos y laboratorio</span><span class="material-symbols-outlined text-secondary">account_balance_wallet</span></div><strong id="expenseTotal" class="text-2xl">$0.00</strong><span id="expenseCount" class="text-xs text-on-surface-variant">0 gastos</span></article>
+          <article class="finance-card flex flex-col justify-between gap-2 p-4"><div class="flex justify-between text-sm text-on-surface-variant"><span>Utilidad neta estimada</span><span class="material-symbols-outlined text-primary">savings</span></div><strong id="netTotal" class="text-2xl text-primary">$0.00</strong><span class="text-xs text-on-surface-variant">Ingresos menos gastos registrados</span></article>
+          <article class="finance-card flex flex-col justify-between gap-2 p-4"><div class="flex justify-between text-sm text-on-surface-variant"><span>Impuesto en ventas</span><span class="material-symbols-outlined text-secondary">receipt</span></div><strong id="taxTotal" class="text-2xl">$0.00</strong><span class="text-xs text-on-surface-variant">Según las ventas registradas</span></article>
+        </section>
+
+        <div class="grid items-start gap-5 xl:grid-cols-12">
+          <section class="finance-card overflow-hidden xl:col-span-8">
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant p-4">
+              <div><h2 class="font-semibold">Historial de comprobantes de venta</h2><p class="text-xs text-on-surface-variant">Pendientes de firma electrónica SRI.</p></div>
+              <input id="invoiceSearch" type="search" placeholder="Buscar folio o cliente..." class="rounded border-outline-variant text-sm">
+            </header>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[42rem] text-left text-sm">
+                <thead class="bg-surface-container-low text-xs text-on-surface-variant"><tr><th class="p-3">Folio interno</th><th class="p-3">Cliente</th><th class="p-3">Fecha</th><th class="p-3">Total</th><th class="p-3">Estado fiscal</th></tr></thead>
+                <tbody id="invoiceRows" class="divide-y divide-outline-variant"><tr><td class="p-4" colspan="5">Cargando comprobantes...</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside class="grid gap-5 xl:col-span-4">
+            <section class="finance-card p-4">
+              <header class="flex items-center justify-between border-b border-outline-variant pb-3"><h2 class="font-semibold">Corte de caja de hoy</h2><span id="todayDate" class="text-xs text-primary"></span></header>
+              <div id="cashExpected" class="grid gap-2 py-3 text-sm"></div>
+              <form id="cashCloseForm" class="grid gap-3 border-t border-outline-variant pt-3">
+                <p class="text-xs text-on-surface-variant">Ingresa los montos contados para registrar el cierre y su diferencia.</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="text-xs font-semibold">Efectivo<input id="cashCounted" type="number" min="0" step="0.01" value="0" required class="mt-1 w-full rounded border-outline-variant"></label>
+                  <label class="text-xs font-semibold">Tarjeta<input id="cardCounted" type="number" min="0" step="0.01" value="0" required class="mt-1 w-full rounded border-outline-variant"></label>
+                  <label class="text-xs font-semibold">Transferencia<input id="transferCounted" type="number" min="0" step="0.01" value="0" required class="mt-1 w-full rounded border-outline-variant"></label>
+                  <label class="text-xs font-semibold">Otros<input id="otherCounted" type="number" min="0" step="0.01" value="0" required class="mt-1 w-full rounded border-outline-variant"></label>
+                </div>
+                <button id="closeCashButton" type="submit" class="rounded bg-primary px-3 py-2.5 text-sm font-semibold text-white">Cerrar caja</button>
+              </form>
+              <div id="cashClosureResult" hidden class="mt-3 rounded bg-primary-container p-3 text-sm text-on-primary-container" role="status"></div>
+            </section>
+            <section class="finance-card p-4">
+              <h2 class="font-semibold">Ingresos por forma de pago</h2>
+              <p class="mb-3 text-xs text-on-surface-variant">Distribución real de las ventas del período.</p>
+              <div id="paymentBreakdown" class="grid gap-3"></div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="grid items-start gap-5 xl:grid-cols-2">
+          <form id="expenseForm" class="finance-card grid gap-3 p-5">
+            <h2 class="text-lg font-semibold">Registrar gasto</h2>
+            <label class="text-sm font-semibold">Fecha<input id="expenseDate" type="date" required class="mt-1 w-full rounded border-outline-variant"></label>
+            <label class="text-sm font-semibold">Categoría<input id="expenseCategory" required maxlength="100" placeholder="Arriendo, servicios, laboratorio..." class="mt-1 w-full rounded border-outline-variant"></label>
+            <label class="text-sm font-semibold">Descripción<input id="expenseDescription" maxlength="500" class="mt-1 w-full rounded border-outline-variant"></label>
+            <label class="text-sm font-semibold">Beneficiario (opcional)<input id="expensePayee" maxlength="180" class="mt-1 w-full rounded border-outline-variant"></label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-sm font-semibold">Valor USD<input id="expenseAmount" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded border-outline-variant"></label>
+              <label class="text-sm font-semibold">Forma de pago<select id="expensePayment" class="mt-1 w-full rounded border-outline-variant"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option><option>Otro</option></select></label>
+            </div>
+            <button id="saveExpense" type="submit" class="rounded bg-primary px-4 py-3 font-semibold text-white">Guardar gasto</button>
+          </form>
+          <section class="finance-card p-5">
+            <h2 class="text-lg font-semibold">Egresos registrados</h2>
+            <div id="expensesList" class="mt-3 grid gap-3 text-sm" aria-live="polite">Cargando gastos...</div>
+          </section>
+        </div>
+        <form id="taxForm" hidden class="finance-card flex flex-wrap items-end gap-3 p-4">
+          <label class="text-sm font-semibold">Impuesto aplicado a nuevas ventas (%)<input id="taxRate" type="number" min="0" max="100" step="0.01" required class="mt-1 block w-40 rounded border-outline-variant"></label>
+          <button type="submit" class="rounded border border-outline-variant px-4 py-2 text-sm font-semibold text-primary">Guardar impuesto</button>
+          <p class="w-full text-xs text-on-surface-variant">Cambiar la tasa solo afecta ventas nuevas; los comprobantes históricos conservan su cálculo.</p>
+        </form>
+      </main>
+    </div>
+  </div>
+  <nav class="finance-mobile-nav" aria-label="Navegación móvil">
+    <a data-module-page="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Resumen</a>
+    <a data-module-permission="clinic" data-module-page="agenda-citas.html"><span class="material-symbols-outlined">calendar_month</span>Agenda</a>
+    <a data-module-permission="clinic" data-module-page="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
+    <a data-module-permission="clinic" data-module-page="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span>Laboratorio</a>
+    <a aria-current="page" data-module-permission="finance" data-module-page="finanzas.html"><span class="material-symbols-outlined">payments</span>Finanzas</a>
   </nav>
+  <script src="./control-optico-config.js?v=9"></script>
   <script type="module" src="./auth-client.js?v=9"></script>
   <script src="./module-access.js?v=10"></script>
   <script type="module">
     const monthInput = document.getElementById("month");
-    const expensesList = document.getElementById("expensesList");
     const financeMessage = document.getElementById("financeMessage");
-    const expenseDate = document.getElementById("expenseDate");
+    const expensesList = document.getElementById("expensesList");
+    const invoiceRows = document.getElementById("invoiceRows");
+    const cashExpected = document.getElementById("cashExpected");
+    let invoices = [];
+    let financeSummary = null;
+    let closure = null;
 
     function showMessage(text, error = false) {
       financeMessage.textContent = text;
-      financeMessage.className = "rounded-lg p-3 text-sm " + (error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700");
+      financeMessage.className = `rounded-md p-3 text-sm ${error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`;
     }
-
     function escapeHtml(value) {
       return String(value || "").replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
       })[char]);
     }
-
-    function localDateInputValue() {
+    function localDate() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
-
-    async function loadFinance() {
-      const [summary, expenses] = await Promise.all([
-        window.ControlOpticoAPI.request("getFinanceSummary", { month: monthInput.value }),
-        window.ControlOpticoAPI.request("listExpenses", { month: monthInput.value }),
-      ]);
-      document.getElementById("salesTotal").textContent = window.formatOpticalMoney(summary.totals.sales);
-      document.getElementById("taxTotal").textContent = window.formatOpticalMoney(summary.totals.tax);
-      document.getElementById("expenseTotal").textContent = window.formatOpticalMoney(summary.totals.expenses);
-      document.getElementById("balanceTotal").textContent = window.formatOpticalMoney(summary.totals.balance);
-      if (!expenses.expenses.length) {
-        expensesList.textContent = "No hay gastos registrados en este período.";
+    function renderInvoices() {
+      const query = document.getElementById("invoiceSearch").value.trim().toLocaleLowerCase("es");
+      const visible = invoices.filter(invoice =>
+        `${invoice.id} ${invoice.customer}`.toLocaleLowerCase("es").includes(query));
+      if (!visible.length) {
+        invoiceRows.innerHTML = `<tr><td class="p-4 text-on-surface-variant" colspan="5">${invoices.length ? "No hay coincidencias." : "No hay ventas registradas en este período."}</td></tr>`;
         return;
       }
-      expensesList.innerHTML = expenses.expenses.map(expense => `
-        <article class="rounded-xl border p-4">
-          <div class="flex justify-between gap-3"><strong>${escapeHtml(expense.category)}</strong><strong>${window.formatOpticalMoney(expense.amount)}</strong></div>
-          <p class="mt-1 text-slate-600">${escapeHtml(expense.description)}${expense.payee ? ` · ${escapeHtml(expense.payee)}` : ""}</p>
-          <p class="mt-1 text-xs text-slate-500">${escapeHtml(expense.date)} · ${escapeHtml(expense.paymentMethod)}</p>
-        </article>`).join("");
+      invoiceRows.innerHTML = visible.map(invoice => `
+        <tr>
+          <td class="p-3 font-mono text-xs">${escapeHtml(String(invoice.id).slice(0, 12))}</td>
+          <td class="p-3">${escapeHtml(invoice.customer || "Consumidor final")}</td>
+          <td class="p-3">${escapeHtml(String(invoice.date || "").slice(0, 10))}</td>
+          <td class="p-3 font-mono">${window.formatOpticalMoney(invoice.total)}</td>
+          <td class="p-3"><span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">Pendiente SRI</span></td>
+        </tr>`).join("");
+    }
+    function renderPayments(payments) {
+      const entries = Object.entries(payments || {});
+      document.getElementById("paymentBreakdown").innerHTML = entries.map(([method, total]) => `
+        <div class="flex items-center justify-between gap-3 border-b border-outline-variant pb-2 text-sm">
+          <span>${escapeHtml(method)}</span><strong class="font-mono">${window.formatOpticalMoney(total)}</strong>
+        </div>`).join("") || "No hay pagos registrados.";
+    }
+    function renderCash(summary) {
+      const payments = summary.todayPayments || {};
+      document.getElementById("todayDate").textContent = summary.today || localDate();
+      cashExpected.innerHTML = Object.entries({ Efectivo: "Efectivo", Tarjeta: "Tarjeta", Transferencia: "Transferencia", Otro: "Otros" }).map(([key, label]) => `
+        <div class="flex justify-between gap-2"><span class="text-on-surface-variant">${label}</span><strong>${window.formatOpticalMoney(payments[key] || 0)}</strong></div>`).join("");
+      const closeForm = document.getElementById("cashCloseForm");
+      const result = document.getElementById("cashClosureResult");
+      const todayClosure = closure?.closures?.find(entry => entry.date === (summary.today || localDate()));
+      if (todayClosure) {
+        closeForm.hidden = true;
+        result.hidden = false;
+        result.textContent = `Caja cerrada. Diferencia: ${window.formatOpticalMoney(todayClosure.difference)}.`;
+      } else {
+        closeForm.hidden = false;
+        result.hidden = true;
+      }
+    }
+    async function loadFinance() {
+      const [summaryResult, expensesResult, closuresResult] = await Promise.all([
+        window.ControlOpticoAPI.request("getFinanceSummary", { month: monthInput.value }),
+        window.ControlOpticoAPI.request("listExpenses", { month: monthInput.value }),
+        window.ControlOpticoAPI.request("listCashClosures", { month: monthInput.value }),
+      ]);
+      financeSummary = summaryResult;
+      invoices = Array.isArray(summaryResult.recentInvoices) ? summaryResult.recentInvoices : [];
+      closure = closuresResult;
+      document.getElementById("grossTotal").textContent = window.formatOpticalMoney(summaryResult.totals.income);
+      document.getElementById("expenseTotal").textContent = window.formatOpticalMoney(summaryResult.totals.expenses);
+      document.getElementById("netTotal").textContent = window.formatOpticalMoney(summaryResult.totals.balance);
+      document.getElementById("taxTotal").textContent = window.formatOpticalMoney(summaryResult.totals.tax);
+      document.getElementById("invoiceCount").textContent = `${summaryResult.salesCount} comprobantes internos`;
+      document.getElementById("expenseCount").textContent = `${summaryResult.expenseCount} gastos`;
+      renderInvoices();
+      renderPayments(summaryResult.paymentBreakdown);
+      renderCash(summaryResult);
+      if (!expensesResult.expenses.length) {
+        expensesList.textContent = "No hay gastos registrados en este período.";
+      } else {
+        expensesList.innerHTML = expensesResult.expenses.map(expense => `
+          <article class="rounded border border-outline-variant p-3">
+            <div class="flex justify-between gap-3"><strong>${escapeHtml(expense.category)}</strong><strong>${window.formatOpticalMoney(expense.amount)}</strong></div>
+            <p class="mt-1 text-on-surface-variant">${escapeHtml(expense.description)}${expense.payee ? ` · ${escapeHtml(expense.payee)}` : ""}</p>
+            <p class="mt-1 text-xs text-on-surface-variant">${escapeHtml(expense.date)} · ${escapeHtml(expense.paymentMethod)}</p>
+          </article>`).join("");
+      }
     }
 
-    monthInput.value = window.opticalMonth();
-    expenseDate.value = localDateInputValue();
+    const context = await window.initializeOpticalModule("finance");
+    if (!context) throw new Error("No se pudo validar el acceso a finanzas.");
+    document.getElementById("month").value = window.opticalMonth();
+    document.getElementById("expenseDate").value = localDate();
+    try {
+      const config = await window.ControlOpticoAPI.request("getConfig", { opticaId: context.opticaId });
+      if (config.config?.nombre_optica) document.getElementById("brandName").textContent = config.config.nombre_optica;
+      document.getElementById("taxRate").value = config.config?.tax_rate || "15";
+      document.getElementById("taxForm").hidden = context.access.role !== "admin";
+      await loadFinance();
+    } catch (error) {
+      showMessage(`No se pudo cargar finanzas: ${error.message}`, true);
+      expensesList.textContent = "Verifica tu acceso e inténtalo nuevamente.";
+    }
+
     monthInput.addEventListener("change", () => loadFinance().catch(error => showMessage(error.message, true)));
+    document.getElementById("invoiceSearch").addEventListener("input", renderInvoices);
     document.getElementById("expenseForm").addEventListener("submit", async event => {
       event.preventDefault();
       const button = document.getElementById("saveExpense");
@@ -144,7 +272,7 @@
       try {
         await window.ControlOpticoAPI.request("saveExpense", {
           expense: {
-            date: expenseDate.value,
+            date: document.getElementById("expenseDate").value,
             category: document.getElementById("expenseCategory").value.trim(),
             description: document.getElementById("expenseDescription").value.trim(),
             payee: document.getElementById("expensePayee").value.trim(),
@@ -153,11 +281,33 @@
           },
         });
         event.currentTarget.reset();
-        expenseDate.value = localDateInputValue();
+        document.getElementById("expenseDate").value = localDate();
         await loadFinance();
         showMessage("Gasto guardado.");
       } catch (error) {
-        showMessage(error.message, true);
+        showMessage(`No se pudo guardar el gasto: ${error.message}`, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    document.getElementById("cashCloseForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("closeCashButton");
+      button.disabled = true;
+      try {
+        const result = await window.ControlOpticoAPI.request("closeCashRegister", {
+          closure: {
+            date: localDate(),
+            cash: Number(document.getElementById("cashCounted").value),
+            card: Number(document.getElementById("cardCounted").value),
+            transfer: Number(document.getElementById("transferCounted").value),
+            other: Number(document.getElementById("otherCounted").value),
+          },
+        });
+        await loadFinance();
+        showMessage(`Cierre guardado. Diferencia: ${window.formatOpticalMoney(result.closure.difference)}.`);
+      } catch (error) {
+        showMessage(`No se pudo cerrar la caja: ${error.message}`, true);
       } finally {
         button.disabled = false;
       }
@@ -166,26 +316,28 @@
       event.preventDefault();
       try {
         await window.ControlOpticoAPI.request("setConfig", {
+          opticaId: context.opticaId,
           config: { tax_rate: document.getElementById("taxRate").value },
         });
-        showMessage("Impuesto actualizado para las nuevas ventas.");
+        showMessage("Impuesto actualizado para las ventas nuevas.");
       } catch (error) {
-        showMessage(error.message, true);
+        showMessage(`No se pudo actualizar el impuesto: ${error.message}`, true);
       }
     });
-
-    try {
-      const context = await window.initializeOpticalModule("finance");
-      if (context) {
-        const settings = await window.ControlOpticoAPI.request("getConfig");
-        document.getElementById("taxRate").value = settings.config.tax_rate || "15";
-        document.getElementById("taxForm").hidden = context.access.role !== "admin";
-        await loadFinance();
-      }
-    } catch (error) {
-      showMessage(`No se pudo cargar finanzas: ${error.message}`, true);
-      expensesList.textContent = "Verifica tu acceso e inténtalo nuevamente.";
-    }
+    document.getElementById("exportReport").addEventListener("click", () => {
+      if (!financeSummary) return;
+      const lines = [
+        ["Folio interno", "Cliente", "Fecha", "Total USD", "Estado fiscal"],
+        ...invoices.map(invoice => [invoice.id, invoice.customer, String(invoice.date).slice(0, 10), invoice.total, invoice.fiscalStatus]),
+      ];
+      const csv = lines.map(row => row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `comprobantes-${monthInput.value}.csv`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    });
   </script>
 </body>
 </html>
