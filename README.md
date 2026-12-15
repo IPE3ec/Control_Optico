@@ -15,7 +15,7 @@ Las pestañas clínicas y operativas adicionales son una estructura preparada; s
 En **Configuración del proyecto → Propiedades del script**, define:
 
 - `FIREBASE_WEB_API_KEY`: clave web del proyecto Firebase compartido con NUKLEO360.
-- `NUKLEO_API_URL`: URL `/exec` del Apps Script de NUKLEO360.
+- `NUKLEO_API_URL`: URL `/exec` de la implementación activa de NUKLEO360. Para esta integración, usa `https://script.google.com/macros/s/AKfycbwf8PbvTfXHWYTYQjQ4ENkWSMJ4FQHGFTYDtfang7KhwW6asc9vvoii5a2wbuF0wSXLXA/exec`. Configúrala solo en las propiedades del Apps Script de Control Óptico; no guardes `CONTROL_OPTICO_LICENSE_SECRET` en el repositorio ni en el frontend.
 - `CONTROL_OPTICO_LICENSE_SECRET`: el mismo secreto aleatorio (mínimo 32 caracteres) configurado en NUKLEO360. No lo pongas en archivos públicos.
 
 La cuenta que implemente el Web App debe ser la cuenta de Óptica GM o tener permiso de edición en las dos hojas asignadas. Implementa con **Ejecutar como: yo** y acceso público al endpoint; cada solicitud exige un token Firebase válido y correo verificado. Autoriza UrlFetch y Google Sheets al desplegar. El correo del administrador debe coincidir con el de la licencia de NUKLEO360; cada empleado se autoriza por su correo activo en `Usuarios y Roles`.
