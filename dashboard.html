@@ -6,7 +6,9 @@
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-  <script src="./control-optico-config.js?v=4"></script>
+  <script src="./control-optico-config.js?v=5"></script>
+  <link rel="stylesheet" href="./theme.css">
+  <script src="./theme.js"></script>
   <style>
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -137,7 +139,7 @@
         <span class="material-symbols-outlined" data-icon="person">person</span>
       </div>
       <div>
-        <p class="font-bold" id="doctorNameHeader">Dr. Practitioner</p>
+        <p class="font-bold" id="doctorNameHeader" data-user-name>Cargando perfil...</p>
         <p class="text-label-sm" id="clinicRoleHeader">Admin</p>
       </div>
     </div>
@@ -148,9 +150,6 @@
     </a>
     <a data-clinic-only data-page="gestion_paciente.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="gestion_paciente.html">
       <span class="material-symbols-outlined" data-icon="groups">groups</span> Pacientes
-    </a>
-    <a data-clinic-only data-page="gestion_paciente.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="gestion_paciente.html">
-      <span class="material-symbols-outlined" data-icon="description">description</span> Historia clínica
     </a>
     <a data-clinic-only data-page="agenda-citas.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="agenda-citas.html">
       <span class="material-symbols-outlined" data-icon="event">event</span> Agenda
@@ -187,13 +186,14 @@
   <section class="flex flex-col md:flex-row md:items-center justify-between gap-md">
     <div>
       <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Dashboard Gerencial</h2>
-      <p class="text-body-md text-on-surface-variant" id="welcomeMessage">Bem-vindo, Dr. Practitioner. Veja o desempenho da clínica hoje.</p>
+      <p class="text-body-md text-on-surface-variant" id="welcomeMessage">Cargando el perfil de la óptica...</p>
     </div>
     <a href="https://wa.me/593984016027?text=Hola%2C%20necesito%20ayuda%20con%20Control%20%C3%93ptico." target="_blank" rel="noopener noreferrer" class="bg-primary text-white px-lg py-md rounded-xl flex items-center gap-sm hover:opacity-90 transition-all active:scale-95 shadow-md">
       <span class="material-symbols-outlined" data-icon="campaign">campaign</span>
       <span class="font-label-md">Contactar por WhatsApp</span>
     </a>
   </section>
+  <div id="dashboardModuleErrors" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="status" aria-live="polite"></div>
 
   <section data-clinic-only class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
     <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
@@ -333,6 +333,16 @@
     close.focus();
   }
 
+  function showDashboardModuleError(moduleName, error) {
+    const errors = document.getElementById('dashboardModuleErrors');
+    errors.hidden = false;
+    errors.classList.remove('hidden');
+    const message = document.createElement('p');
+    message.textContent = `No se pudieron cargar ${moduleName}: ${error.message}`;
+    errors.append(message);
+    console.error(`Error al cargar ${moduleName}:`, error);
+  }
+
   async function loadDashboardData() {
     try {
       await window.ControlOpticoAPIReady;
@@ -345,11 +355,16 @@
       const access = await window.ControlOpticoAPI.request('licenseStatus', scope);
       showTrialGraceNotice(access.trial);
       const isAdmin = access.role === 'admin';
+      const registeredName = String(user.displayName || '').trim();
       const canClinic = isAdmin || access.permissions?.clinic === true;
       const canSales = isAdmin || access.permissions?.sales === true;
       const canInventory = isAdmin || access.permissions?.inventory === true;
       const canFinance = isAdmin || access.permissions?.finance === true;
       document.getElementById('clinicRoleHeader').textContent = isAdmin ? 'Administrador' : (access.jobRole || 'Personal');
+      const defaultDisplayName = registeredName || (isAdmin ? 'Administrador' : access.jobRole || 'Personal');
+      document.getElementById('doctorNameHeader').textContent = defaultDisplayName;
+      document.getElementById('welcomeMessage').textContent =
+        `Bienvenido, ${defaultDisplayName}. Revisa la actividad de tu óptica.`;
       document.querySelectorAll('[data-admin-only]').forEach(element => {
         element.hidden = !isAdmin;
         element.classList.toggle('hidden', !isAdmin);
@@ -381,10 +396,11 @@
           document.getElementById('brandNameHeader').textContent = config.nombre_optica;
           document.getElementById('brandNameHeaderTop').textContent = config.nombre_optica;
         }
-        if (config.nombre_doctor) {
-          document.getElementById('doctorNameHeader').textContent = config.nombre_doctor;
-          document.getElementById('welcomeMessage').textContent = `Bienvenido, ${config.nombre_doctor}. Revisa la actividad de tu óptica.`;
-        }
+        const configuredDoctor = String(config.nombre_doctor || '').trim();
+        const displayName = configuredDoctor || registeredName || 'Responsable de la óptica';
+        document.getElementById('doctorNameHeader').textContent = displayName;
+        document.getElementById('welcomeMessage').textContent =
+          `Bienvenido, ${displayName}. Revisa la actividad de tu óptica.`;
         // Aplicar colores personalizados
         if (config.primary) {
           document.documentElement.style.setProperty('--primary', config.primary);
@@ -416,19 +432,28 @@
       }
 
       if (canSales) {
-        const result = await window.ControlOpticoAPI.request('listSales', { ...scope, month });
-        if (!Array.isArray(result.sales)) throw new Error('El servidor devolvió una lista de ventas inválida.');
-        document.getElementById('monthlySales').textContent = formatMoney(
-          result.sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0)
-        );
+        try {
+          const result = await window.ControlOpticoAPI.request('listSales', { ...scope, month });
+          if (!Array.isArray(result.sales)) throw new Error('El servidor devolvió una lista de ventas inválida.');
+          document.getElementById('monthlySales').textContent = formatMoney(
+            result.sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0)
+          );
+        } catch (error) {
+          document.getElementById('monthlySales').textContent = 'No disponible';
+          showDashboardModuleError('ventas', error);
+        }
       }
 
       if (canFinance) {
-        const result = await window.ControlOpticoAPI.request('getFinanceSummary', { ...scope, month });
-        document.getElementById('financeSales').textContent = formatMoney(result.totals.sales);
-        document.getElementById('financeTax').textContent = formatMoney(result.totals.tax);
-        document.getElementById('financeExpenses').textContent = formatMoney(result.totals.expenses);
-        document.getElementById('financeBalance').textContent = formatMoney(result.totals.balance);
+        try {
+          const result = await window.ControlOpticoAPI.request('getFinanceSummary', { ...scope, month });
+          document.getElementById('financeSales').textContent = formatMoney(result.totals.sales);
+          document.getElementById('financeTax').textContent = formatMoney(result.totals.tax);
+          document.getElementById('financeExpenses').textContent = formatMoney(result.totals.expenses);
+          document.getElementById('financeBalance').textContent = formatMoney(result.totals.balance);
+        } catch (error) {
+          showDashboardModuleError('finanzas', error);
+        }
       }
 
     } catch (error) {

@@ -6,6 +6,8 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./theme.css"/>
+<script src="./theme.js"></script>
 <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
@@ -143,39 +145,18 @@
 <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">medical_services</span>
 </div>
 <div>
-<p class="font-headline-md text-body-md font-bold text-primary">Dr. Practitioner</p>
-<p class="text-on-surface-variant text-label-sm">Ópticas GM Admin</p>
+<p data-user-name class="font-headline-md text-body-md font-bold text-primary">Cargando perfil...</p>
+<p data-user-role class="text-on-surface-variant text-label-sm">Usuario</p>
 </div>
 </div>
-<nav class="flex-1 space-y-1">
-<a data-page="dashboard.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="dashboard.html">
-<span class="material-symbols-outlined mr-4">dashboard</span>
-<span>Dashboard</span>
-</a>
-<a data-page="gestion_paciente.html" class="flex items-center bg-primary-container text-primary font-bold rounded-r-full mr-4 px-4 py-3 transition-colors duration-200 font-body-md text-body-md" href="gestion_paciente.html">
-<span class="material-symbols-outlined mr-4" style="font-variation-settings: 'FILL' 1;">groups</span>
-<span>Patients</span>
-</a>
-<a class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="#">
-<span class="material-symbols-outlined mr-4">description</span>
-<span>Clinical History</span>
-</a>
-<a class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="#">
-<span class="material-symbols-outlined mr-4">medical_services</span>
-<span>Prescriptions</span>
-</a>
-<a data-page="agenda-citas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="agenda-citas.html">
-<span class="material-symbols-outlined mr-4">event</span>
-<span>Agenda</span>
-</a>
-<a class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="#">
-<span class="material-symbols-outlined mr-4">receipt_long</span>
-<span>Billing</span>
-</a>
-<a class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="#">
-<span class="material-symbols-outlined mr-4">inventory_2</span>
-<span>Inventory</span>
-</a>
+<nav aria-label="Navegación principal" class="flex-1 space-y-1">
+<a data-page="dashboard.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="dashboard.html"><span class="material-symbols-outlined mr-4">dashboard</span><span>Panel</span></a>
+<a data-page="gestion_paciente.html" aria-current="page" class="flex items-center bg-primary-container text-primary font-bold rounded-r-full mr-4 px-4 py-3 transition-colors duration-200 font-body-md text-body-md" href="gestion_paciente.html"><span class="material-symbols-outlined mr-4">groups</span><span>Pacientes e historia clínica</span></a>
+<a data-page="agenda-citas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="agenda-citas.html"><span class="material-symbols-outlined mr-4">event</span><span>Agenda</span></a>
+<a data-module-permission="sales" data-page="ventas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="ventas.html"><span class="material-symbols-outlined mr-4">point_of_sale</span><span>Ventas</span></a>
+<a data-module-permission="inventory" data-page="inventario.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="inventario.html"><span class="material-symbols-outlined mr-4">inventory_2</span><span>Inventario</span></a>
+<a data-module-permission="finance" data-page="finanzas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="finanzas.html"><span class="material-symbols-outlined mr-4">payments</span><span>Finanzas</span></a>
+<a data-admin-only hidden data-page="usuarios.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="usuarios.html"><span class="material-symbols-outlined mr-4">manage_accounts</span><span>Equipo</span></a>
 </nav>
 </aside>
 <!-- Main Content -->
@@ -193,11 +174,12 @@
 </div>
 <!-- Filters (Quick Access) -->
 <div class="flex gap-sm overflow-x-auto hide-scrollbar mb-lg pb-2">
-<button class="px-md py-xs bg-primary text-white rounded-full font-label-md text-label-md">Todos</button>
-<button class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Recientes</button>
-<button class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Con Turno</button>
-<button class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Inactivos</button>
+<button type="button" data-patient-filter="all" aria-pressed="true" class="px-md py-xs bg-primary text-white rounded-full font-label-md text-label-md">Todos</button>
+<button type="button" data-patient-filter="recent" aria-pressed="false" class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Recientes (30 días)</button>
+<button type="button" data-patient-filter="upcoming" aria-pressed="false" class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Con turno</button>
+<button type="button" data-patient-filter="no-upcoming" aria-pressed="false" class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Sin turno próximo</button>
 </div>
+<p id="patientFilterNotice" hidden class="mb-md rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status"></p>
 <!-- Patient List Grid -->
 <div id="patientGrid" hidden class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
 <!-- Patient Card 1 -->
@@ -305,23 +287,26 @@
 </button>
 <!-- Bottom Navigation Bar (Mobile Only) -->
 <footer class="md:hidden fixed bottom-0 w-full z-50 bg-surface shadow-lg border-t border-outline-variant">
-<nav class="flex justify-around items-center w-full h-20 pb-safe px-2">
-<a data-page="dashboard.html" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="dashboard.html">
+<nav aria-label="Navegación móvil" class="overflow-x-auto flex justify-start gap-2 items-center w-full h-20 pb-safe px-2">
+<a data-page="dashboard.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="dashboard.html">
 <span class="material-symbols-outlined text-[24px]">home</span>
-<span class="font-label-sm text-label-sm mt-1">Home</span>
+<span class="font-label-sm text-label-sm mt-1">Inicio</span>
 </a>
-<a data-page="gestion_paciente.html" class="flex flex-col items-center justify-center bg-primary-container text-primary rounded-full px-6 py-1 transition-all active:scale-90" href="gestion_paciente.html">
+<a data-page="gestion_paciente.html" aria-current="page" class="shrink-0 flex flex-col items-center justify-center bg-primary-container text-primary rounded-full px-6 py-1 transition-all active:scale-90" href="gestion_paciente.html">
 <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">person</span>
-<span class="font-label-sm text-label-sm mt-1">Patients</span>
+<span class="font-label-sm text-label-sm mt-1">Pacientes</span>
 </a>
-<a data-page="agenda-citas.html" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="agenda-citas.html">
+<a data-page="agenda-citas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="agenda-citas.html">
 <span class="material-symbols-outlined text-[24px]">calendar_month</span>
 <span class="font-label-sm text-label-sm mt-1">Agenda</span>
 </a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="#">
-<span class="material-symbols-outlined text-[24px]">payments</span>
-<span class="font-label-sm text-label-sm mt-1">Sales</span>
+<a data-module-permission="sales" data-page="ventas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="ventas.html">
+<span class="material-symbols-outlined text-[24px]">point_of_sale</span>
+<span class="font-label-sm text-label-sm mt-1">Ventas</span>
 </a>
+<a data-module-permission="inventory" data-page="inventario.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="inventario.html"><span class="material-symbols-outlined text-[24px]">inventory_2</span><span class="font-label-sm text-label-sm mt-1">Inventario</span></a>
+<a data-module-permission="finance" data-page="finanzas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="finanzas.html"><span class="material-symbols-outlined text-[24px]">payments</span><span class="font-label-sm text-label-sm mt-1">Finanzas</span></a>
+<a data-admin-only hidden data-page="usuarios.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="usuarios.html"><span class="material-symbols-outlined text-[24px]">manage_accounts</span><span class="font-label-sm text-label-sm mt-1">Equipo</span></a>
 </nav>
 </footer>
 <dialog id="patientDialog" class="w-[min(94vw,42rem)] max-h-[90vh] overflow-y-auto rounded-2xl p-0 shadow-2xl backdrop:bg-black/50">
@@ -366,9 +351,10 @@
     </div>
   </form>
 </dialog>
-<script src="./control-optico-config.js?v=4"></script>
+<script src="./control-optico-config.js?v=5"></script>
 <script type="module" src="./auth-client.js"></script>
 <script src="./module-access.js"></script>
+<script src="./patient-filters.js"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
   const moduleReady = window.initializeOpticalModule('clinic');
@@ -380,7 +366,11 @@
   const form = document.getElementById('patientForm');
   const search = document.getElementById('patientSearch');
   const deleteButton = document.getElementById('deletePatientBtn');
+  const filterNotice = document.getElementById('patientFilterNotice');
+  const filterButtons = [...document.querySelectorAll('[data-patient-filter]')];
   let patients = [];
+  let appointments = [];
+  let activeFilter = 'all';
 
   function escapeHtml(value) {
     return String(value || '').replace(/[&<>"']/g, char => ({
@@ -390,14 +380,9 @@
 
   function renderPatients() {
     grid.hidden = false;
-    const query = search.value.trim().toLocaleLowerCase();
-    const visible = patients.filter(patient =>
-      [patient.name, patient.identification, patient.phone].some(value =>
-        String(value || '').toLocaleLowerCase().includes(query)
-      )
-    );
+    const visible = window.filterOpticalPatients(patients, appointments, search.value, activeFilter);
     if (!visible.length) {
-      grid.textContent = patients.length ? 'No hay pacientes que coincidan con la búsqueda.' : 'Todavía no hay pacientes registrados.';
+      grid.textContent = patients.length ? 'No hay pacientes que coincidan con la búsqueda y el filtro.' : 'Todavía no hay pacientes registrados.';
       return;
     }
     grid.innerHTML = visible.map(patient => `
@@ -438,15 +423,46 @@
     try {
       const context = await moduleReady;
       if (!context) return;
-      const result = await window.ControlOpticoAPI.request('listPatients', { opticaId });
-      if (!Array.isArray(result.patients)) throw new Error('El servidor devolvió una lista de pacientes inválida.');
-      patients = result.patients;
+      const [patientsResult, appointmentsResult] = await Promise.allSettled([
+        window.ControlOpticoAPI.request('listPatients', { opticaId }),
+        window.ControlOpticoAPI.request('getAppointments', { opticaId }),
+      ]);
+      if (patientsResult.status === 'rejected') throw patientsResult.reason;
+      if (!Array.isArray(patientsResult.value.patients)) throw new Error('El servidor devolvió una lista de pacientes inválida.');
+      patients = patientsResult.value.patients;
+      if (appointmentsResult.status === 'fulfilled' && Array.isArray(appointmentsResult.value.appointments)) {
+        appointments = appointmentsResult.value.appointments;
+      } else {
+        appointments = [];
+        filterButtons.filter(button => button.dataset.patientFilter === 'upcoming' || button.dataset.patientFilter === 'no-upcoming')
+          .forEach(button => { button.disabled = true; });
+        filterNotice.hidden = false;
+        filterNotice.textContent = `No se pudieron cargar las citas; los filtros de turnos están desactivados. ${appointmentsResult.status === 'rejected' ? appointmentsResult.reason.message : 'La respuesta del servidor no es válida.'}`;
+        console.error('No se pudieron cargar las citas para filtrar pacientes:', appointmentsResult.status === 'rejected'
+          ? appointmentsResult.reason
+          : new Error('El servidor devolvió una lista de citas inválida.'));
+      }
       renderPatients();
     } catch (error) {
       grid.textContent = `No se pudieron cargar las fichas: ${error.message}`;
     }
   }
 
+  filterButtons.forEach(button => button.addEventListener('click', () => {
+    if (button.disabled) return;
+    activeFilter = button.dataset.patientFilter;
+    filterButtons.forEach(filterButton => {
+      const active = filterButton === button;
+      filterButton.setAttribute('aria-pressed', String(active));
+      filterButton.classList.toggle('bg-primary', active);
+      filterButton.classList.toggle('text-white', active);
+      filterButton.classList.toggle('bg-surface', !active);
+      filterButton.classList.toggle('border', !active);
+      filterButton.classList.toggle('border-outline-variant', !active);
+      filterButton.classList.toggle('text-on-surface-variant', !active);
+    });
+    renderPatients();
+  }));
   search.addEventListener('input', renderPatients);
   document.getElementById('addPatientBtn').addEventListener('click', () => openPatient());
   document.getElementById('closePatientDialog').addEventListener('click', () => dialog.close());
