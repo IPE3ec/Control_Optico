@@ -48,11 +48,11 @@ html.dark [class~="bg-gray-200"] {
 }
 
 html.dark [class~="bg-primary-container"] {
-  background-color: #134e4a !important;
+  background-color: var(--clinic-primary-container) !important;
 }
 
 html.dark [class~="bg-secondary-container"] {
-  background-color: #40204a !important;
+  background-color: var(--clinic-secondary-container) !important;
 }
 
 html.dark [class~="bg-amber-50"] {
@@ -221,7 +221,7 @@ html.dark :is(
 }
 
 html.dark :is([class~="bg-violet-50"], [class~="bg-purple-50"]) {
-  background-color: #134e4a !important;
+  background-color: var(--clinic-primary-soft) !important;
 }
 
 html.dark [class~="bg-error-container"] {
@@ -603,9 +603,15 @@ html.dark .patient-load-error {
 
 :root {
   --clinic-primary: #00685e;
+  --clinic-primary-container: #008377;
+  --clinic-on-primary-container: #f4fffb;
   --clinic-primary-soft: #e7f4f0;
   --clinic-on-primary-soft: #003731;
   --clinic-secondary: #8c3d99;
+  --clinic-secondary-container: #f49bfe;
+  --clinic-on-secondary-container: #570066;
+  --clinic-secondary-soft: #ffebfb;
+  --clinic-on-secondary-soft: #570066;
   --clinic-surface: #f6faf8;
   --clinic-surface-low: #f0f5f2;
   --clinic-surface-container: #eaefed;
@@ -655,10 +661,18 @@ input[type="number"] {
 }
 
 [class~="bg-primary-container"] {
-  background-color: var(--clinic-primary-soft) !important;
+  background-color: var(--clinic-primary-container) !important;
 }
 
 [class~="text-on-primary-container"] {
+  color: var(--clinic-on-primary-container) !important;
+}
+
+[class~="bg-primary-soft"] {
+  background-color: var(--clinic-primary-soft) !important;
+}
+
+[class~="text-on-primary-soft"] {
   color: var(--clinic-on-primary-soft) !important;
 }
 
@@ -668,6 +682,22 @@ input[type="number"] {
 
 [class~="text-secondary"] {
   color: var(--clinic-secondary) !important;
+}
+
+[class~="bg-secondary-container"] {
+  background-color: var(--clinic-secondary-container) !important;
+}
+
+[class~="text-on-secondary-container"] {
+  color: var(--clinic-on-secondary-container) !important;
+}
+
+[class~="bg-secondary-soft"] {
+  background-color: var(--clinic-secondary-soft) !important;
+}
+
+[class~="text-on-secondary-soft"] {
+  color: var(--clinic-on-secondary-soft) !important;
 }
 
 [class~="bg-background"],
@@ -745,9 +775,15 @@ table thead {
 
 html.dark {
   --clinic-primary: #59c7b5;
+  --clinic-primary-container: #0f766e;
+  --clinic-on-primary-container: #f4fffb;
   --clinic-primary-soft: #17473f;
   --clinic-on-primary-soft: #d7f5ef;
   --clinic-secondary: #d6a0dd;
+  --clinic-secondary-container: #6b3a78;
+  --clinic-on-secondary-container: #fce7ff;
+  --clinic-secondary-soft: #40204a;
+  --clinic-on-secondary-soft: #f5d0fe;
   --clinic-surface: #0f172a;
   --clinic-surface-low: #1e293b;
   --clinic-surface-container: #273449;

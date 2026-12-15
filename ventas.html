@@ -5,25 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ventas | Control Óptico</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="./control-optico-config.js?v=8"></script>
-  <link rel="stylesheet" href="./theme.css?v=13">
-  <script src="./theme.js?v=9"></script>
+  <link rel="stylesheet" href="./theme.css?v=14">
+  <script src="./theme.js?v=10"></script>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-  <header class="border-b bg-white">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-      <div><p class="text-sm text-slate-500">Control Óptico · <span data-user-role></span></p><h1 class="text-2xl font-bold text-violet-800">Ventas</h1></div>
-      <nav class="flex flex-wrap gap-3 text-sm font-semibold">
-        <a data-module-page="dashboard.html" class="text-violet-700 hover:underline">Panel</a>
-        <a data-module-permission="sales" data-module-page="ventas.html" class="text-violet-700 hover:underline">Ventas</a>
-        <a data-module-permission="inventory" data-module-page="inventario.html" class="text-violet-700 hover:underline">Inventario</a>
-        <a data-module-permission="finance" data-module-page="finanzas.html" class="text-violet-700 hover:underline">Finanzas</a>
-        <a data-admin-only hidden data-module-page="usuarios.html" class="text-violet-700 hover:underline">Equipo</a>
-      </nav>
-    </div>
+<body class="min-h-screen bg-background text-on-surface pb-24 md:pb-0 md:pl-60">
+  <aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:z-40 md:w-60 md:border-r md:border-outline-variant md:bg-surface md:py-6">
+    <div class="px-5 pb-6"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-3xl text-primary">visibility</span><div><strong class="text-primary">Óptica GM</strong><small class="block text-on-surface-variant">good look</small></div></div><div class="mt-5"><strong data-user-name>Cargando perfil...</strong><small class="block text-on-surface-variant" data-user-role>Usuario</small></div></div>
+    <nav aria-label="Navegación principal" class="flex-1 space-y-1 text-sm font-semibold">
+      <a data-module-page="dashboard.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">dashboard</span>Resumen general</a>
+      <a data-module-permission="clinic" data-module-page="gestion_paciente.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">groups</span>Pacientes</a>
+      <a data-module-permission="clinic" data-module-page="agenda-citas.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">calendar_month</span>Agenda</a>
+      <a aria-current="page" data-module-permission="sales" data-module-page="ventas.html" class="flex items-center gap-3 rounded-r-full bg-primary-container px-5 py-3 text-on-primary-container"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+      <a data-module-permission="inventory" data-module-page="inventario.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
+      <a data-module-permission="finance" data-module-page="finanzas.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">payments</span>Finanzas</a>
+      <a data-admin-only hidden data-module-page="usuarios.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">manage_accounts</span>Equipo</a>
+    </nav>
+  </aside>
+  <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface px-4 py-3 md:hidden">
+    <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary">visibility</span><div><strong class="text-primary">Óptica GM</strong><p class="text-xs text-on-surface-variant" data-user-role>Usuario</p></div></div>
   </header>
-  <main class="mx-auto grid max-w-6xl gap-6 p-4 lg:grid-cols-[0.9fr_1.1fr]">
-    <section class="rounded-2xl border bg-white p-5 shadow-sm">
+  <main class="grid max-w-none grid-cols-1 gap-5 p-4 md:p-6 xl:grid-cols-12">
+    <header class="col-span-full flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4">
+      <div><p class="text-sm font-semibold text-secondary">Control Óptico</p><h1 class="text-2xl font-bold text-on-surface">Ventas y facturación</h1></div>
+    </header>
+    <section class="col-span-full grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Indicadores de ventas e inventario">
+      <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-4"><p class="text-sm text-on-surface-variant">Ventas del mes</p><strong id="monthlySalesMetric" class="mt-2 block text-2xl">—</strong><small class="text-on-surface-variant">Total registrado</small></article>
+      <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-4"><p class="text-sm text-on-surface-variant">Valor de venta del stock</p><strong id="inventoryValueMetric" class="mt-2 block text-2xl">—</strong><small class="text-on-surface-variant">Estimado según precio vigente</small></article>
+      <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-4"><p class="text-sm text-on-surface-variant">Productos bajo mínimo</p><strong id="lowStockMetric" class="mt-2 block text-2xl">—</strong><small id="inventoryItemCount" class="text-on-surface-variant">Inventario en carga</small></article>
+    </section>
+    <section class="rounded-md border border-outline-variant bg-surface-container-lowest p-5 xl:col-span-8 xl:row-start-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="text-lg font-bold">Inventario disponible</h2><p class="text-sm text-on-surface-variant">Consulta existencias antes de registrar la venta.</p></div>
+        <a data-module-permission="inventory" data-module-page="inventario.html" class="text-sm font-semibold text-primary">Gestionar inventario</a>
+      </div>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[32rem] text-left text-sm">
+          <thead class="border-b border-outline-variant text-on-surface-variant"><tr><th class="py-2 pr-3">Producto / SKU</th><th class="px-3 py-2">Precio</th><th class="px-3 py-2">Stock</th><th class="py-2 pl-3">Acción</th></tr></thead>
+          <tbody id="inventoryTableRows"><tr><td colspan="4" class="py-4 text-on-surface-variant">Cargando inventario...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="h-fit rounded-md border border-outline-variant bg-surface-container-lowest p-5 xl:col-span-4 xl:col-start-9 xl:row-start-3">
       <h2 class="text-lg font-bold">Registrar venta</h2>
       <p class="mt-1 text-sm text-slate-500">Precios en USD. El impuesto configurado se suma al subtotal.</p>
       <div id="saleMessage" class="my-4 hidden rounded-lg p-3 text-sm" role="status" aria-live="polite"></div>
@@ -57,11 +82,18 @@
         <button id="submitSale" type="submit" class="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white disabled:opacity-50">Guardar venta</button>
       </form>
     </section>
-    <section class="rounded-2xl border bg-white p-5 shadow-sm">
+    <section class="rounded-md border border-outline-variant bg-surface-container-lowest p-5 xl:col-span-12 xl:row-start-4">
       <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-bold">Ventas del mes</h2><input id="month" type="month" class="rounded-lg border-slate-300"></div>
       <div id="salesList" class="mt-4 space-y-3 text-sm" aria-live="polite">Cargando ventas...</div>
     </section>
   </main>
+  <nav aria-label="Navegación móvil" class="fixed bottom-0 z-40 flex h-20 w-full items-center justify-around border-t border-outline-variant bg-surface px-1 pb-safe text-xs font-semibold md:hidden">
+    <a data-module-page="dashboard.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">dashboard</span>Resumen</a>
+    <a data-module-permission="clinic" data-module-page="agenda-citas.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">calendar_month</span>Agenda</a>
+    <a aria-current="page" data-module-permission="sales" data-module-page="ventas.html" class="flex flex-col items-center gap-1 rounded-full bg-primary-container px-3 py-1 text-on-primary-container"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+    <a data-module-permission="inventory" data-module-page="inventario.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">inventory_2</span>Stock</a>
+    <a data-module-permission="finance" data-module-page="finanzas.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">payments</span>Finanzas</a>
+  </nav>
   <script type="module" src="./auth-client.js?v=9"></script>
   <script src="./module-access.js?v=10"></script>
   <script type="module">
@@ -84,6 +116,33 @@
       return String(value || "").replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
       })[char]);
+    }
+
+    function renderInventory() {
+      document.getElementById("inventoryValueMetric").textContent = window.formatOpticalMoney(
+        items.reduce((total, item) => total + Number(item.stock) * Number(item.price), 0)
+      );
+      const lowStock = items.filter(item => Number(item.stockMin) > 0 && Number(item.stock) <= Number(item.stockMin));
+      document.getElementById("lowStockMetric").textContent = String(lowStock.length);
+      document.getElementById("inventoryItemCount").textContent = `${items.length} productos registrados`;
+      const rows = document.getElementById("inventoryTableRows");
+      if (!items.length) {
+        rows.innerHTML = '<tr><td colspan="4" class="py-4 text-on-surface-variant">Aún no hay productos registrados.</td></tr>';
+        return;
+      }
+      rows.innerHTML = items.map(item => {
+        const low = Number(item.stockMin) > 0 && Number(item.stock) <= Number(item.stockMin);
+        return `<tr class="border-b border-outline-variant last:border-0">
+          <td class="py-3 pr-3"><strong>${escapeHtml(item.name)}</strong><small class="block text-on-surface-variant">${escapeHtml(item.sku || item.category || "Sin SKU")}</small></td>
+          <td class="px-3 py-3 whitespace-nowrap">${window.formatOpticalMoney(item.price)}</td>
+          <td class="px-3 py-3"><span class="rounded-full px-2 py-1 text-xs font-semibold ${low ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}">${Number(item.stock)} uds.</span></td>
+          <td class="py-3 pl-3">${Number(item.stock) > 0 ? `<button type="button" class="select-sale-item text-sm font-semibold text-primary" data-id="${escapeHtml(item.id)}">Seleccionar</button>` : '<span class="text-on-surface-variant">Agotado</span>'}</td>
+        </tr>`;
+      }).join("");
+      rows.querySelectorAll(".select-sale-item").forEach(button => button.addEventListener("click", () => {
+        productSelect.value = button.dataset.id;
+        document.getElementById("quantity").focus();
+      }));
     }
 
     function updateTotals() {
@@ -109,6 +168,7 @@
 
     async function loadProducts() {
       const result = await window.ControlOpticoAPI.request("listInventory");
+      if (!Array.isArray(result.items)) throw new Error("El servidor devolvió una lista de inventario inválida.");
       items = result.items;
       productSelect.replaceChildren(...items.filter(item => item.stock > 0).map(item => {
         const option = document.createElement("option");
@@ -123,10 +183,15 @@
         productSelect.append(option);
         document.getElementById("submitSale").disabled = true;
       }
+      renderInventory();
     }
 
     async function loadSales() {
       const result = await window.ControlOpticoAPI.request("listSales", { month: monthInput.value });
+      if (!Array.isArray(result.sales)) throw new Error("El servidor devolvió una lista de ventas inválida.");
+      document.getElementById("monthlySalesMetric").textContent = window.formatOpticalMoney(
+        result.sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0)
+      );
       if (!result.sales.length) {
         salesList.textContent = "No hay ventas registradas en este mes.";
         return;

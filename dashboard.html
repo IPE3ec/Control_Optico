@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Resumen General | Control Óptico</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
   <script src="./control-optico-config.js?v=8"></script>
-  <link rel="stylesheet" href="./theme.css?v=13">
-  <script src="./theme.js?v=9"></script>
+  <link rel="stylesheet" href="./theme.css?v=14">
+  <script src="./theme.js?v=10"></script>
   <style>
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f7f9ff;
+      background-color: #f6faf8;
     }
     .bento-grid {
       display: grid;
@@ -128,12 +129,18 @@
     }
   </style>
 </head>
-<body class="bg-background text-on-surface pb-32 md:pb-0 md:pl-80">
+<body class="bg-background text-on-surface pb-24 md:pb-0 md:pl-60">
 
 <!-- SIDEBAR -->
-<aside class="hidden md:flex flex-col py-lg bg-surface dark:bg-surface-dim text-primary dark:text-primary-fixed-dim font-body-md text-body-md h-full w-80 fixed left-0 top-0 border-r border-outline-variant dark:border-outline shadow-md">
+<aside class="hidden md:flex flex-col py-lg bg-surface dark:bg-surface-dim text-primary dark:text-primary-fixed-dim font-body-md text-body-md h-full w-60 fixed left-0 top-0 border-r border-outline-variant dark:border-outline shadow-md">
   <div class="px-lg mb-xl">
-    <h1 class="font-headline-md text-headline-md text-primary" id="brandNameHeader">Ópticas GM</h1>
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary text-3xl" aria-hidden="true">visibility</span>
+      <div>
+        <h1 class="font-headline-md text-headline-md text-primary" id="brandNameHeader">Óptica GM</h1>
+        <p class="text-label-sm text-secondary">good look</p>
+      </div>
+    </div>
     <div class="mt-md flex items-center gap-md">
       <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
         <span class="material-symbols-outlined" data-icon="person">person</span>
@@ -145,7 +152,7 @@
     </div>
   </div>
   <nav class="flex-1">
-    <a data-page="dashboard.html" class="bg-primary-container text-white font-bold rounded-r-full mr-4 px-4 py-3 flex items-center gap-md transition-colors duration-200" href="dashboard.html">
+    <a data-page="dashboard.html" aria-current="page" class="bg-primary-soft text-on-primary-soft font-bold rounded-md mx-3 px-4 py-3 flex items-center gap-md transition-colors duration-200" href="dashboard.html">
       <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span> Dashboard
     </a>
     <a data-clinic-only data-page="gestion_paciente.html" class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high px-4 py-3 flex items-center gap-md transition-colors duration-200" href="gestion_paciente.html">
@@ -170,10 +177,13 @@
 </aside>
 
 <!-- HEADER -->
-<header class="bg-surface dark:bg-surface-dim text-primary dark:text-primary-fixed-dim font-headline-md text-headline-md w-full top-0 sticky border-b border-outline-variant dark:border-outline shadow-sm flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 w-full z-40">
+<header class="bg-surface dark:bg-surface-dim text-primary dark:text-primary-fixed-dim font-headline-md text-headline-md w-full top-0 sticky border-b border-outline-variant dark:border-outline shadow-sm flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 w-full z-40 md:hidden">
   <div class="flex items-center gap-sm">
     <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
-    <span class="font-bold" id="brandNameHeaderTop">Ópticas GM</span>
+    <div>
+      <span class="font-bold" id="brandNameHeaderTop">Óptica GM</span>
+      <p class="text-xs text-on-surface-variant" id="mobileDoctorName">Resumen de hoy</p>
+    </div>
   </div>
   <div class="flex items-center gap-md">
     <button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-low transition-colors p-2 rounded-full" data-icon="notifications">notifications</button>
@@ -185,63 +195,88 @@
 
 <!-- MAIN CONTENT -->
 <main class="p-margin-mobile md:p-margin-desktop space-y-lg">
-  <section class="flex flex-col md:flex-row md:items-center justify-between gap-md">
+  <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-md border-b border-outline-variant pb-lg">
     <div>
-      <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Dashboard Gerencial</h2>
+      <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Resumen General</h1>
       <p class="text-body-md text-on-surface-variant" id="welcomeMessage">Cargando el perfil de la óptica...</p>
+      <p class="text-label-sm text-on-surface-variant" id="dashboardDate"></p>
     </div>
-    <a href="https://wa.me/593984016027?text=Hola%2C%20necesito%20ayuda%20con%20Control%20%C3%93ptico." target="_blank" rel="noopener noreferrer" class="bg-primary text-white px-lg py-md rounded-xl flex items-center gap-sm hover:opacity-90 transition-all active:scale-95 shadow-md">
-      <span class="material-symbols-outlined" data-icon="campaign">campaign</span>
-      <span class="font-label-md">Contactar por WhatsApp</span>
-    </a>
-  </section>
-  <div id="dashboardModuleErrors" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="status" aria-live="polite"></div>
+    <div class="flex gap-sm">
+      <label class="relative hidden lg:block">
+        <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant" aria-hidden="true">search</span>
+        <input id="dashboardSearch" type="search" placeholder="Buscar paciente o cita..." class="rounded border border-outline-variant bg-surface-container-lowest pl-10 pr-3 py-2">
+      </label>
+      <a data-clinic-only data-page="agenda-citas.html" href="agenda-citas.html" class="inline-flex items-center gap-sm rounded bg-primary px-4 py-2.5 text-on-primary font-semibold">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span><span>Nueva cita</span>
+      </a>
+    </div>
+  </header>
+  <div id="dashboardModuleErrors" class="hidden rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="status" aria-live="polite"></div>
 
-  <section data-clinic-only class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
-    <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
-      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs"><span class="material-symbols-outlined text-primary">groups</span> Pacientes registrados</p>
-      <h3 class="text-headline-md font-bold mt-sm" id="newPatientsCount">—</h3>
-    </div>
-    <div data-sales-only class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
-      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs"><span class="material-symbols-outlined text-primary">payments</span> Ventas de este mes</p>
-      <h3 class="text-headline-md font-bold mt-sm" id="monthlySales">—</h3>
-    </div>
-    <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
-      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs"><span class="material-symbols-outlined text-primary">event_available</span> Citas confirmadas o atendidas</p>
-      <h3 class="text-headline-md font-bold mt-sm" id="appointmentsAttended">—</h3>
-    </div>
-    <div class="bg-surface-container-lowest p-lg rounded-xl shadow-sm border border-outline-variant hover:shadow-md transition-shadow">
-      <p class="text-label-sm text-on-surface-variant flex items-center gap-xs"><span class="material-symbols-outlined text-error">event_busy</span> Citas canceladas</p>
-      <h3 class="text-headline-md font-bold mt-sm" id="missedAppointments">—</h3>
-    </div>
+  <section data-clinic-only class="grid grid-cols-2 xl:grid-cols-4 gap-md" aria-label="Indicadores del día">
+    <article class="bg-surface-container-lowest p-lg rounded-md border border-outline-variant">
+      <p class="text-label-sm text-on-surface-variant flex items-center justify-between gap-xs">Citas de hoy <span class="material-symbols-outlined text-primary">event_available</span></p>
+      <h2 class="text-3xl md:text-display-lg font-bold mt-sm" id="appointmentsAttended">—</h2>
+      <p class="text-body-sm text-on-surface-variant">Citas registradas para hoy</p>
+    </article>
+    <article data-sales-only class="bg-surface-container-lowest p-lg rounded-md border border-outline-variant">
+      <p class="text-label-sm text-on-surface-variant flex items-center justify-between gap-xs">Ventas del mes <span class="material-symbols-outlined text-secondary">payments</span></p>
+      <h2 class="text-3xl md:text-display-lg font-bold mt-sm" id="monthlySales">—</h2>
+      <p class="text-body-sm text-on-surface-variant">Total registrado</p>
+    </article>
+    <article data-inventory-only class="bg-surface-container-lowest p-lg rounded-md border border-outline-variant">
+      <p class="text-label-sm text-on-surface-variant flex items-center justify-between gap-xs">Stock bajo <span class="material-symbols-outlined text-amber-700">inventory_2</span></p>
+      <h2 class="text-3xl md:text-display-lg font-bold mt-sm" id="lowStockCount">—</h2>
+      <p class="text-body-sm text-on-surface-variant">Productos bajo mínimo</p>
+    </article>
+    <article data-clinic-only class="bg-surface-container-lowest p-lg rounded-md border border-outline-variant">
+      <p class="text-label-sm text-on-surface-variant flex items-center justify-between gap-xs">Pacientes registrados <span class="material-symbols-outlined text-primary">groups</span></p>
+      <h2 class="text-3xl md:text-display-lg font-bold mt-sm" id="newPatientsCount">—</h2>
+      <p class="text-body-sm text-on-surface-variant">Fichas en la óptica</p>
+    </article>
   </section>
 
-  <section data-finance-only class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-4">
-    <article class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg"><p class="text-label-sm text-on-surface-variant">Subtotal de ventas</p><strong id="financeSales" class="mt-sm block text-headline-md">—</strong></article>
-    <article class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg"><p class="text-label-sm text-on-surface-variant">Impuesto recaudado</p><strong id="financeTax" class="mt-sm block text-headline-md">—</strong></article>
-    <article class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg"><p class="text-label-sm text-on-surface-variant">Gastos del mes</p><strong id="financeExpenses" class="mt-sm block text-headline-md">—</strong></article>
-    <article class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg"><p class="text-label-sm text-on-surface-variant">Balance de caja</p><strong id="financeBalance" class="mt-sm block text-headline-md">—</strong></article>
+  <section data-finance-only class="grid grid-cols-2 xl:grid-cols-4 gap-md" aria-label="Resumen financiero del mes">
+    <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-md"><p class="text-label-sm text-on-surface-variant">Subtotal de ventas</p><strong id="financeSales" class="mt-sm block text-headline-md">—</strong></article>
+    <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-md"><p class="text-label-sm text-on-surface-variant">Impuesto recaudado</p><strong id="financeTax" class="mt-sm block text-headline-md">—</strong></article>
+    <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-md"><p class="text-label-sm text-on-surface-variant">Gastos del mes</p><strong id="financeExpenses" class="mt-sm block text-headline-md">—</strong></article>
+    <article class="rounded-md border border-outline-variant bg-surface-container-lowest p-md"><p class="text-label-sm text-on-surface-variant">Balance de caja</p><strong id="financeBalance" class="mt-sm block text-headline-md">—</strong></article>
   </section>
 
-  <section class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-4">
-    <a data-clinic-only data-page="gestion_paciente.html" href="gestion_paciente.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
-      <span class="material-symbols-outlined text-primary">groups</span><h3 class="mt-sm font-bold">Pacientes e historia clínica</h3><p class="mt-1 text-sm text-on-surface-variant">Fichas y antecedentes clínicos.</p>
-    </a>
-    <a data-clinic-only data-page="agenda-citas.html" href="agenda-citas.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
-      <span class="material-symbols-outlined text-primary">event</span><h3 class="mt-sm font-bold">Agenda</h3><p class="mt-1 text-sm text-on-surface-variant">Citas y seguimiento de pacientes.</p>
-    </a>
-    <a data-sales-only data-page="ventas.html" href="ventas.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
-      <span class="material-symbols-outlined text-primary">point_of_sale</span><h3 class="mt-sm font-bold">Punto de venta</h3><p class="mt-1 text-sm text-on-surface-variant">Registrar ventas y consultar comprobantes internos.</p>
-    </a>
-    <a data-inventory-only data-page="inventario.html" href="inventario.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
-      <span class="material-symbols-outlined text-primary">inventory_2</span><h3 class="mt-sm font-bold">Inventario</h3><p class="mt-1 text-sm text-on-surface-variant">Existencias, entradas y salidas.</p>
-    </a>
-    <a data-finance-only data-page="finanzas.html" href="finanzas.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
-      <span class="material-symbols-outlined text-primary">payments</span><h3 class="mt-sm font-bold">Finanzas</h3><p class="mt-1 text-sm text-on-surface-variant">Ingresos, impuesto y gastos.</p>
-    </a>
-    <a data-admin-only hidden data-page="usuarios.html" href="usuarios.html" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-lg hover:border-primary">
-      <span class="material-symbols-outlined text-primary">manage_accounts</span><h3 class="mt-sm font-bold">Equipo y perfiles</h3><p class="mt-1 text-sm text-on-surface-variant">Administrar usuarios y permisos.</p>
-    </a>
+  <section class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+    <article data-clinic-only class="xl:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+      <header class="px-lg py-md border-b border-outline-variant">
+        <h2 class="font-headline-md text-headline-md text-on-surface">Próximas citas y confirmaciones</h2>
+        <p class="text-body-sm text-on-surface-variant">Agenda de pacientes, ordenada por fecha y hora.</p>
+      </header>
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-surface-container-low text-label-sm text-on-surface-variant">
+            <tr><th class="px-md py-3">Fecha / hora</th><th class="px-md py-3">Paciente</th><th class="px-md py-3">Motivo</th><th class="px-md py-3">Estado</th></tr>
+          </thead>
+          <tbody id="dashboardAppointmentsTable" class="divide-y divide-outline-variant">
+            <tr><td colspan="4" class="px-md py-5 text-on-surface-variant">Cargando citas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="dashboardAppointmentsMobile" class="md:hidden divide-y divide-outline-variant">
+        <p class="p-md text-sm text-on-surface-variant">Cargando citas...</p>
+      </div>
+      <footer class="border-t border-outline-variant p-md text-right">
+        <a data-page="agenda-citas.html" href="agenda-citas.html" class="font-semibold text-primary">Ver agenda completa</a>
+      </footer>
+    </article>
+    <aside class="xl:col-span-4 flex flex-col gap-md">
+      <article data-clinic-only class="bg-surface-container-lowest border border-outline-variant rounded-md p-md">
+        <div class="flex items-center justify-between"><h2 class="text-lg font-semibold text-on-surface">WhatsApp</h2><span class="material-symbols-outlined text-amber-700">chat</span></div>
+        <p class="mt-2 text-sm text-on-surface-variant">La integración de envío automático no está conectada. Gestiona y confirma las citas desde la agenda.</p>
+        <a data-page="agenda-citas.html" href="agenda-citas.html" class="mt-3 inline-flex rounded border border-outline-variant px-3 py-2 text-sm font-semibold text-primary">Abrir agenda</a>
+      </article>
+      <article data-inventory-only class="hidden md:block bg-surface-container-lowest border border-outline-variant rounded-md p-md">
+        <h2 class="text-lg font-semibold text-on-surface">Alertas de inventario</h2>
+        <ul id="dashboardLowStock" class="mt-3 divide-y divide-outline-variant text-sm"><li class="py-2 text-on-surface-variant">Cargando inventario...</li></ul>
+      </article>
+    </aside>
   </section>
 </main>
 
@@ -284,6 +319,7 @@
   // ================================================================
   const urlParams = new URLSearchParams(window.location.search);
   const opticaId = urlParams.get('cliente') || 'default';
+  let dashboardAppointments = [];
   document.querySelectorAll('[data-page]').forEach(link => {
     link.href = `${link.dataset.page}?cliente=${encodeURIComponent(opticaId)}`;
   });
@@ -345,6 +381,80 @@
     console.error(`Error al cargar ${moduleName}:`, error);
   }
 
+  function escapeHtml(value) {
+    return String(value || '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+
+  function localDateKey(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  function appointmentDateKey(value) {
+    const raw = String(value || '').trim();
+    const isoDate = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (isoDate) return isoDate[1];
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? '' : localDateKey(parsed);
+  }
+
+  function renderDashboardAppointments() {
+    const query = String(document.getElementById('dashboardSearch')?.value || '').trim().toLocaleLowerCase();
+    const today = localDateKey(new Date());
+    const rows = dashboardAppointments
+      .filter(appointment => appointmentDateKey(appointment['Fecha Cita (AAAA-MM-DD)']) >= today)
+      .filter(appointment => [
+        appointment['Nombre Paciente'], appointment['Tipo de Control'], appointment['Especialista'],
+      ].some(value => String(value || '').toLocaleLowerCase().includes(query)))
+      .sort((left, right) => {
+        const leftDate = appointmentDateKey(left['Fecha Cita (AAAA-MM-DD)']);
+        const rightDate = appointmentDateKey(right['Fecha Cita (AAAA-MM-DD)']);
+        return leftDate.localeCompare(rightDate) ||
+          String(left['Hora Cita'] || '').localeCompare(String(right['Hora Cita'] || ''));
+      })
+      .slice(0, 6);
+    const table = document.getElementById('dashboardAppointmentsTable');
+    const mobile = document.getElementById('dashboardAppointmentsMobile');
+    if (!rows.length) {
+      table.innerHTML = '<tr><td colspan="4" class="px-md py-5 text-on-surface-variant">No hay próximas citas registradas.</td></tr>';
+      mobile.innerHTML = '<p class="p-md text-sm text-on-surface-variant">No hay próximas citas registradas.</p>';
+      return;
+    }
+
+    table.innerHTML = rows.map(appointment => `
+      <tr class="hover:bg-surface-container-low">
+        <td class="px-md py-3 whitespace-nowrap font-mono text-sm">${escapeHtml(appointment['Fecha Cita (AAAA-MM-DD)'])}<br>${escapeHtml(appointment['Hora Cita'] || '--:--')}</td>
+        <td class="px-md py-3">${escapeHtml(appointment['Nombre Paciente'] || 'Paciente')}<br><span class="text-xs text-on-surface-variant">${escapeHtml(appointment['Especialista'] || '')}</span></td>
+        <td class="px-md py-3 text-sm text-on-surface-variant">${escapeHtml(appointment['Tipo de Control'] || 'Consulta')}</td>
+        <td class="px-md py-3"><span class="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-on-primary-soft">${escapeHtml(appointment['Estado Cita'] || 'Pendiente')}</span></td>
+      </tr>
+    `).join('');
+    mobile.innerHTML = rows.map(appointment => `
+      <article class="p-md">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-sm text-primary">${escapeHtml(appointment['Fecha Cita (AAAA-MM-DD)'])} · ${escapeHtml(appointment['Hora Cita'] || '--:--')}</span>
+          <span class="rounded-full bg-primary-soft px-2 py-1 text-xs font-semibold text-on-primary-soft">${escapeHtml(appointment['Estado Cita'] || 'Pendiente')}</span>
+        </div>
+        <p class="mt-2 font-semibold">${escapeHtml(appointment['Nombre Paciente'] || 'Paciente')}</p>
+        <p class="text-sm text-on-surface-variant">${escapeHtml(appointment['Tipo de Control'] || 'Consulta')} · ${escapeHtml(appointment['Especialista'] || 'Sin especialista')}</p>
+      </article>
+    `).join('');
+  }
+
+  function renderLowStock(items) {
+    const lowStock = items.filter(item => item.stockMin > 0 && item.stock <= item.stockMin);
+    document.getElementById('lowStockCount').textContent = lowStock.length;
+    document.getElementById('dashboardLowStock').innerHTML = lowStock.length
+      ? lowStock.slice(0, 5).map(item => `
+        <li class="flex items-center justify-between gap-3 py-2">
+          <span>${escapeHtml(item.name)}<small class="block text-on-surface-variant">${escapeHtml(item.sku || item.category || '')}</small></span>
+          <strong class="whitespace-nowrap text-amber-700">${item.stock} / ${item.stockMin}</strong>
+        </li>
+      `).join('')
+      : '<li class="py-2 text-on-surface-variant">No hay productos bajo el mínimo.</li>';
+  }
+
   async function loadDashboardData() {
     try {
       await window.ControlOpticoAPIReady;
@@ -365,8 +475,12 @@
       document.getElementById('clinicRoleHeader').textContent = isAdmin ? 'Administrador' : (access.jobRole || 'Personal');
       const defaultDisplayName = registeredName || (isAdmin ? 'Administrador' : access.jobRole || 'Personal');
       document.getElementById('doctorNameHeader').textContent = defaultDisplayName;
+      document.getElementById('mobileDoctorName').textContent = defaultDisplayName;
       document.getElementById('welcomeMessage').textContent =
         `Bienvenido, ${defaultDisplayName}. Revisa la actividad de tu óptica.`;
+      document.getElementById('dashboardDate').textContent = new Intl.DateTimeFormat('es-EC', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      }).format(new Date());
       document.querySelectorAll('[data-admin-only]').forEach(element => {
         element.hidden = !isAdmin;
         element.classList.toggle('hidden', !isAdmin);
@@ -398,6 +512,7 @@
         const configuredDoctor = String(config.nombre_doctor || '').trim();
         const displayName = configuredDoctor || registeredName || 'Responsable de la óptica';
         document.getElementById('doctorNameHeader').textContent = displayName;
+        document.getElementById('mobileDoctorName').textContent = displayName;
         document.getElementById('welcomeMessage').textContent =
           `Bienvenido, ${displayName}. Revisa la actividad de tu óptica.`;
         if (config.primary) {
@@ -420,13 +535,11 @@
           throw new Error('El servidor devolvió datos de pacientes o citas inválidos.');
         }
         document.getElementById('newPatientsCount').textContent = patientsResponse.patients.length;
-        const citas = appointmentsResponse.appointments;
-        document.getElementById('appointmentsAttended').textContent = citas.filter(c =>
-          ['Asistió', 'Confirmada'].includes(c['Estado Cita'])
-        ).length;
-        document.getElementById('missedAppointments').textContent = citas.filter(c =>
-          c['Estado Cita'] === 'Cancelada'
-        ).length;
+        dashboardAppointments = appointmentsResponse.appointments;
+        const todayKey = localDateKey(new Date());
+        document.getElementById('appointmentsAttended').textContent = dashboardAppointments
+          .filter(appointment => appointmentDateKey(appointment['Fecha Cita (AAAA-MM-DD)']) === todayKey).length;
+        renderDashboardAppointments();
       }
 
       if (canSales) {
@@ -451,6 +564,18 @@
           document.getElementById('financeBalance').textContent = formatMoney(result.totals.balance);
         } catch (error) {
           showDashboardModuleError('finanzas', error);
+        }
+      }
+
+      if (canInventory) {
+        try {
+          const result = await window.ControlOpticoAPI.request('listInventory', scope);
+          if (!Array.isArray(result.items)) throw new Error('El servidor devolvió una lista de inventario inválida.');
+          renderLowStock(result.items);
+        } catch (error) {
+          showDashboardModuleError('inventario', error);
+          document.getElementById('lowStockCount').textContent = '—';
+          document.getElementById('dashboardLowStock').textContent = 'No se pudo cargar el inventario.';
         }
       }
 
@@ -498,6 +623,7 @@
   // ================================================================
   // INICIO
   // ================================================================
+  document.getElementById('dashboardSearch').addEventListener('input', renderDashboardAppointments);
   document.addEventListener('DOMContentLoaded', loadDashboardData);
 
   // Efecto hover para botones (como en el ejemplo original)

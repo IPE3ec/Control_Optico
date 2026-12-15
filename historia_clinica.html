@@ -4,65 +4,218 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00685E">
-  <title>Historia clínica - Control Óptico</title>
-  <link rel="stylesheet" href="./theme.css?v=13">
-  <script src="./theme.js?v=9"></script>
-  <link rel="stylesheet" href="./style.css">
+  <title>Historia Clínica Oftalmológica - Óptica GM</title>
+  <link rel="stylesheet" href="./theme.css?v=14">
+  <script src="./theme.js?v=10"></script>
   <style>
-    body { min-height: 100vh; background: #f7faf9; color: #172321; font-family: "Instrument Sans", sans-serif; }
-    .history-shell { width: min(1120px, calc(100% - 2rem)); margin: 2rem auto; }
-    .history-header, .history-section { border: 1px solid #dce7e4; border-radius: 1.25rem; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .05); }
-    .history-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding: 1.5rem; }
-    .history-brand { color: #00685e; font-size: .9rem; font-weight: 700; }
-    h1 { margin: .4rem 0 .25rem; color: #123b36; font-size: clamp(1.5rem, 4vw, 2rem); }
-    .history-subtitle { color: #647875; }
-    .history-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-    .history-button { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; border: 1px solid #d5e0dd; border-radius: .75rem; background: #f3f7f6; color: #28423e; cursor: pointer; font: inherit; font-weight: 600; padding: .65rem 1rem; text-decoration: none; }
-    .history-button.primary { border-color: #00685e; background: #00685e; color: #fff; }
-    .history-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .history-section { min-width: 0; padding: 1.25rem; }
-    .history-section h2 { margin: 0 0 1rem; color: #00685e; font-size: 1.1rem; }
-    .history-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    body { min-height: 100vh; background: var(--clinic-surface); color: var(--clinic-text); }
+    .history-app { display: flex; min-height: 100vh; }
+    .history-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; width: 15rem; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--clinic-outline); background: #fff; padding: 1rem; }
+    .history-brand { display: flex; align-items: center; gap: .6rem; padding: .5rem; color: var(--clinic-primary); font-size: 1.1rem; font-weight: 700; }
+    .history-brand small { display: block; color: var(--clinic-secondary); font-size: .75rem; font-weight: 600; }
+    .history-nav { display: grid; gap: .25rem; margin-top: 1.5rem; }
+    .history-nav a { display: flex; align-items: center; gap: .65rem; border-radius: .5rem; color: var(--clinic-text-muted); padding: .7rem .75rem; text-decoration: none; }
+    .history-nav a[aria-current="page"] { background: var(--clinic-primary-soft); color: var(--clinic-on-primary-soft); font-weight: 700; }
+    .history-user { display: flex; align-items: center; gap: .65rem; border: 1px solid var(--clinic-outline); border-radius: .75rem; background: var(--clinic-surface-low); padding: .75rem; }
+    .history-user-avatar { display: grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--clinic-secondary-soft); color: var(--clinic-secondary); font-weight: 700; }
+    .history-main { min-width: 0; flex: 1; margin-left: 15rem; }
+    .history-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--clinic-outline); background: #fff; padding: 1rem 1.5rem; }
+    .history-topbar h1 { margin: 0; color: var(--clinic-text); font-size: 1.4rem; }
+    .history-topbar p { margin: .2rem 0 0; color: var(--clinic-text-muted); font-size: .85rem; }
+    .history-topbar-actions { display: flex; align-items: center; gap: .5rem; }
+    .history-button { display: inline-flex; min-height: 2.5rem; align-items: center; justify-content: center; gap: .4rem; border: 1px solid var(--clinic-outline); border-radius: .5rem; background: #fff; color: var(--clinic-primary); cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; padding: .55rem .8rem; text-decoration: none; }
+    .history-button.primary { border-color: var(--clinic-primary); background: var(--clinic-primary); color: #fff; }
+    .history-mobile-title, .history-back { display: none; }
+    .history-page-content { display: grid; gap: 1rem; max-width: 1440px; margin: 0 auto; padding: 1.5rem; }
+    .history-status { display: none; border-radius: .5rem; background: #fff1f0; color: #a43126; padding: .8rem 1rem; }
+    .history-status.visible { display: block; }
+    .history-patient-card, .history-section { min-width: 0; border: 1px solid var(--clinic-outline); border-radius: .75rem; background: #fff; }
+    .history-patient-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; }
+    .history-patient-info { display: flex; min-width: 0; align-items: center; gap: .85rem; }
+    .history-patient-avatar { display: grid; width: 3rem; height: 3rem; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--clinic-primary-soft); color: var(--clinic-on-primary-soft); font-weight: 700; }
+    .history-patient-card h2 { margin: 0; font-size: 1.15rem; }
+    .history-patient-meta { margin: .25rem 0 0; color: var(--clinic-text-muted); font-size: .85rem; overflow-wrap: anywhere; }
+    .history-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); align-items: start; gap: 1rem; }
+    .history-primary, .history-support { display: grid; min-width: 0; gap: 1rem; }
+    .history-section { overflow: hidden; }
+    .history-section-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--clinic-outline); padding: .9rem 1rem; }
+    .history-section h3 { margin: 0; font-size: 1rem; }
+    .history-section-body { padding: 1rem; }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .history-table th { background: var(--clinic-surface-low); color: var(--clinic-text-muted); font-size: .75rem; white-space: nowrap; }
+    .history-table th, .history-table td { border-bottom: 1px solid var(--clinic-outline); padding: .75rem; }
+    .history-table tr:last-child td { border-bottom: 0; }
+    .history-eye { color: var(--clinic-primary); font-weight: 700; white-space: nowrap; }
+    .history-eye.left { color: var(--clinic-secondary); }
+    .history-number { font-family: "Source Code Pro", monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .history-refraction-mobile { display: none; }
+    .history-mobile-eye { border: 1px solid var(--clinic-outline); border-radius: .5rem; padding: .8rem; }
+    .history-mobile-eye + .history-mobile-eye { margin-top: .75rem; }
+    .history-mobile-eye h4 { margin: 0 0 .65rem; font-size: .9rem; }
+    .history-mobile-eye-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+    .history-mobile-eye-grid span { display: block; color: var(--clinic-text-muted); font-size: .7rem; }
+    .history-mobile-eye-grid strong { display: block; margin-top: .2rem; font-family: "Source Code Pro", monospace; font-size: .85rem; overflow-wrap: anywhere; }
+    .history-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
     .history-field { min-width: 0; }
     .history-field.wide { grid-column: 1 / -1; }
-    .history-label { display: block; margin-bottom: .3rem; color: #647875; font-size: .8rem; font-weight: 600; }
-    .history-value { overflow-wrap: anywhere; white-space: pre-wrap; }
-    .history-value.empty { color: #94a3a0; font-style: italic; }
-    .history-status { margin-top: 1rem; border-radius: .75rem; background: #e7f4f0; color: #24574f; padding: 1rem; }
-    .history-status.error { background: #fff1f0; color: #a43126; }
-    .history-status:empty { display: none; }
-    @media (max-width: 680px) {
-      .history-shell { width: min(100% - 1rem, 1120px); margin: .5rem auto; }
-      .history-header { flex-direction: column; padding: 1rem; }
-      .history-content, .history-fields { grid-template-columns: 1fr; }
+    .history-field-label { display: block; margin-bottom: .25rem; color: var(--clinic-text-muted); font-size: .75rem; font-weight: 600; }
+    .history-field-value { overflow-wrap: anywhere; white-space: pre-wrap; }
+    .history-field-value.empty { color: #94a3a0; font-style: italic; }
+    .history-mobile-nav { display: none; }
+    html.dark .history-sidebar, html.dark .history-topbar, html.dark .history-patient-card,
+    html.dark .history-section, html.dark .history-mobile-nav { background: #111827; }
+    html.dark .history-user, html.dark .history-mobile-eye { background: #1e293b; }
+    html.dark .history-button { background: #1e293b; color: var(--clinic-primary); }
+    html.dark .history-button.primary { background: #00685e; color: #fff; }
+    html.dark .history-status { background: #450a0a; color: #fecaca; }
+    @media (max-width: 767px) {
+      .history-sidebar { display: none; }
+      .history-main { margin-left: 0; padding-bottom: 4.5rem; }
+      .history-topbar { min-height: 3.75rem; padding: .6rem .8rem; }
+      .history-desktop-title { display: none; }
+      .history-mobile-title, .history-back { display: flex; }
+      .history-mobile-title { align-items: center; gap: .55rem; }
+      .history-mobile-title h1 { font-size: 1.05rem; }
+      .history-mobile-title p { font-size: .75rem; }
+      .history-topbar-actions .history-button span:last-child { display: none; }
+      .history-topbar-actions #backToPatients, .history-topbar-actions #printHistory { display: none; }
+      .history-topbar .optical-theme-toggle { margin-left: 0; padding: .45rem; }
+      .history-topbar .optical-theme-toggle [data-theme-label] { display: none; }
+      .history-page-content { gap: .75rem; padding: .75rem; }
+      .history-patient-card { justify-content: flex-start; padding: .75rem; }
+      .history-layout { grid-template-columns: 1fr; gap: .75rem; }
+      .history-primary, .history-support { gap: .75rem; }
+      .history-table-wrap { display: none; }
+      .history-refraction-mobile { display: block; padding: .75rem; }
+      .history-fields { grid-template-columns: 1fr; }
       .history-field.wide { grid-column: auto; }
-      .history-actions, .history-button { width: 100%; }
+      .history-mobile-nav { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--clinic-outline); background: #fff; padding: .55rem .25rem max(.55rem, env(safe-area-inset-bottom)); }
+      .history-mobile-nav a { display: flex; flex-direction: column; align-items: center; gap: .15rem; color: var(--clinic-text-muted); font-size: .7rem; text-decoration: none; }
+      .history-mobile-nav a[aria-current="page"] { color: var(--clinic-primary); font-weight: 700; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .history-layout { grid-template-columns: minmax(0, 1.5fr) minmax(14rem, 1fr); }
+      .history-page-content { padding: 1rem; }
     }
     @media print {
-      .history-actions, .optical-theme-toggle { display: none !important; }
-      .history-shell { width: 100%; margin: 0; }
-      .history-header, .history-section { box-shadow: none; break-inside: avoid; }
-      body { background: #fff; }
+      .history-sidebar, .history-topbar-actions, .history-mobile-nav, .optical-theme-toggle { display: none !important; }
+      .history-main { margin: 0; }
+      .history-topbar { position: static; }
+      .history-page-content { padding: 0; }
+      .history-section, .history-patient-card { break-inside: avoid; box-shadow: none; }
     }
   </style>
 </head>
 <body>
-  <main class="history-shell">
-    <header class="history-header">
+  <div class="history-app">
+    <aside class="history-sidebar">
       <div>
-        <div class="history-brand">CONTROL ÓPTICO · HISTORIA CLÍNICA</div>
-        <h1 id="patientName">Cargando ficha…</h1>
-        <p id="patientSummary" class="history-subtitle">Consultando los datos del paciente.</p>
+        <div class="history-brand">
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <span>Óptica GM<small>good look</small></span>
+        </div>
+        <nav class="history-nav" aria-label="Navegación principal">
+          <a data-module-page="dashboard.html" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Resumen General</a>
+          <a data-module-permission="clinic" data-module-page="agenda-citas.html" href="agenda-citas.html"><span class="material-symbols-outlined">calendar_month</span>Agenda y WhatsApp</a>
+          <a data-module-permission="clinic" data-module-page="gestion_paciente.html" href="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
+          <a aria-current="page" data-module-permission="clinic" data-module-page="historia_clinica.html" href="historia_clinica.html"><span class="material-symbols-outlined">clinical_notes</span>Historia Clínica</a>
+          <a data-module-permission="sales" data-module-page="ventas.html" href="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+          <a data-module-permission="inventory" data-module-page="inventario.html" href="inventario.html"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
+          <a data-module-permission="finance" data-module-page="finanzas.html" href="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Finanzas</a>
+        </nav>
       </div>
-      <div class="history-actions">
-        <a id="backToPatients" class="history-button" href="gestion_paciente.html">Pacientes</a>
-        <a id="editPatient" class="history-button primary" href="gestion_paciente.html" hidden>Editar ficha</a>
-        <button id="printHistory" class="history-button" type="button" hidden>Imprimir</button>
+      <div class="history-user">
+        <span class="history-user-avatar" aria-hidden="true">GM</span>
+        <div><strong data-user-name>Cargando perfil...</strong><small class="block text-on-surface-variant" data-user-role>Usuario</small></div>
       </div>
-    </header>
-    <div id="historyStatus" class="history-status" role="status" aria-live="polite"></div>
-    <div id="historyContent" class="history-content" aria-live="polite"></div>
-  </main>
+    </aside>
+
+    <div class="history-main">
+      <header class="history-topbar">
+        <div class="history-desktop-title">
+          <h1>Historia Clínica Oftalmológica</h1>
+          <p id="patientCaption">Consultando expediente...</p>
+        </div>
+        <div class="history-mobile-title">
+          <a id="mobileBack" class="history-button history-back" href="gestion_paciente.html" aria-label="Volver a pacientes"><span class="material-symbols-outlined">arrow_back</span></a>
+          <div><h1>Historia Clínica</h1><p id="mobilePatientCaption">Cargando paciente...</p></div>
+        </div>
+        <div class="history-topbar-actions">
+          <a id="backToPatients" class="history-button" href="gestion_paciente.html"><span class="material-symbols-outlined">groups</span><span>Pacientes</span></a>
+          <a id="editPatient" class="history-button primary" href="gestion_paciente.html" hidden><span class="material-symbols-outlined">edit</span><span>Editar ficha</span></a>
+          <button id="printHistory" class="history-button" type="button" hidden><span class="material-symbols-outlined">print</span><span>Imprimir</span></button>
+        </div>
+      </header>
+
+      <main class="history-page-content">
+        <div id="historyStatus" class="history-status" role="status" aria-live="polite"></div>
+        <section class="history-patient-card" aria-label="Paciente seleccionado">
+          <div class="history-patient-info">
+            <div id="patientInitials" class="history-patient-avatar" aria-hidden="true">—</div>
+            <div>
+              <h2 id="patientName">Cargando ficha...</h2>
+              <p id="patientSummary" class="history-patient-meta">Los datos se cargarán desde el expediente autorizado.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="history-layout">
+          <div class="history-primary">
+            <section class="history-section">
+              <header class="history-section-header">
+                <h3>Refracción y graduación óptica</h3>
+                <span id="consultationDate" class="history-field-label"></span>
+              </header>
+              <div class="history-table-wrap">
+                <table class="history-table">
+                  <thead><tr><th>Ojo</th><th>Esfera (ESF)</th><th>Cilindro (CIL)</th><th>Eje</th><th>ADD</th><th>AV corregida</th></tr></thead>
+                  <tbody id="refractionTable"></tbody>
+                </table>
+              </div>
+              <div id="refractionMobile" class="history-refraction-mobile"></div>
+            </section>
+
+            <section class="history-section">
+              <header class="history-section-header"><h3>Impresión y plan clínico</h3></header>
+              <div id="diagnosisFields" class="history-section-body history-fields"></div>
+            </section>
+
+            <section class="history-section">
+              <header class="history-section-header"><h3>Antecedentes y examen</h3></header>
+              <div id="clinicalDetails" class="history-section-body history-fields"></div>
+            </section>
+          </div>
+
+          <aside class="history-support">
+            <section class="history-section">
+              <header class="history-section-header"><h3>Próximo control</h3><span class="material-symbols-outlined text-primary">event_repeat</span></header>
+              <div class="history-section-body">
+                <p id="followUpDate" class="font-semibold">No registrado</p>
+                <p class="mt-2 text-sm text-on-surface-variant">El sistema muestra la fecha guardada en la ficha. No hay envío automático de recordatorios conectado.</p>
+                <a data-module-page="agenda-citas.html" href="agenda-citas.html" class="history-button mt-3">Abrir agenda</a>
+              </div>
+            </section>
+            <section class="history-section">
+              <header class="history-section-header"><h3>Historial de consultas</h3></header>
+              <div class="history-section-body">
+                <p id="recordSummary" class="text-sm text-on-surface-variant">Cargando ficha...</p>
+                <p class="mt-2 text-sm text-on-surface-variant">Las consultas anteriores no se almacenan como registros separados todavía.</p>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <nav class="history-mobile-nav" aria-label="Navegación móvil">
+    <a data-module-page="dashboard.html" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span>Resumen</span></a>
+    <a data-module-permission="clinic" data-module-page="agenda-citas.html" href="agenda-citas.html"><span class="material-symbols-outlined">calendar_month</span><span>Agenda</span></a>
+    <a aria-current="page" data-module-permission="clinic" data-module-page="historia_clinica.html" href="historia_clinica.html"><span class="material-symbols-outlined">clinical_notes</span><span>Clínica</span></a>
+    <a data-module-permission="sales" data-module-page="ventas.html" href="ventas.html"><span class="material-symbols-outlined">point_of_sale</span><span>Ventas</span></a>
+  </nav>
+
   <script src="./control-optico-config.js?v=8"></script>
   <script type="module" src="./auth-client.js?v=9"></script>
   <script src="./module-access.js?v=10"></script>
@@ -72,93 +225,150 @@
     const opticaId = params.get('cliente') || '';
     const patientId = params.get('id') || '';
     const status = document.getElementById('historyStatus');
-    const content = document.getElementById('historyContent');
     const patientName = document.getElementById('patientName');
     const patientSummary = document.getElementById('patientSummary');
-    const backLink = document.getElementById('backToPatients');
-    const editLink = document.getElementById('editPatient');
-    const printButton = document.getElementById('printHistory');
-    const groups = [
-      { title: 'Datos personales', fields: [
-        ['Identificación', 'identification'], ['Fecha de nacimiento', 'birthDate'],
-        ['Teléfono', 'phone'], ['Correo electrónico', 'email'], ['Dirección', 'address'],
-      ] },
-      { title: 'Antecedentes y consulta', fields: [
-        ['Fecha de consulta', 'consultationDate'], ['Motivo de consulta', 'reasonForVisit', true],
-        ['Antecedentes oculares personales', 'personalOcularHistory', true],
-        ['Antecedentes oculares familiares', 'familyOcularHistory', true],
-        ['Alergias', 'allergies', true], ['Medicamentos', 'medications', true],
-        ['Prescripción previa', 'previousPrescription', true],
-      ] },
-      { title: 'Agudeza visual', fields: [
-        ['Sin corrección · OD', 'acuityUncorrectedOd'], ['Sin corrección · OI', 'acuityUncorrectedOi'],
-        ['Con corrección · OD', 'acuityCorrectedOd'], ['Con corrección · OI', 'acuityCorrectedOi'],
-        ['Presión intraocular · OD (mmHg)', 'intraocularPressureOd'],
-        ['Presión intraocular · OI (mmHg)', 'intraocularPressureOi'],
-      ] },
-      { title: 'Refracción', fields: [
-        ['Esfera · OD', 'sphereOd'], ['Cilindro · OD', 'cylinderOd'], ['Eje · OD', 'axisOd'], ['Adición · OD', 'additionOd'],
-        ['Esfera · OI', 'sphereOi'], ['Cilindro · OI', 'cylinderOi'], ['Eje · OI', 'axisOi'], ['Adición · OI', 'additionOi'],
-      ] },
-      { title: 'Examen optométrico', fields: [
-        ['Segmento anterior', 'anteriorSegment', true], ['Segmento posterior', 'posteriorSegment', true],
-        ['Motilidad y pupilas', 'motilityAndPupils', true], ['Impresión diagnóstica', 'diagnosis', true],
-        ['Plan y prescripción', 'treatmentPlan', true], ['Próximo control', 'followUpDate'],
-        ['Notas adicionales', 'notes', true], ['Historia clínica previa', 'clinicalHistory', true],
-      ] },
-    ];
-
-    function showError(message) {
-      status.textContent = message;
-      status.classList.add('error');
-    }
-
     function displayValue(key, value) {
       const raw = String(value || '').trim();
-      if (key === 'birthDate' || key === 'consultationDate' || key === 'followUpDate') {
+      if (['birthDate', 'consultationDate', 'followUpDate'].includes(key)) {
         const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
       }
       return raw;
     }
 
+    function appendField(container, label, key, value, wide = false) {
+      const field = document.createElement('div');
+      field.className = `history-field${wide ? ' wide' : ''}`;
+      const caption = document.createElement('span');
+      caption.className = 'history-field-label';
+      caption.textContent = label;
+      const content = document.createElement('div');
+      const text = displayValue(key, value);
+      content.className = `history-field-value${text ? '' : ' empty'}`;
+      content.textContent = text || 'No registrado';
+      field.append(caption, content);
+      container.append(field);
+    }
+
+    function renderRefraction(patient) {
+      const table = document.getElementById('refractionTable');
+      const mobile = document.getElementById('refractionMobile');
+      for (const [eyeLabel, side] of [['OD (Derecho)', 'Od'], ['OI (Izquierdo)', 'Oi']]) {
+        const row = document.createElement('tr');
+        const eye = document.createElement('td');
+        eye.className = 'history-eye';
+        eye.textContent = eyeLabel;
+        if (side === 'Oi') eye.classList.add('left');
+        const values = [
+          `sphere${side}`, `cylinder${side}`, `axis${side}`, `addition${side}`,
+          `acuityCorrected${side}`,
+        ];
+        row.append(eye, ...values.map(key => {
+          const cell = document.createElement('td');
+          cell.className = 'history-number';
+          cell.textContent = displayValue(key, patient[key]) || '—';
+          return cell;
+        }));
+        table.append(row);
+      }
+
+      for (const [eyeLabel, side, acuityKey] of [
+        ['Ojo Derecho (OD)', 'Od', 'acuityCorrectedOd'],
+        ['Ojo Izquierdo (OI)', 'Oi', 'acuityCorrectedOi'],
+      ]) {
+        const card = document.createElement('article');
+        card.className = 'history-mobile-eye';
+        const heading = document.createElement('h4');
+        heading.className = side === 'Od' ? 'text-primary' : 'text-secondary';
+        heading.textContent = eyeLabel;
+        const grid = document.createElement('div');
+        grid.className = 'history-mobile-eye-grid';
+        for (const [, label, key] of [
+          ['', 'Esfera', `sphere${side}`],
+          ['', 'Cilindro', `cylinder${side}`],
+          ['', 'Eje', `axis${side}`],
+          ['', 'ADD', `addition${side}`],
+        ]) {
+          const item = document.createElement('div');
+          const caption = document.createElement('span');
+          caption.textContent = label;
+          const value = document.createElement('strong');
+          value.textContent = displayValue(key, patient[key]) || '—';
+          item.append(caption, value);
+          grid.append(item);
+        }
+        const acuity = document.createElement('p');
+        acuity.className = 'mt-2 text-xs text-on-surface-variant';
+        acuity.textContent = `AV corregida: ${displayValue(acuityKey, patient[acuityKey]) || 'No registrada'}`;
+        card.append(heading, grid, acuity);
+        mobile.append(card);
+      }
+    }
+
     function renderPatient(patient) {
       patientName.textContent = patient.name || 'Paciente';
       const age = window.calculateOpticalPatientAge(patient.birthDate);
-      const ageLabel = age === null ? '' : ` · ${age} ${age === 1 ? 'año' : 'años'}`;
-      patientSummary.textContent = `Ficha clínica actual${ageLabel}`;
-      editLink.href = `gestion_paciente.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
-      editLink.hidden = false;
-      printButton.hidden = false;
+      const ageText = age === null ? '' : `${age} ${age === 1 ? 'año' : 'años'}`;
+      const phone = String(patient.phone || 'Teléfono no registrado');
+      const allergies = String(patient.allergies || 'Alergias no registradas');
+      patientSummary.textContent = [ageText, phone, allergies].filter(Boolean).join(' · ');
+      const initials = String(patient.name || 'P').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toLocaleUpperCase();
+      document.getElementById('patientInitials').textContent = initials;
+      const identity = patient.identification ? `Expediente ${patient.identification}` : 'Ficha clínica actual';
+      document.getElementById('patientCaption').textContent = identity;
+      document.getElementById('mobilePatientCaption').textContent = patient.name || 'Ficha actual';
+      document.getElementById('consultationDate').textContent = displayValue('consultationDate', patient.consultationDate);
+      document.getElementById('followUpDate').textContent = displayValue('followUpDate', patient.followUpDate) || 'No registrado';
+      const updatedAt = patient.updatedAt ? new Date(patient.updatedAt) : null;
+      document.getElementById('recordSummary').textContent = updatedAt && !Number.isNaN(updatedAt.getTime())
+        ? `Última actualización: ${updatedAt.toLocaleString('es-EC')}`
+        : 'Ficha registrada; no hay una fecha de actualización disponible.';
 
-      for (const group of groups) {
-        const section = document.createElement('section');
-        section.className = 'history-section';
-        const heading = document.createElement('h2');
-        heading.textContent = group.title;
-        const fields = document.createElement('div');
-        fields.className = 'history-fields';
-        for (const [label, key, wide] of group.fields) {
-          const field = document.createElement('div');
-          field.className = `history-field${wide ? ' wide' : ''}`;
-          const fieldLabel = document.createElement('span');
-          fieldLabel.className = 'history-label';
-          fieldLabel.textContent = label;
-          const value = document.createElement('div');
-          const text = displayValue(key, patient[key]);
-          value.className = `history-value${text ? '' : ' empty'}`;
-          value.textContent = text || 'No registrado';
-          field.append(fieldLabel, value);
-          fields.append(field);
-        }
-        section.append(heading, fields);
-        content.append(section);
-      }
-      status.textContent = '';
+      const editUrl = `gestion_paciente.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
+      document.getElementById('editPatient').href = editUrl;
+      document.getElementById('editPatient').hidden = false;
+      document.getElementById('printHistory').hidden = false;
+      renderRefraction(patient);
+
+      const diagnosis = document.getElementById('diagnosisFields');
+      [
+        ['Motivo de consulta', 'reasonForVisit', true],
+        ['Impresión diagnóstica', 'diagnosis', true],
+        ['Plan y prescripción', 'treatmentPlan', true],
+        ['Próximo control', 'followUpDate', false],
+      ].forEach(([label, key, wide]) => appendField(diagnosis, label, key, patient[key], wide));
+
+      const details = document.getElementById('clinicalDetails');
+      [
+        ['Antecedentes oculares personales', 'personalOcularHistory', true],
+        ['Antecedentes oculares familiares', 'familyOcularHistory', true],
+        ['Alergias', 'allergies', false],
+        ['Medicamentos', 'medications', false],
+        ['Prescripción previa', 'previousPrescription', true],
+        ['AV sin corrección · OD', 'acuityUncorrectedOd', false],
+        ['AV sin corrección · OI', 'acuityUncorrectedOi', false],
+        ['Presión intraocular · OD (mmHg)', 'intraocularPressureOd', false],
+        ['Presión intraocular · OI (mmHg)', 'intraocularPressureOi', false],
+        ['Segmento anterior', 'anteriorSegment', true],
+        ['Segmento posterior', 'posteriorSegment', true],
+        ['Motilidad y pupilas', 'motilityAndPupils', true],
+        ['Notas', 'notes', true],
+        ['Historia clínica previa', 'clinicalHistory', true],
+      ].forEach(([label, key, wide]) => appendField(details, label, key, patient[key], wide));
+      status.classList.remove('visible');
     }
 
-    backLink.href = `gestion_paciente.html?cliente=${encodeURIComponent(opticaId)}`;
-    printButton.addEventListener('click', () => window.print());
+    function showError(message) {
+      status.textContent = message;
+      status.classList.add('visible');
+      patientName.textContent = 'Historia clínica no disponible';
+      patientSummary.textContent = 'Regresa a pacientes e inténtalo nuevamente.';
+    }
+
+    const backUrl = `gestion_paciente.html?cliente=${encodeURIComponent(opticaId)}`;
+    document.getElementById('backToPatients').href = backUrl;
+    document.getElementById('mobileBack').href = backUrl;
+    document.getElementById('printHistory').addEventListener('click', () => window.print());
 
     try {
       const context = await window.initializeOpticalModule('clinic');
@@ -169,8 +379,6 @@
       renderPatient(result.patient);
     } catch (error) {
       showError(`No se pudo cargar la historia clínica: ${error.message}`);
-      patientName.textContent = 'Historia clínica no disponible';
-      patientSummary.textContent = 'Regresa a pacientes e inténtalo nuevamente.';
       console.error('No se pudo cargar la historia clínica:', error);
     }
   </script>
