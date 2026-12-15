@@ -30,11 +30,11 @@
 <body class="min-h-screen text-on-surface">
   <header class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant bg-white px-4 py-4 md:px-8">
     <div class="flex items-center gap-3">
-      <a id="backToAgenda" href="agenda-citas.html" aria-label="Volver a agenda" class="grid h-10 w-10 place-items-center rounded border border-outline-variant text-on-surface-variant"><span class="material-symbols-outlined">arrow_back</span></a>
+      <a id="backToAgenda" data-module-page="agenda-citas.html" href="agenda-citas.html" aria-label="Volver a agenda" class="grid h-10 w-10 place-items-center rounded border border-outline-variant text-on-surface-variant"><span class="material-symbols-outlined">arrow_back</span></a>
       <div><h1 class="font-headline text-xl font-bold">Nueva cita y WhatsApp</h1><p class="text-sm text-on-surface-variant">Registra la consulta y revisa el mensaje antes de abrir WhatsApp.</p></div>
     </div>
     <div class="appointment-actions flex gap-2">
-      <a id="cancelLink" href="agenda-citas.html" class="rounded border border-outline-variant px-4 py-2 text-sm font-semibold text-primary">Cancelar</a>
+      <a id="cancelLink" data-module-page="agenda-citas.html" href="agenda-citas.html" class="rounded border border-outline-variant px-4 py-2 text-sm font-semibold text-primary">Cancelar</a>
       <button form="appointmentForm" type="submit" class="flex items-center gap-2 rounded bg-primary px-4 py-2 text-sm font-semibold text-white"><span class="material-symbols-outlined">event_available</span>Agendar</button>
     </div>
   </header>
@@ -94,7 +94,7 @@
 
   <script src="./control-optico-config.js?v=9"></script>
   <script type="module" src="./auth-client.js?v=9"></script>
-  <script src="./module-access.js?v=10"></script>
+  <script src="./module-access.js?v=11"></script>
   <script src="./patient-filters.js?v=10"></script>
   <script type="module">
     const params = new URLSearchParams(location.search);

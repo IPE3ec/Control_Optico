@@ -93,11 +93,14 @@
   </main>
   <script src="./control-optico-config.js?v=9"></script>
   <script type="module" src="./auth-client.js?v=9"></script>
-  <script src="./module-access.js?v=10"></script>
+  <script src="./module-access.js?v=11"></script>
   <script src="./patient-filters.js?v=10"></script>
   <script type="module">
     const params = new URLSearchParams(location.search);
     const patientId = params.get("id") || "";
+    const requestedOpticaId = params.get("cliente") || "";
+    document.getElementById("backToHistory").href =
+      `historia_clinica.html?cliente=${encodeURIComponent(requestedOpticaId)}&id=${encodeURIComponent(patientId)}`;
     const message = document.getElementById("prescriptionMessage");
     let patient = null;
     let savedPrescriptions = [];

@@ -39,7 +39,7 @@
 <body>
   <div class="finance-shell">
     <aside class="finance-sidebar">
-      <a href="dashboard.html" class="flex items-center gap-3 px-2 py-2 no-underline">
+      <a data-module-page="dashboard.html" href="dashboard.html" class="flex items-center gap-3 px-2 py-2 no-underline">
         <span class="material-symbols-outlined text-3xl text-primary">visibility</span>
         <span><strong id="brandName" class="block text-primary">Óptica GM</strong><small class="text-secondary">good look</small></span>
       </a>
@@ -153,7 +153,7 @@
   </nav>
   <script src="./control-optico-config.js?v=9"></script>
   <script type="module" src="./auth-client.js?v=9"></script>
-  <script src="./module-access.js?v=10"></script>
+  <script src="./module-access.js?v=11"></script>
   <script type="module">
     const monthInput = document.getElementById("month");
     const financeMessage = document.getElementById("financeMessage");

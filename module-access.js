@@ -1,6 +1,9 @@
 window.initializeOpticalModule = async function (permission) {
-  await window.ControlOpticoAPIReady;
   const opticaId = new URLSearchParams(location.search).get("cliente") || "";
+  document.querySelectorAll("[data-module-page]").forEach(function (link) {
+    link.href = link.dataset.modulePage + "?cliente=" + encodeURIComponent(opticaId);
+  });
+  await window.ControlOpticoAPIReady;
   const user = await window.ControlOpticoAuth.getReadyUser();
   if (!user || !opticaId) {
     location.replace("login.html");
@@ -11,9 +14,6 @@ window.initializeOpticalModule = async function (permission) {
     location.replace("dashboard.html?cliente=" + encodeURIComponent(opticaId));
     return null;
   }
-  document.querySelectorAll("[data-module-page]").forEach(function (link) {
-    link.href = link.dataset.modulePage + "?cliente=" + encodeURIComponent(opticaId);
-  });
   document.querySelectorAll("[data-admin-only]").forEach(function (element) {
     element.hidden = access.role !== "admin";
   });

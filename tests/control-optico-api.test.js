@@ -192,6 +192,45 @@ test("finance roles can record expenses but cannot access sales detail", () => {
   assert.throws(() => context.requireControlOpticoAction_(financeAccess, "listSales"), /ventas/);
 });
 
+test("module navigation keeps the optical ID while access validation is pending", async () => {
+  const links = [{ dataset: { modulePage: "ordenes_laboratorio.html" }, href: "ordenes_laboratorio.html" }];
+  let resolveApiReady;
+  const apiReady = new Promise(resolve => { resolveApiReady = resolve; });
+  let resolveUser;
+  const userPromise = new Promise(resolve => { resolveUser = resolve; });
+  const browserWindow = {
+    ControlOpticoAPIReady: apiReady,
+    ControlOpticoAuth: { getReadyUser: () => userPromise },
+  };
+  const browserContext = vm.createContext({
+    window: browserWindow,
+    document: { querySelectorAll: selector => selector === "[data-module-page]" ? links : [] },
+    location: { search: "?cliente=optica-qa", replace() {} },
+    URLSearchParams,
+    encodeURIComponent,
+  });
+  const moduleAccess = fs.readFileSync(path.join(__dirname, "..", "module-access.js"), "utf8");
+  vm.runInContext(moduleAccess, browserContext);
+
+  const initialized = browserWindow.initializeOpticalModule("clinic");
+  assert.equal(links[0].href, "ordenes_laboratorio.html?cliente=optica-qa");
+
+  resolveApiReady();
+  await new Promise(resolve => setImmediate(resolve));
+  resolveUser(null);
+  assert.equal(await initialized, null);
+});
+
+test("lab order submit stores the form reference before awaiting the API", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "ordenes_laboratorio.html"), "utf8");
+  const handler = html.match(/document\.getElementById\("orderForm"\)\.addEventListener\("submit", async event => \{([\s\S]*?)\n    \}\);/);
+
+  assert.ok(handler, "lab order submit handler should exist");
+  assert.match(handler[1], /const form = event\.currentTarget;/);
+  assert.match(handler[1], /form\.reset\(\)/);
+  assert.doesNotMatch(handler[1], /event\.currentTarget\.reset\(\)/);
+});
+
 test("finance summary returns newest invoices and safely groups unknown payment methods", () => {
   const now = new Date().toISOString();
   const sales = [[
