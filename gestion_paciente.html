@@ -126,7 +126,7 @@
 <!-- Top Navigation Bar -->
 <header class="w-full top-0 sticky bg-surface shadow-sm border-b border-outline-variant z-40 h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop">
 <div class="clinic-header-brand flex items-center gap-sm">
-<span class="material-symbols-outlined text-primary font-headline-md text-headline-md">visibility</span>
+<span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">visibility</span>
 <h1 class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</h1>
 </div>
 <div class="clinic-header-actions flex items-center gap-md">
@@ -172,7 +172,7 @@
 </div>
 <div class="patient-search relative group w-full xl:w-96">
 <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
-<input id="patientSearch" class="w-full pl-12 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-md text-body-md" placeholder="Buscar por nombre, DNI o teléfono..." type="search"/>
+<input id="patientSearch" class="w-full pl-12 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-md text-body-md" placeholder="Buscar por nombre, identificación o teléfono..." type="search"/>
 </div>
 </div>
 <!-- Filters (Quick Access) -->
@@ -215,39 +215,123 @@
 <a data-admin-only hidden data-page="usuarios.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="usuarios.html"><span class="material-symbols-outlined text-[24px]">manage_accounts</span><span class="font-label-sm text-label-sm mt-1">Equipo</span></a>
 </nav>
 </footer>
-<dialog id="patientDialog" class="w-[min(94vw,42rem)] max-h-[90vh] overflow-y-auto rounded-2xl p-0 shadow-2xl backdrop:bg-black/50">
-  <form id="patientForm" class="space-y-4 p-6">
+<dialog id="patientDialog" class="w-[min(96vw,64rem)] max-h-[92vh] overflow-y-auto rounded-2xl p-0 shadow-2xl backdrop:bg-black/50">
+  <form id="patientForm" class="space-y-6 p-5 sm:p-7">
     <div class="flex items-center justify-between">
-      <h2 id="patientDialogTitle" class="text-xl font-bold">Registrar paciente</h2>
+      <h2 id="patientDialogTitle" class="text-xl font-bold">Ficha clínica optométrica</h2>
       <button id="closePatientDialog" type="button" class="rounded-lg px-3 py-2 hover:bg-slate-100" aria-label="Cerrar">✕</button>
     </div>
     <input id="patientId" type="hidden">
-    <label class="block text-sm">Nombre completo *
-      <input id="patientName" required maxlength="180" class="mt-1 w-full rounded-lg border p-3">
-    </label>
-    <div class="grid gap-3 sm:grid-cols-2">
-      <label class="block text-sm">Identificación
-        <input id="patientIdentification" maxlength="40" class="mt-1 w-full rounded-lg border p-3">
+    <section class="space-y-4">
+      <h3 class="border-b pb-2 text-lg font-semibold">Datos personales</h3>
+      <label class="block text-sm">Nombre completo *
+        <input id="patientName" required maxlength="180" autocomplete="name" class="mt-1 w-full rounded-lg border p-3">
       </label>
-      <label class="block text-sm">Fecha de nacimiento
-        <input id="patientBirthDate" type="date" class="mt-1 w-full rounded-lg border p-3">
-      </label>
-      <label class="block text-sm">Teléfono
-        <input id="patientPhone" type="tel" maxlength="40" class="mt-1 w-full rounded-lg border p-3">
-      </label>
-      <label class="block text-sm">Correo
-        <input id="patientEmail" type="email" maxlength="254" class="mt-1 w-full rounded-lg border p-3">
-      </label>
-    </div>
-    <label class="block text-sm">Dirección
-      <input id="patientAddress" maxlength="300" class="mt-1 w-full rounded-lg border p-3">
-    </label>
-    <label class="block text-sm">Notas
-      <textarea id="patientNotes" maxlength="8000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-    </label>
-    <label class="block text-sm">Historial clínico
-      <textarea id="patientHistory" maxlength="12000" rows="4" class="mt-1 w-full rounded-lg border p-3"></textarea>
-    </label>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label class="block text-sm">Cédula / pasaporte
+          <input id="patientIdentification" maxlength="40" autocomplete="off" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Fecha de nacimiento
+          <input id="patientBirthDate" type="date" autocomplete="bday" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Edad (calculada)
+          <output id="patientAge" aria-live="polite" class="mt-1 block rounded-lg border bg-slate-50 p-3 text-slate-700">Ingresa la fecha de nacimiento</output>
+        </label>
+        <label class="block text-sm">Teléfono (Ecuador)
+          <input id="patientPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="+593 9 1234 5678" aria-describedby="patientPhoneHelp patientPhoneError" class="mt-1 w-full rounded-lg border p-3">
+          <span id="patientPhoneHelp" class="mt-1 block text-xs text-slate-500">Acepta celular 09… o número con código +593.</span>
+          <span id="patientPhoneError" class="mt-1 block text-xs text-red-700" role="alert"></span>
+        </label>
+        <label class="block text-sm">Correo
+          <input id="patientEmail" type="email" maxlength="254" autocomplete="email" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Dirección
+          <input id="patientAddress" maxlength="300" autocomplete="street-address" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h3 class="border-b pb-2 text-lg font-semibold">Consulta y antecedentes</h3>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="block text-sm">Fecha de atención
+          <input id="patientConsultationDate" type="date" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Motivo de consulta
+          <input id="patientReasonForVisit" maxlength="1000" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Antecedentes oftalmológicos personales
+          <textarea id="patientPersonalOcularHistory" maxlength="3000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm">Antecedentes oftalmológicos familiares
+          <textarea id="patientFamilyOcularHistory" maxlength="3000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm">Alergias
+          <textarea id="patientAllergies" maxlength="1000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm">Medicamentos actuales
+          <textarea id="patientMedications" maxlength="1000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm sm:col-span-2">Anteojos o lentes de contacto actuales
+          <textarea id="patientPreviousPrescription" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h3 class="border-b pb-2 text-lg font-semibold">Evaluación visual y refracción</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[32rem] border-collapse text-sm">
+          <thead><tr><th class="p-2 text-left">Medición</th><th class="p-2 text-left">OD (ojo derecho)</th><th class="p-2 text-left">OI (ojo izquierdo)</th></tr></thead>
+          <tbody>
+            <tr class="border-t"><th class="p-2 text-left font-medium">Agudeza visual sin corrección</th><td class="p-2"><input id="patientAcuityUncorrectedOd" aria-label="Agudeza visual sin corrección OD" maxlength="30" placeholder="p. ej., 20/20" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientAcuityUncorrectedOi" aria-label="Agudeza visual sin corrección OI" maxlength="30" placeholder="p. ej., 20/20" class="w-full rounded-lg border p-2"></td></tr>
+            <tr class="border-t"><th class="p-2 text-left font-medium">Agudeza visual con corrección</th><td class="p-2"><input id="patientAcuityCorrectedOd" aria-label="Agudeza visual con corrección OD" maxlength="30" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientAcuityCorrectedOi" aria-label="Agudeza visual con corrección OI" maxlength="30" class="w-full rounded-lg border p-2"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[32rem] border-collapse text-sm">
+          <thead><tr><th class="p-2 text-left">Refracción</th><th class="p-2 text-left">OD</th><th class="p-2 text-left">OI</th></tr></thead>
+          <tbody>
+            <tr class="border-t"><th class="p-2 text-left font-medium">Esfera (D)</th><td class="p-2"><input id="patientSphereOd" type="number" step="0.25" min="-30" max="30" aria-label="Esfera OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientSphereOi" type="number" step="0.25" min="-30" max="30" aria-label="Esfera OI" class="w-full rounded-lg border p-2"></td></tr>
+            <tr class="border-t"><th class="p-2 text-left font-medium">Cilindro (D)</th><td class="p-2"><input id="patientCylinderOd" type="number" step="0.25" min="-20" max="20" aria-label="Cilindro OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientCylinderOi" type="number" step="0.25" min="-20" max="20" aria-label="Cilindro OI" class="w-full rounded-lg border p-2"></td></tr>
+            <tr class="border-t"><th class="p-2 text-left font-medium">Eje (°)</th><td class="p-2"><input id="patientAxisOd" type="number" step="1" min="0" max="180" aria-label="Eje OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientAxisOi" type="number" step="1" min="0" max="180" aria-label="Eje OI" class="w-full rounded-lg border p-2"></td></tr>
+            <tr class="border-t"><th class="p-2 text-left font-medium">Adición (D)</th><td class="p-2"><input id="patientAdditionOd" type="number" step="0.25" min="0" max="10" aria-label="Adición OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientAdditionOi" type="number" step="0.25" min="0" max="10" aria-label="Adición OI" class="w-full rounded-lg border p-2"></td></tr>
+            <tr class="border-t"><th class="p-2 text-left font-medium">Presión intraocular (mmHg)</th><td class="p-2"><input id="patientIntraocularPressureOd" type="number" step="0.1" min="1" max="80" aria-label="Presión intraocular OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientIntraocularPressureOi" type="number" step="0.1" min="1" max="80" aria-label="Presión intraocular OI" class="w-full rounded-lg border p-2"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h3 class="border-b pb-2 text-lg font-semibold">Examen, impresión y plan</h3>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="block text-sm">Segmento anterior
+          <textarea id="patientAnteriorSegment" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm">Segmento posterior
+          <textarea id="patientPosteriorSegment" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm sm:col-span-2">Motilidad ocular y pupilas
+          <textarea id="patientMotilityAndPupils" maxlength="1000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm sm:col-span-2">Impresión diagnóstica
+          <textarea id="patientDiagnosis" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm sm:col-span-2">Plan y prescripción indicada por el profesional
+          <textarea id="patientTreatmentPlan" maxlength="3000" rows="3" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm">Fecha de próximo control
+          <input id="patientFollowUpDate" type="date" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Notas adicionales
+          <textarea id="patientNotes" maxlength="8000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+        <label class="block text-sm sm:col-span-2">Historial clínico previo
+          <textarea id="patientHistory" maxlength="12000" rows="3" class="mt-1 w-full rounded-lg border p-3"></textarea>
+        </label>
+      </div>
+    </section>
     <div class="flex justify-between gap-3">
       <button id="deletePatientBtn" type="button" class="hidden rounded-lg bg-red-50 px-4 py-2 text-red-700">Eliminar</button>
       <div class="ml-auto flex gap-3">
@@ -260,7 +344,7 @@
 <script src="./control-optico-config.js?v=6"></script>
 <script type="module" src="./auth-client.js?v=8"></script>
 <script src="./module-access.js?v=9"></script>
-<script src="./patient-filters.js?v=8"></script>
+<script src="./patient-filters.js?v=9"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
   const moduleReady = window.initializeOpticalModule('clinic');
@@ -274,6 +358,17 @@
   const deleteButton = document.getElementById('deletePatientBtn');
   const filterNotice = document.getElementById('patientFilterNotice');
   const patientCount = document.getElementById('patientCount');
+  const phoneInput = document.getElementById('patientPhone');
+  const phoneError = document.getElementById('patientPhoneError');
+  const ageOutput = document.getElementById('patientAge');
+  const clinicalFieldKeys = [
+    'consultationDate', 'reasonForVisit', 'personalOcularHistory', 'familyOcularHistory',
+    'allergies', 'medications', 'previousPrescription', 'acuityUncorrectedOd',
+    'acuityUncorrectedOi', 'acuityCorrectedOd', 'acuityCorrectedOi', 'sphereOd',
+    'cylinderOd', 'axisOd', 'additionOd', 'sphereOi', 'cylinderOi', 'axisOi',
+    'additionOi', 'intraocularPressureOd', 'intraocularPressureOi', 'anteriorSegment',
+    'posteriorSegment', 'motilityAndPupils', 'diagnosis', 'treatmentPlan', 'followUpDate',
+  ];
   const filterButtons = [...document.querySelectorAll('[data-patient-filter]')];
   let patients = [];
   let appointments = [];
@@ -285,6 +380,30 @@
     return String(value || '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[char]);
+  }
+
+  function patientFieldId(key) {
+    return `patient${key[0].toUpperCase()}${key.slice(1)}`;
+  }
+
+  function updatePatientAge() {
+    const age = window.calculateOpticalPatientAge(document.getElementById('patientBirthDate').value);
+    ageOutput.textContent = age === null
+      ? 'Ingresa una fecha válida'
+      : `${age} ${age === 1 ? 'año' : 'años'}`;
+  }
+
+  function formatLocalDate(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  function patientPhoneLabel(patient) {
+    if (!patient.phone) return patient.identification || 'Sin teléfono';
+    try {
+      return window.normalizeEcuadorianPhone(patient.phone);
+    } catch (error) {
+      return `Teléfono por validar: ${patient.phone}`;
+    }
   }
 
   function renderPatients() {
@@ -304,7 +423,10 @@
       </div>`;
       return;
     }
-    grid.innerHTML = visible.map(patient => `
+    grid.innerHTML = visible.map(patient => {
+      const age = window.calculateOpticalPatientAge(patient.birthDate);
+      const ageLabel = age === null ? 'Edad no registrada' : `${age} ${age === 1 ? 'año' : 'años'}`;
+      return `
       <article class="patient-card">
         <div class="patient-card-head">
           <div class="patient-card-avatar">
@@ -314,29 +436,60 @@
         </div>
         <div class="patient-card-info">
           <h3>${escapeHtml(patient.name)}</h3>
-          <p>${escapeHtml(patient.phone || patient.identification || 'Sin teléfono')}</p>
+          <p>${escapeHtml(patientPhoneLabel(patient))} · ${ageLabel}</p>
         </div>
         <button type="button" class="edit-patient patient-card-action" data-id="${escapeHtml(patient.id)}" aria-label="Abrir ficha de ${escapeHtml(patient.name)}">Abrir ficha</button>
       </article>
-    `).join('');
+    `;
+    }).join('');
     grid.querySelectorAll('.edit-patient').forEach(button => {
-      button.addEventListener('click', () => openPatient(patients.find(patient => patient.id === button.dataset.id)));
+      button.addEventListener('click', () => openPatient(button.dataset.id));
     });
   }
 
-  function openPatient(patient = null) {
+  async function openPatient(patientId = '') {
+    let patient = null;
+    if (patientId) {
+      try {
+        const result = await window.ControlOpticoAPI.request('getPatient', { opticaId, id: patientId });
+        if (!result.patient || result.patient.id !== patientId) throw new Error('No se encontró la ficha del paciente.');
+        patient = result.patient;
+      } catch (error) {
+        alert(`No se pudo cargar la ficha completa: ${error.message}`);
+        return;
+      }
+    }
+
     form.reset();
-    document.getElementById('patientDialogTitle').textContent = patient ? 'Ficha del paciente' : 'Registrar paciente';
+    document.getElementById('patientDialogTitle').textContent = patient ? 'Editar ficha clínica' : 'Registrar paciente';
     document.getElementById('patientId').value = patient?.id || '';
     document.getElementById('patientName').value = patient?.name || '';
     document.getElementById('patientIdentification').value = patient?.identification || '';
     document.getElementById('patientBirthDate').value =
       String(patient?.birthDate || '').match(/^\d{4}-\d{2}-\d{2}/)?.[0] || '';
-    document.getElementById('patientPhone').value = patient?.phone || '';
+    phoneInput.value = '';
+    phoneError.textContent = '';
+    if (patient?.phone) {
+      try {
+        phoneInput.value = window.normalizeEcuadorianPhone(patient.phone);
+      } catch (error) {
+        phoneInput.value = patient.phone;
+        phoneError.textContent = `Revisa el teléfono guardado: ${error.message}`;
+      }
+    }
     document.getElementById('patientEmail').value = patient?.email || '';
     document.getElementById('patientAddress').value = patient?.address || '';
     document.getElementById('patientNotes').value = patient?.notes || '';
     document.getElementById('patientHistory').value = patient?.clinicalHistory || '';
+    const today = formatLocalDate(new Date());
+    document.getElementById('patientBirthDate').max = today;
+    document.getElementById('patientConsultationDate').max = today;
+    document.getElementById('patientConsultationDate').value = patient?.consultationDate || today;
+    clinicalFieldKeys.forEach(key => {
+      const input = document.getElementById(patientFieldId(key));
+      if (input) input.value = patient?.[key] || '';
+    });
+    updatePatientAge();
     deleteButton.classList.toggle('hidden', !patient);
     dialog.showModal();
   }
@@ -434,20 +587,44 @@
   }));
   search.addEventListener('input', renderPatients);
   document.getElementById('addPatientBtn').addEventListener('click', () => openPatient());
+  document.getElementById('patientBirthDate').addEventListener('input', updatePatientAge);
+  phoneInput.addEventListener('input', () => { phoneError.textContent = ''; });
+  phoneInput.addEventListener('blur', () => {
+    if (!phoneInput.value.trim()) return;
+    try {
+      phoneInput.value = window.normalizeEcuadorianPhone(phoneInput.value);
+      phoneError.textContent = '';
+    } catch (error) {
+      phoneError.textContent = error.message;
+    }
+  });
   document.getElementById('closePatientDialog').addEventListener('click', () => dialog.close());
   document.getElementById('cancelPatientBtn').addEventListener('click', () => dialog.close());
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    let normalizedPhone;
+    try {
+      normalizedPhone = window.normalizeEcuadorianPhone(phoneInput.value);
+      phoneError.textContent = '';
+    } catch (error) {
+      phoneError.textContent = error.message;
+      phoneInput.focus();
+      return;
+    }
     const patient = {
       id: document.getElementById('patientId').value,
       name: document.getElementById('patientName').value.trim(),
       identification: document.getElementById('patientIdentification').value.trim(),
       birthDate: document.getElementById('patientBirthDate').value,
-      phone: document.getElementById('patientPhone').value.trim(),
+      phone: normalizedPhone,
       email: document.getElementById('patientEmail').value.trim(),
       address: document.getElementById('patientAddress').value.trim(),
       notes: document.getElementById('patientNotes').value.trim(),
       clinicalHistory: document.getElementById('patientHistory').value.trim(),
+      ...Object.fromEntries(clinicalFieldKeys.map(key => [
+        key,
+        document.getElementById(patientFieldId(key)).value.trim(),
+      ])),
     };
     try {
       await window.ControlOpticoAPI.request('savePatient', { opticaId, patient });

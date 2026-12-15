@@ -32,3 +32,35 @@ window.filterOpticalPatients = function (patients, appointments, query, filter, 
     return true;
   });
 };
+
+window.calculateOpticalPatientAge = function (birthDate, today = new Date()) {
+  const match = String(birthDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const born = new Date(year, month - 1, day);
+  if (born.getFullYear() !== year || born.getMonth() !== month - 1 || born.getDate() !== day) return null;
+
+  let age = today.getFullYear() - year;
+  if (today.getMonth() < month - 1 || (today.getMonth() === month - 1 && today.getDate() < day)) age -= 1;
+  return age >= 0 ? age : null;
+};
+
+window.normalizeEcuadorianPhone = function (value) {
+  const phone = String(value || "").trim();
+  if (!phone) return "";
+  if (!/^\+?[\d\s().-]+$/.test(phone)) throw new Error("Usa solo dígitos, espacios, paréntesis o guiones.");
+
+  let digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("00593")) digits = digits.slice(2);
+  if (digits.startsWith("593")) digits = digits.slice(3);
+  if (digits.startsWith("0")) digits = digits.slice(1);
+
+  const validMobile = /^9\d{8}$/.test(digits);
+  const validLandline = /^[2-7]\d{7}$/.test(digits);
+  if (!validMobile && !validLandline) {
+    throw new Error("Ingresa un celular de 10 dígitos (09…) o un teléfono fijo ecuatoriano con código de área.");
+  }
+  return `+593${digits}`;
+};

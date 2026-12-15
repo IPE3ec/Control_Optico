@@ -1,4 +1,4 @@
-const CONTROL_OPTICO_MAX_PATIENT_JSON = 25000;
+const CONTROL_OPTICO_MAX_PATIENT_JSON = 45000;
 
 function doGet() {
   return jsonOutput_({ success: true, service: "Control Óptico API", method: "POST" });
@@ -7,7 +7,7 @@ function doGet() {
 function doPost(request) {
   try {
     const body = request && request.postData && request.postData.contents;
-    if (!body || body.length > 30000) throw new Error("Solicitud vacía o demasiado grande.");
+    if (!body || body.length > 60000) throw new Error("Solicitud vacía o demasiado grande.");
     const data = JSON.parse(body);
     const action = String(data.action || "");
     const identity = verifyControlOpticoIdentity_(data.idToken, action === "registerOpticaProfile");
@@ -891,6 +891,7 @@ function getControlOpticoFinanceSummary_(operationsSpreadsheet, month) {
 }
 
 function controlOpticoSafeCellValue_(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
   const text = String(value == null ? "" : value);
   return /^[\u0000-\u0020]*[=+\-@]/.test(text) ? "'" + text : text;
 }
@@ -1052,12 +1053,60 @@ function deleteControlOpticoAppointment_(operationsSpreadsheet, id) {
   return { success: true };
 }
 
+function controlOpticoPatientClinicalFields_() {
+  return {
+    consultationDate: { header: "Fecha de atención", maxLength: 10, date: true, rejectFuture: true },
+    reasonForVisit: { header: "Motivo de consulta", maxLength: 1000 },
+    personalOcularHistory: { header: "Antecedentes oftalmológicos personales", maxLength: 3000 },
+    familyOcularHistory: { header: "Antecedentes oftalmológicos familiares", maxLength: 3000 },
+    allergies: { header: "Alergias", maxLength: 1000 },
+    medications: { header: "Medicamentos", maxLength: 1000 },
+    previousPrescription: { header: "Anteojos o lentes de contacto actuales", maxLength: 2000 },
+    acuityUncorrectedOd: { header: "Agudeza visual sin corrección OD", maxLength: 30 },
+    acuityUncorrectedOi: { header: "Agudeza visual sin corrección OI", maxLength: 30 },
+    acuityCorrectedOd: { header: "Agudeza visual con corrección OD", maxLength: 30 },
+    acuityCorrectedOi: { header: "Agudeza visual con corrección OI", maxLength: 30 },
+    sphereOd: { header: "Esfera OD", maxLength: 10, number: [-30, 30] },
+    cylinderOd: { header: "Cilindro OD", maxLength: 10, number: [-20, 20] },
+    axisOd: { header: "Eje OD", maxLength: 6, number: [0, 180], integer: true },
+    additionOd: { header: "Adición OD", maxLength: 10, number: [0, 10] },
+    sphereOi: { header: "Esfera OI", maxLength: 10, number: [-30, 30] },
+    cylinderOi: { header: "Cilindro OI", maxLength: 10, number: [-20, 20] },
+    axisOi: { header: "Eje OI", maxLength: 6, number: [0, 180], integer: true },
+    additionOi: { header: "Adición OI", maxLength: 10, number: [0, 10] },
+    intraocularPressureOd: { header: "Presión intraocular OD (mmHg)", maxLength: 10, number: [1, 80] },
+    intraocularPressureOi: { header: "Presión intraocular OI (mmHg)", maxLength: 10, number: [1, 80] },
+    anteriorSegment: { header: "Examen de segmento anterior", maxLength: 2000 },
+    posteriorSegment: { header: "Examen de segmento posterior", maxLength: 2000 },
+    motilityAndPupils: { header: "Motilidad y pupilas", maxLength: 1000 },
+    diagnosis: { header: "Impresión diagnóstica", maxLength: 2000 },
+    treatmentPlan: { header: "Plan y prescripción", maxLength: 3000 },
+    followUpDate: { header: "Fecha de próximo control", maxLength: 10, date: true },
+  };
+}
+
+function getControlOpticoPatientTable_(clinicalSpreadsheet, addClinicalColumns) {
+  const table = getControlOpticoSheet_(clinicalSpreadsheet, "Pacientes");
+  controlOpticoHeaderIndex_(table.headers, ["ID paciente"], true);
+  if (addClinicalColumns) {
+    const definitions = controlOpticoPatientClinicalFields_();
+    const missing = Object.keys(definitions)
+      .filter(function (key) { return controlOpticoHeaderIndex_(table.headers, [definitions[key].header], false) < 0; })
+      .map(function (key) { return definitions[key].header; });
+    if (missing.length) {
+      table.sheet.getRange(1, table.headers.length + 1, 1, missing.length).setValues([missing]);
+      table.headers = table.headers.concat(missing);
+    }
+  }
+  return table;
+}
+
 function controlOpticoPatientFromRow_(headers, values) {
   const read = function (names) {
     const index = controlOpticoHeaderIndex_(headers, names, false);
     return index < 0 ? "" : String(values[index] || "");
   };
-  return {
+  const patient = {
     id: read(["ID paciente"]),
     name: read(["Nombre completo"]),
     identification: read(["Identificación"]),
@@ -1070,22 +1119,38 @@ function controlOpticoPatientFromRow_(headers, values) {
     createdAt: read(["Creado"]),
     updatedAt: read(["Actualizado"]),
   };
+  const definitions = controlOpticoPatientClinicalFields_();
+  Object.keys(definitions).forEach(function (key) {
+    patient[key] = read([definitions[key].header]);
+  });
+  return patient;
 }
 
 function listControlOpticoPatients_(clinicalSpreadsheet) {
-  const table = getControlOpticoSheet_(clinicalSpreadsheet, "Pacientes");
-  controlOpticoHeaderIndex_(table.headers, ["ID paciente"], true);
+  const table = getControlOpticoPatientTable_(clinicalSpreadsheet, false);
   const patients = controlOpticoRows_(table)
     .map(function (entry) { return controlOpticoPatientFromRow_(table.headers, entry.values); })
     .filter(function (patient) { return patient.id; });
   patients.sort(function (left, right) { return left.name.localeCompare(right.name, "es"); });
-  return { success: true, patients: patients };
+  return {
+    success: true,
+    patients: patients.map(function (patient) {
+      return {
+        id: patient.id,
+        name: patient.name,
+        identification: patient.identification,
+        birthDate: patient.birthDate,
+        phone: patient.phone,
+        createdAt: patient.createdAt,
+      };
+    }),
+  };
 }
 
 function getControlOpticoPatient_(clinicalSpreadsheet, id) {
   const patientId = String(id || "");
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(patientId)) throw new Error("El ID del paciente no es válido.");
-  const table = getControlOpticoSheet_(clinicalSpreadsheet, "Pacientes");
+  const table = getControlOpticoPatientTable_(clinicalSpreadsheet, false);
   const existing = controlOpticoFindRow_(table, ["ID paciente"], patientId);
   return {
     success: true,
@@ -1095,13 +1160,14 @@ function getControlOpticoPatient_(clinicalSpreadsheet, id) {
 
 function saveControlOpticoPatient_(clinicalSpreadsheet, input) {
   const patient = normalizeControlOpticoPatient_(input);
-  const table = getControlOpticoSheet_(clinicalSpreadsheet, "Pacientes");
+  const table = getControlOpticoPatientTable_(clinicalSpreadsheet, true);
   const existing = controlOpticoFindRow_(table, ["ID paciente"], patient.id);
   const now = new Date().toISOString();
   patient.updatedAt = now;
   patient.createdAt = patient.createdAt || (existing
     ? controlOpticoPatientFromRow_(table.headers, existing.values).createdAt
     : now);
+  const definitions = controlOpticoPatientClinicalFields_();
   controlOpticoWriteFields_(table, existing, [
     { names: ["ID paciente"], value: patient.id, required: true },
     { names: ["Nombre completo"], value: patient.name, required: true },
@@ -1114,6 +1180,11 @@ function saveControlOpticoPatient_(clinicalSpreadsheet, input) {
     { names: ["Historia clínica"], value: patient.clinicalHistory, required: false },
     { names: ["Creado"], value: patient.createdAt, required: false },
     { names: ["Actualizado"], value: patient.updatedAt, required: false },
+    ...Object.keys(definitions).map(function (key) {
+      const definition = definitions[key];
+      const value = definition.number && patient[key] ? Number(patient[key]) : patient[key];
+      return { names: [definition.header], value: value, required: false };
+    }),
   ]);
   return { success: true, patient: patient };
 }
@@ -1121,7 +1192,7 @@ function saveControlOpticoPatient_(clinicalSpreadsheet, input) {
 function deleteControlOpticoPatient_(clinicalSpreadsheet, id) {
   const patientId = String(id || "");
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(patientId)) throw new Error("El ID del paciente no es válido.");
-  const table = getControlOpticoSheet_(clinicalSpreadsheet, "Pacientes");
+  const table = getControlOpticoPatientTable_(clinicalSpreadsheet, false);
   const existing = controlOpticoFindRow_(table, ["ID paciente"], patientId);
   if (!existing) throw new Error("No se encontró el paciente.");
   table.sheet.deleteRow(existing.rowNumber);
@@ -1140,21 +1211,38 @@ function normalizeControlOpticoPatient_(input) {
     address: 300,
     notes: 8000,
     clinicalHistory: 12000,
-    createdAt: 40,
-    updatedAt: 40,
   };
+  const definitions = controlOpticoPatientClinicalFields_();
+  Object.keys(definitions).forEach(function (key) { allowed[key] = definitions[key].maxLength; });
   const unknown = Object.keys(input).filter(function (key) { return !Object.prototype.hasOwnProperty.call(allowed, key); });
   if (unknown.length) throw new Error("El registro contiene campos no permitidos.");
   const patient = {};
   Object.keys(allowed).forEach(function (key) {
-    const value = key === "birthDate"
-      ? normalizeControlOpticoBirthDate_(input[key])
-      : input[key] == null ? "" : String(input[key]).trim();
+    const definition = definitions[key];
+    let value;
+    if (key === "birthDate") {
+      value = normalizeControlOpticoBirthDate_(input[key]);
+    } else if (definition && definition.date) {
+      value = normalizeControlOpticoPatientDate_(input[key], definition.header,
+        definition.rejectFuture === true);
+    } else {
+      value = input[key] == null ? "" : String(input[key]).trim();
+    }
     if (value.length > allowed[key]) throw new Error("El campo " + key + " excede el largo permitido.");
+    if (definition && definition.number && value) {
+      const number = Number(value);
+      if (!Number.isFinite(number) || number < definition.number[0] || number > definition.number[1] ||
+          (definition.integer && !Number.isInteger(number))) {
+        throw new Error("El campo " + definition.header + " no es válido.");
+      }
+      value = String(number);
+    }
     patient[key] = value;
   });
   patient.id = patient.id || Utilities.getUuid();
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(patient.id)) throw new Error("El ID del paciente no es válido.");
   if (!patient.name) throw new Error("El nombre del paciente es obligatorio.");
+  patient.phone = normalizeControlOpticoPhone_(patient.phone);
   if (patient.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email)) {
     throw new Error("El correo del paciente no es válido.");
   }
@@ -1165,6 +1253,10 @@ function normalizeControlOpticoPatient_(input) {
 }
 
 function normalizeControlOpticoBirthDate_(value) {
+  return normalizeControlOpticoPatientDate_(value, "Fecha de nacimiento", true, true);
+}
+
+function normalizeControlOpticoPatientDate_(value, fieldName, rejectFuture, allowTimestamp) {
   if (value == null || value === "") return "";
   let text;
   if (value instanceof Date) {
@@ -1174,12 +1266,34 @@ function normalizeControlOpticoBirthDate_(value) {
     text = String(value).trim();
   }
   if (!text) return "";
-  const match = text.match(/^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/);
-  if (!match) throw new Error("La fecha de nacimiento no es válida.");
+  const timestampPattern = allowTimestamp
+    ? /^(?:\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/
+    : /^\d{4}-\d{2}-\d{2}$/;
+  const label = fieldName.charAt(0).toLowerCase() + fieldName.slice(1);
+  if (!timestampPattern.test(text)) throw new Error(label + " no es válida.");
+  const match = text.match(/^(\d{4}-\d{2}-\d{2})/);
   const [year, month, day] = match[1].split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-    throw new Error("La fecha de nacimiento no es válida.");
+    throw new Error(label + " no es válida.");
+  }
+  const today = Utilities.formatDate(new Date(), "America/Guayaquil", "yyyy-MM-dd");
+  if (rejectFuture && match[1] > today) {
+    throw new Error(label + " no puede estar en el futuro.");
   }
   return match[1];
+}
+
+function normalizeControlOpticoPhone_(value) {
+  const phone = String(value || "").trim();
+  if (!phone) return "";
+  if (!/^\+?[\d\s().-]+$/.test(phone)) throw new Error("El teléfono solo puede contener dígitos, espacios, paréntesis o guiones.");
+  let digits = phone.replace(/\D/g, "");
+  if (digits.indexOf("00593") === 0) digits = digits.slice(2);
+  if (digits.indexOf("593") === 0) digits = digits.slice(3);
+  if (digits.indexOf("0") === 0) digits = digits.slice(1);
+  if (!/^9\d{8}$/.test(digits) && !/^[2-7]\d{7}$/.test(digits)) {
+    throw new Error("Ingresa un celular de 10 dígitos (09…) o un teléfono fijo ecuatoriano con código de área.");
+  }
+  return "+593" + digits;
 }

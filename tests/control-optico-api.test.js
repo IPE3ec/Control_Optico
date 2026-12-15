@@ -56,7 +56,9 @@ function makeSpreadsheet(initialSheets) {
           Array.from({ length: columnCount }, (_, c) => this.rows[row + r - 1]?.[column + c - 1] ?? "")
         ),
         getDisplayValues: () => Array.from({ length: rowCount }, (_, r) =>
-          Array.from({ length: columnCount }, (_, c) => String(this.rows[row + r - 1]?.[column + c - 1] ?? ""))
+          Array.from({ length: columnCount }, (_, c) =>
+            String(this.rows[row + r - 1]?.[column + c - 1] ?? "").replace(/^'/, "")
+          )
         ),
         setValue: value => {
           ensure();
@@ -188,6 +190,16 @@ test("finance roles can record expenses but cannot access sales detail", () => {
   assert.throws(() => context.requireControlOpticoAction_(financeAccess, "listSales"), /ventas/);
 });
 
+test("clinic records stay behind the clinic permission", () => {
+  const employeeAccess = {
+    role: "employee",
+    permissions: { sales: true, inventory: false, finance: false, clinic: false },
+  };
+  assert.throws(() => context.requireControlOpticoAction_(employeeAccess, "getPatient"), /acceso a clínica/);
+  employeeAccess.permissions.clinic = true;
+  assert.doesNotThrow(() => context.requireControlOpticoAction_(employeeAccess, "getPatient"));
+});
+
 test("patient birth dates normalize ISO timestamps and reject impossible dates", () => {
   const dateOnly = context.normalizeControlOpticoPatient_({
     name: "Paciente",
@@ -204,4 +216,75 @@ test("patient birth dates normalize ISO timestamps and reject impossible dates",
     name: "Paciente",
     birthDate: "1990-02-30",
   }), /fecha de nacimiento no es válida/);
+  assert.throws(() => context.normalizeControlOpticoPatient_({
+    name: "Paciente",
+    birthDate: "2099-01-01",
+  }), /fecha de nacimiento no puede estar en el futuro/);
+});
+
+test("patient phone and optometry measurements are validated by the backend", () => {
+  const patient = context.normalizeControlOpticoPatient_({
+    name: "Paciente",
+    phone: "0984016027",
+    consultationDate: "2026-12-15",
+    sphereOd: "-1.25",
+    axisOd: "180",
+    intraocularPressureOi: "17.5",
+  });
+  assert.equal(patient.phone, "+593984016027");
+  assert.equal(patient.sphereOd, "-1.25");
+  assert.equal(patient.axisOd, "180");
+  assert.throws(() => context.normalizeControlOpticoPatient_({
+    name: "Paciente",
+    phone: "12345",
+  }), /celular de 10 dígitos/);
+  assert.throws(() => context.normalizeControlOpticoPatient_({
+    name: "Paciente",
+    axisOd: "180.5",
+  }), /Eje OD no es válido/);
+  assert.throws(() => context.normalizeControlOpticoPatient_({
+    name: "Paciente",
+    createdAt: "forged",
+  }), /campos no permitidos/);
+});
+
+test("patient save migrates old sheets and only returns minimal fields in list results", () => {
+  const spreadsheet = makeSpreadsheet({
+    Pacientes: [[
+      "ID paciente", "Nombre completo", "Identificación", "Fecha de nacimiento", "Teléfono",
+      "Correo", "Dirección", "Notas", "Historia clínica", "Creado", "Actualizado",
+    ]],
+  });
+  const saved = context.saveControlOpticoPatient_(spreadsheet, {
+    name: "Paciente",
+    birthDate: "1990-04-03",
+    phone: "0984016027",
+    reasonForVisit: "Control visual",
+    sphereOd: "-1.25",
+    diagnosis: "Registro de prueba",
+  });
+  const full = context.getControlOpticoPatient_(spreadsheet, saved.patient.id).patient;
+  const listed = context.listControlOpticoPatients_(spreadsheet).patients[0];
+
+  assert.equal(full.reasonForVisit, "Control visual");
+  assert.equal(full.sphereOd, "-1.25");
+  assert.equal(full.diagnosis, "Registro de prueba");
+  assert.equal(full.phone, "+593984016027");
+  assert.equal(listed.id, saved.patient.id);
+  assert.equal(Object.hasOwn(listed, "diagnosis"), false);
+  assert.equal(Object.hasOwn(listed, "clinicalHistory"), false);
+});
+
+test("the clinical form exposes every field validated and stored by the backend", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "gestion_paciente.html"), "utf8");
+  const fieldList = html.match(/const clinicalFieldKeys = \[([\s\S]*?)\];/);
+  assert.ok(fieldList, "patient form field list should exist");
+  const formKeys = Array.from(fieldList[1].matchAll(/'([^']+)'/g), match => match[1]);
+  const backendKeys = Object.keys(context.controlOpticoPatientClinicalFields_());
+
+  assert.deepEqual(formKeys, backendKeys);
+  for (const key of backendKeys) {
+    const fieldId = `patient${key[0].toUpperCase()}${key.slice(1)}`;
+    assert.match(html, new RegExp(`id="${fieldId}"`), `${fieldId} should be rendered in the form`);
+  }
 });

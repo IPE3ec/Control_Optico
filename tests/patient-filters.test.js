@@ -40,3 +40,20 @@ test("patient filters combine recent-registration dates, upcoming appointments, 
     ["1"],
   );
 });
+
+test("patient age uses the birthday in local calendar time and rejects invalid or future dates", () => {
+  const today = new Date(2026, 11, 15);
+  assert.equal(window.calculateOpticalPatientAge("2000-12-15", today), 26);
+  assert.equal(window.calculateOpticalPatientAge("2000-12-16", today), 25);
+  assert.equal(window.calculateOpticalPatientAge("2027-01-01", today), null);
+  assert.equal(window.calculateOpticalPatientAge("2000-02-30", today), null);
+});
+
+test("Ecuador phone numbers normalize mobile and landline formats to +593", () => {
+  assert.equal(window.normalizeEcuadorianPhone("0984016027"), "+593984016027");
+  assert.equal(window.normalizeEcuadorianPhone("9 840 160 27"), "+593984016027");
+  assert.equal(window.normalizeEcuadorianPhone("+593 2 234 5678"), "+59322345678");
+  assert.equal(window.normalizeEcuadorianPhone(""), "");
+  assert.throws(() => window.normalizeEcuadorianPhone("12345"), /celular de 10 dígitos/);
+  assert.throws(() => window.normalizeEcuadorianPhone("09ABC"), /solo dígitos/);
+});
