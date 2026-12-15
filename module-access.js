@@ -25,12 +25,25 @@ window.initializeOpticalModule = async function (permission) {
   const roleLabel = access.role === "admin" ? "Administrador" : access.jobRole;
   const displayName = String(user.displayName || "").trim() ||
     (access.role === "admin" ? "Administrador" : roleLabel || "Personal");
-  document.querySelectorAll("[data-user-name]").forEach(function (element) {
+  const nameElements = document.querySelectorAll("[data-user-name]");
+  nameElements.forEach(function (element) {
     element.textContent = displayName;
   });
   document.querySelectorAll("[data-user-role]").forEach(function (element) {
     element.textContent = roleLabel || "Personal";
   });
+  if (nameElements.length) {
+    window.ControlOpticoAPI.request("getConfig", { opticaId: opticaId }).then(function (result) {
+      const configuredDoctor = String(result.config?.nombre_doctor || "").trim();
+      if (configuredDoctor) {
+        nameElements.forEach(function (element) {
+          element.textContent = configuredDoctor;
+        });
+      }
+    }).catch(function (error) {
+      console.warn("No se pudo cargar el nombre configurado del doctor.", error);
+    });
+  }
   return { opticaId: opticaId, access: access, user: user };
 };
 
