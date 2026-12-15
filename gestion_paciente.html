@@ -6,7 +6,7 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="./theme.css?v=8"/>
+<link rel="stylesheet" href="./theme.css?v=11"/>
 <script src="./theme.js?v=8"></script>
 <script id="tailwind-config">
         tailwind.config = {
@@ -125,16 +125,16 @@
 <body class="bg-background text-on-surface min-h-screen pb-24 md:pb-0 md:pl-80">
 <!-- Top Navigation Bar -->
 <header class="w-full top-0 sticky bg-surface shadow-sm border-b border-outline-variant z-40 h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop">
-<div class="flex items-center gap-sm">
+<div class="clinic-header-brand flex items-center gap-sm">
 <span class="material-symbols-outlined text-primary font-headline-md text-headline-md">visibility</span>
 <h1 class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</h1>
 </div>
-<div class="flex items-center gap-md">
+<div class="clinic-header-actions flex items-center gap-md">
 <button class="p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 transition-transform">
 <span class="material-symbols-outlined text-on-surface-variant">notifications</span>
 </button>
-<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center overflow-hidden border border-outline-variant">
-<img alt="Clinic Logo" class="w-full h-full object-cover" data-alt="A professional medical headshot of a female optometrist in a clean, bright clinical setting. She is wearing a white lab coat and a subtle smile, conveying trust and expertise. The background is softly blurred, showing hints of modern optical equipment in a high-key, airy light-mode aesthetic with soft blue and white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbKDXRUahkWrNQbd97-RBArWJzWNnUom6mWQoim2o4wkFqDF8mYTX5KfIfvrboc5UReop4URGaorZXDJBKZ5o1UUscC4WufMA51N4NK9QLYADT2x0EYyAjsUtlfkaskO5Fz2IKp2CHswUrbil4hT4J4FJsHhav64MJH7IAuTO44iGVFwvza8ksPdNh7aT62E0WQu64shjZXPV7hQeDo2dTDA7JXr0nmECWMh67kFXCcdaTO-LqXdpOYkXnscSiJDMNYNqiSEKw_Dw"/>
+<div class="clinic-avatar" role="img" aria-label="Control Óptico">
+<span class="material-symbols-outlined" aria-hidden="true">medical_services</span>
 </div>
 </div>
 </header>
@@ -162,18 +162,21 @@
 <!-- Main Content -->
 <main class="p-margin-mobile md:p-margin-desktop max-w-6xl mx-auto">
 <!-- Header & Search -->
-<div class="mb-lg flex flex-col md:flex-row md:items-center justify-between gap-md">
+<div class="patient-toolbar mb-lg flex flex-col xl:flex-row xl:items-center justify-between gap-md">
 <div>
+<div class="patient-title-row">
 <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Gestión de Pacientes</h2>
+<span id="patientCount" class="patient-count" aria-live="polite">Cargando...</span>
+</div>
 <p class="text-on-surface-variant font-body-md text-body-md">Administra tu base de datos de pacientes y su historial clínico.</p>
 </div>
-<div class="relative group w-full md:w-96">
+<div class="patient-search relative group w-full xl:w-96">
 <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
 <input id="patientSearch" class="w-full pl-12 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-md text-body-md" placeholder="Buscar por nombre, DNI o teléfono..." type="search"/>
 </div>
 </div>
 <!-- Filters (Quick Access) -->
-<div class="flex gap-sm overflow-x-auto hide-scrollbar mb-lg pb-2">
+<div class="patient-filter-bar flex flex-wrap gap-sm mb-lg pb-2" role="group" aria-label="Filtrar pacientes">
 <button type="button" data-patient-filter="all" aria-pressed="true" class="px-md py-xs bg-primary text-white rounded-full font-label-md text-label-md">Todos</button>
 <button type="button" data-patient-filter="recent" aria-pressed="false" class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Recientes (30 días)</button>
 <button type="button" data-patient-filter="upcoming" aria-pressed="false" class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Con turno</button>
@@ -181,7 +184,7 @@
 </div>
 <p id="patientFilterNotice" hidden class="mb-md rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status"></p>
 <!-- Patient List Grid -->
-<div id="patientGrid" hidden class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter"></div>
+<div id="patientGrid" hidden class="patient-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter" aria-live="polite"></div>
 </main>
 <!-- Floating Action Button (FAB) -->
 <button id="addPatientBtn" type="button" class="fixed bottom-24 right-6 md:bottom-10 md:right-10 w-14 h-14 bg-primary text-white rounded-2xl shadow-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 group">
@@ -270,9 +273,12 @@
   const search = document.getElementById('patientSearch');
   const deleteButton = document.getElementById('deletePatientBtn');
   const filterNotice = document.getElementById('patientFilterNotice');
+  const patientCount = document.getElementById('patientCount');
   const filterButtons = [...document.querySelectorAll('[data-patient-filter]')];
   let patients = [];
   let appointments = [];
+  let appointmentsLoaded = false;
+  let appointmentsRequest = null;
   let activeFilter = 'all';
 
   function escapeHtml(value) {
@@ -283,22 +289,34 @@
 
   function renderPatients() {
     grid.hidden = false;
+    grid.setAttribute('aria-busy', 'false');
+    patientCount.textContent = `${patients.length} ${patients.length === 1 ? 'paciente' : 'pacientes'}`;
     const visible = window.filterOpticalPatients(patients, appointments, search.value, activeFilter);
     if (!visible.length) {
-      grid.textContent = patients.length ? 'No hay pacientes que coincidan con la búsqueda y el filtro.' : 'Todavía no hay pacientes registrados.';
+      const emptyTitle = patients.length ? 'No encontramos coincidencias' : 'Aún no hay pacientes';
+      const emptyDescription = patients.length
+        ? 'Prueba con otro nombre, documento o filtro.'
+        : 'Registra la primera ficha para comenzar el historial clínico.';
+      grid.innerHTML = `<div class="patient-empty-state">
+        <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
+        <h3>${emptyTitle}</h3>
+        <p>${emptyDescription}</p>
+      </div>`;
       return;
     }
     grid.innerHTML = visible.map(patient => `
-      <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm">
-        <div class="flex justify-between items-start mb-md">
-          <div class="w-16 h-16 rounded-full bg-primary-container text-primary flex items-center justify-center">
-            <span class="material-symbols-outlined text-3xl">person</span>
+      <article class="patient-card">
+        <div class="patient-card-head">
+          <div class="patient-card-avatar">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
           </div>
-          <span class="bg-primary-container text-primary px-3 py-1 rounded-full font-label-sm text-label-sm">Ficha clínica</span>
+          <span class="patient-card-label">Ficha clínica</span>
         </div>
-        <h3 class="font-headline-md text-body-lg font-bold text-on-surface mb-xs">${escapeHtml(patient.name)}</h3>
-        <p class="text-on-surface-variant text-sm">${escapeHtml(patient.phone || patient.identification || 'Sin teléfono')}</p>
-        <button type="button" class="edit-patient mt-4 w-full rounded-lg bg-surface-container py-2" data-id="${escapeHtml(patient.id)}">Abrir ficha</button>
+        <div class="patient-card-info">
+          <h3>${escapeHtml(patient.name)}</h3>
+          <p>${escapeHtml(patient.phone || patient.identification || 'Sin teléfono')}</p>
+        </div>
+        <button type="button" class="edit-patient patient-card-action" data-id="${escapeHtml(patient.id)}" aria-label="Abrir ficha de ${escapeHtml(patient.name)}">Abrir ficha</button>
       </article>
     `).join('');
     grid.querySelectorAll('.edit-patient').forEach(button => {
@@ -324,37 +342,84 @@
   }
 
   async function loadPatients() {
+    renderPatientLoading();
     try {
-      const context = await moduleReady;
-      if (!context) return;
-      const [patientsResult, appointmentsResult] = await Promise.allSettled([
-        window.ControlOpticoAPI.request('listPatients', { opticaId }),
-        window.ControlOpticoAPI.request('getAppointments', { opticaId }),
-      ]);
-      if (patientsResult.status === 'rejected') throw patientsResult.reason;
-      if (!Array.isArray(patientsResult.value.patients)) throw new Error('El servidor devolvió una lista de pacientes inválida.');
-      patients = patientsResult.value.patients;
-      if (appointmentsResult.status === 'fulfilled' && Array.isArray(appointmentsResult.value.appointments)) {
-        appointments = appointmentsResult.value.appointments;
-      } else {
-        appointments = [];
-        filterButtons.filter(button => button.dataset.patientFilter === 'upcoming' || button.dataset.patientFilter === 'no-upcoming')
-          .forEach(button => { button.disabled = true; });
-        filterNotice.hidden = false;
-        filterNotice.textContent = `No se pudieron cargar las citas; los filtros de turnos están desactivados. ${appointmentsResult.status === 'rejected' ? appointmentsResult.reason.message : 'La respuesta del servidor no es válida.'}`;
-        console.error('No se pudieron cargar las citas para filtrar pacientes:', appointmentsResult.status === 'rejected'
-          ? appointmentsResult.reason
-          : new Error('El servidor devolvió una lista de citas inválida.'));
+      await window.ControlOpticoAPIReady;
+      const user = await window.ControlOpticoAuth.getReadyUser();
+      if (!user || !opticaId) {
+        await moduleReady;
+        return;
       }
+      const patientRequest = window.ControlOpticoAPI.request('listPatients', { opticaId });
+      const [context, patientsResult] = await Promise.all([moduleReady, patientRequest]);
+      if (!context) return;
+      if (!Array.isArray(patientsResult.patients)) throw new Error('El servidor devolvió una lista de pacientes inválida.');
+      patients = patientsResult.patients;
       renderPatients();
     } catch (error) {
-      grid.textContent = `No se pudieron cargar las fichas: ${error.message}`;
+      grid.hidden = false;
+      grid.setAttribute('aria-busy', 'false');
+      patientCount.textContent = 'No disponible';
+      grid.innerHTML = '';
+      const errorMessage = document.createElement('p');
+      errorMessage.className = 'patient-load-error';
+      errorMessage.textContent = `No se pudieron cargar las fichas: ${error.message}`;
+      grid.append(errorMessage);
+      console.error('No se pudieron cargar las fichas de pacientes:', error);
     }
   }
 
-  filterButtons.forEach(button => button.addEventListener('click', () => {
+  function renderPatientLoading() {
+    grid.hidden = false;
+    grid.setAttribute('aria-busy', 'true');
+    grid.innerHTML = Array.from({ length: 3 }, () => `
+      <article class="patient-skeleton-card" aria-hidden="true">
+        <div class="patient-skeleton-head"><span></span><i></i></div>
+        <span class="patient-skeleton-line patient-skeleton-line-wide"></span>
+        <span class="patient-skeleton-line"></span>
+        <span class="patient-skeleton-button"></span>
+      </article>
+    `).join('');
+  }
+
+  async function loadAppointments() {
+    if (appointmentsLoaded) return true;
+    if (appointmentsRequest) return appointmentsRequest;
+
+    filterButtons.forEach(button => { button.disabled = true; });
+    filterNotice.hidden = false;
+    filterNotice.textContent = 'Cargando citas para aplicar este filtro...';
+
+    appointmentsRequest = (async () => {
+      try {
+        const result = await window.ControlOpticoAPI.request('getAppointments', { opticaId });
+        if (!Array.isArray(result.appointments)) throw new Error('El servidor devolvió una lista de citas inválida.');
+        appointments = result.appointments;
+        appointmentsLoaded = true;
+        filterNotice.hidden = true;
+        return true;
+      } catch (error) {
+        filterNotice.textContent = `No se pudieron cargar las citas; los filtros de turnos están desactivados. ${error.message}`;
+        console.error('No se pudieron cargar las citas para filtrar pacientes:', error);
+        return false;
+      } finally {
+        filterButtons.forEach(button => {
+          const needsAppointments = button.dataset.patientFilter === 'upcoming' ||
+            button.dataset.patientFilter === 'no-upcoming';
+          button.disabled = needsAppointments && !appointmentsLoaded;
+        });
+        appointmentsRequest = null;
+      }
+    })();
+
+    return appointmentsRequest;
+  }
+
+  filterButtons.forEach(button => button.addEventListener('click', async () => {
     if (button.disabled) return;
-    activeFilter = button.dataset.patientFilter;
+    const nextFilter = button.dataset.patientFilter;
+    if ((nextFilter === 'upcoming' || nextFilter === 'no-upcoming') && !(await loadAppointments())) return;
+    activeFilter = nextFilter;
     filterButtons.forEach(filterButton => {
       const active = filterButton === button;
       filterButton.setAttribute('aria-pressed', String(active));

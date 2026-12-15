@@ -10,6 +10,16 @@ html.dark {
   color-scheme: dark;
 }
 
+html.dark body.config-page {
+  --card-bg: #111827;
+  --text-main: #e2e8f0;
+  --text-muted: #cbd5e1;
+  --border-color: #334155;
+  --neutral-brand: #f1f5f9;
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+
 html.dark body {
   background-color: #0f172a !important;
   color: #e2e8f0 !important;
@@ -218,4 +228,368 @@ html.dark [class~="bg-error-container"] {
 
 html.dark [class~="text-[#424242]"] {
   color: #e2e8f0 !important;
+}
+
+html.dark body.config-page .color-card {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html.dark body.config-page .header .icon-wrapper {
+  background-color: #3b1b5b;
+  color: #e9d5ff;
+}
+
+body > main > section.rounded-2xl.border {
+  border-color: #e2e8f0;
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html.dark body > main > section.rounded-2xl.border {
+  border-color: #334155;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.clinic-avatar {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid #e9d5ff;
+  border-radius: 50%;
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.patient-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.patient-count,
+.patient-card-label {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: #f3e8ff;
+  color: #6b21a8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.4rem 0.75rem;
+}
+
+.patient-filter-bar > button {
+  min-height: 2.5rem;
+  white-space: nowrap;
+}
+
+.patient-filter-bar > button[aria-pressed="true"] {
+  border-color: #7b2fbe;
+  background: #7b2fbe;
+  color: #fff;
+}
+
+.patient-filter-bar > button[aria-pressed="true"]:hover {
+  border-color: #63229e;
+  background: #63229e;
+}
+
+.patient-filter-bar > button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.patient-grid {
+  align-items: stretch;
+}
+
+.patient-card,
+.patient-skeleton-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  background: #fff;
+  padding: 1.25rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.patient-card {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.patient-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+}
+
+.patient-card-head,
+.patient-skeleton-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.patient-card-avatar {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 1rem;
+  background: #f3e8ff;
+  color: #6b21a8;
+  font-size: 1.5rem;
+}
+
+.patient-card-info {
+  min-height: 3.5rem;
+  overflow-wrap: anywhere;
+}
+
+.patient-card-info h3 {
+  color: #1e293b;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.patient-card-info p {
+  margin-top: 0.25rem;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.patient-card-action {
+  width: 100%;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #f1f5f9;
+  color: #334155;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.patient-card-action:hover {
+  background: #ede9fe;
+  color: #6b21a8;
+}
+
+.patient-empty-state,
+.patient-load-error {
+  grid-column: 1 / -1;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #475569;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.patient-empty-state .material-symbols-outlined {
+  color: #7e22ce;
+  font-size: 2.25rem;
+}
+
+.patient-empty-state h3 {
+  margin-top: 0.75rem;
+  color: #1e293b;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.patient-empty-state p {
+  margin-top: 0.35rem;
+}
+
+.patient-load-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.patient-skeleton-head span,
+.patient-skeleton-head i,
+.patient-skeleton-line,
+.patient-skeleton-button {
+  display: block;
+  background: linear-gradient(100deg, #f1f5f9 20%, #e2e8f0 45%, #f1f5f9 70%);
+  background-size: 200% 100%;
+  animation: optical-skeleton 1.2s ease-in-out infinite;
+}
+
+.patient-skeleton-head span {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+}
+
+.patient-skeleton-head i {
+  width: 6rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+}
+
+.patient-skeleton-line {
+  width: 65%;
+  height: 0.875rem;
+  border-radius: 0.5rem;
+}
+
+.patient-skeleton-line-wide {
+  width: 90%;
+  height: 1.25rem;
+}
+
+.patient-skeleton-button {
+  width: 100%;
+  height: 2.75rem;
+  margin-top: auto;
+  border-radius: 0.75rem;
+}
+
+@keyframes optical-skeleton {
+  to { background-position-x: -200%; }
+}
+
+html.dark .clinic-avatar,
+html.dark .patient-card-avatar,
+html.dark .patient-card-label,
+html.dark .patient-count {
+  border-color: #5b21b6;
+  background: #3b1b5b;
+  color: #e9d5ff;
+}
+
+html.dark .patient-card,
+html.dark .patient-skeleton-card,
+html.dark .patient-empty-state {
+  border-color: #334155;
+  background: #111827;
+  color: #cbd5e1;
+}
+
+html.dark .patient-card-info h3,
+html.dark .patient-empty-state h3 {
+  color: #f1f5f9;
+}
+
+html.dark .patient-card-info p {
+  color: #cbd5e1;
+}
+
+html.dark .patient-card-action {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+html.dark .patient-card-action:hover {
+  background: #3b1b5b;
+  color: #e9d5ff;
+}
+
+html.dark .patient-skeleton-head span,
+html.dark .patient-skeleton-head i,
+html.dark .patient-skeleton-line,
+html.dark .patient-skeleton-button {
+  background: linear-gradient(100deg, #1e293b 20%, #334155 45%, #1e293b 70%);
+  background-size: 200% 100%;
+}
+
+html.dark .patient-load-error {
+  border-color: #7f1d1d;
+  background: #450a0a;
+  color: #fecaca;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patient-card,
+  .patient-card-action {
+    transition: none;
+  }
+
+  .patient-skeleton-head span,
+  .patient-skeleton-head i,
+  .patient-skeleton-line,
+  .patient-skeleton-button {
+    animation: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  body[class~="md:pl-80"] {
+    padding-bottom: 6rem !important;
+    padding-left: 0 !important;
+  }
+
+  body[class~="md:pl-80"] > aside {
+    display: none !important;
+  }
+
+  body[class~="md:pl-80"] > footer[class~="md:hidden"],
+  body[class~="md:pl-80"] > nav[class~="md:hidden"] {
+    display: flex !important;
+  }
+
+  body[class~="md:pl-80"] > main {
+    padding: 1.5rem !important;
+  }
+
+  body[class~="md:pl-80"] > header {
+    padding-right: 1.5rem !important;
+    padding-left: 1.5rem !important;
+  }
+
+  body[class~="md:pl-80"] > #addPatientBtn {
+    right: 1.5rem !important;
+    bottom: 6.25rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .clinic-header-brand {
+    gap: 0.25rem;
+  }
+
+  .clinic-header-brand h1 {
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+
+  .clinic-header-brand > .material-symbols-outlined {
+    font-size: 1.25rem;
+  }
+
+  .clinic-header-actions {
+    gap: 0.25rem;
+  }
+
+  .clinic-header-actions > button:first-child {
+    padding: 0.375rem;
+  }
+
+  .clinic-avatar {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .optical-theme-toggle {
+    width: 2.5rem;
+    height: 2.5rem;
+    justify-content: center;
+    gap: 0;
+    padding: 0.5rem;
+  }
+
+  .optical-theme-toggle [data-theme-label] {
+    display: none;
+  }
 }
