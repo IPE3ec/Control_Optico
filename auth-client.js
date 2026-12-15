@@ -59,17 +59,28 @@ window.ControlOpticoAPIReady = (async () => {
       if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(apiUrl)) {
         throw new Error("Configura la URL /exec del nuevo Apps Script de Control Óptico.");
       }
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        mode: "cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          ...values,
-          action,
-          idToken: await user.getIdToken(),
-        }),
-      });
-      const body = await response.text();
+      const idToken = await user.getIdToken();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let response;
+      let body;
+      try {
+        response = await fetch(apiUrl, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...values, action, idToken }),
+          signal: controller.signal,
+        });
+        body = await response.text();
+      } catch (error) {
+        if (error.name === "AbortError") {
+          throw new Error("El servidor tardó demasiado en responder. Intenta de nuevo.");
+        }
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+      }
       let result;
       try {
         result = JSON.parse(body);

@@ -386,12 +386,9 @@
         element.classList.toggle('hidden', !canFinance);
       });
 
-      // 1. Cargar configuración de la óptica (nombre, colores, etc.)
-      const configResponse = await window.ControlOpticoAPI.request('getConfig', scope);
-      const config = configResponse.config;
-
-      if (config) {
-        // Actualizar nombre de la óptica en el header y sidebar
+      window.ControlOpticoAPI.request('getConfig', scope).then(configResponse => {
+        const config = configResponse.config;
+        if (!config) return;
         if (config.nombre_optica) {
           document.getElementById('brandNameHeader').textContent = config.nombre_optica;
           document.getElementById('brandNameHeaderTop').textContent = config.nombre_optica;
@@ -401,11 +398,10 @@
         document.getElementById('doctorNameHeader').textContent = displayName;
         document.getElementById('welcomeMessage').textContent =
           `Bienvenido, ${displayName}. Revisa la actividad de tu óptica.`;
-        // Aplicar colores personalizados
         if (config.primary) {
           document.documentElement.style.setProperty('--primary', config.primary);
         }
-      }
+      }).catch(error => showDashboardModuleError('configuración', error));
 
       const today = new Date();
       const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;

@@ -2,6 +2,10 @@
   color-scheme: light;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html.dark {
   color-scheme: dark;
 }
@@ -24,7 +28,10 @@ html.dark [class~="bg-surface-container-low"],
 html.dark [class~="bg-surface-container"],
 html.dark [class~="bg-surface-container-high"],
 html.dark [class~="bg-slate-100"],
-html.dark [class~="bg-gray-100"] {
+html.dark [class~="bg-slate-200"],
+html.dark [class~="bg-slate-300"],
+html.dark [class~="bg-gray-100"],
+html.dark [class~="bg-gray-200"] {
   background-color: #1e293b !important;
 }
 
@@ -69,7 +76,8 @@ html.dark [class~="text-gray-500"] {
 
 html.dark [class~="text-primary"],
 html.dark [class~="text-violet-700"],
-html.dark [class~="text-violet-800"] {
+html.dark [class~="text-violet-800"],
+html.dark [class~="text-violet-900"] {
   color: #d8b4fe !important;
 }
 
@@ -146,4 +154,68 @@ html.dark .optical-theme-toggle {
 .optical-theme-toggle:focus-visible {
   outline: 3px solid #a855f7;
   outline-offset: 2px;
+}
+
+html.dark :is(
+  [class~="text-green-600"], [class~="text-green-700"],
+  [class~="text-emerald-600"], [class~="text-emerald-700"], [class~="text-emerald-800"],
+  [class~="text-secondary"]
+) {
+  color: #86efac !important;
+}
+
+html.dark :is(
+  [class~="text-yellow-600"], [class~="text-yellow-700"],
+  [class~="text-amber-600"], [class~="text-amber-700"], [class~="text-amber-800"], [class~="text-amber-900"]
+) {
+  color: #fde68a !important;
+}
+
+html.dark :is(
+  [class~="text-red-600"], [class~="text-red-700"],
+  [class~="text-rose-500"], [class~="text-rose-600"], [class~="text-rose-700"], [class~="text-rose-800"],
+  [class~="text-error"]
+) {
+  color: #fca5a5 !important;
+}
+
+html.dark :is(
+  [class~="text-blue-600"], [class~="text-blue-700"],
+  [class~="text-indigo-600"], [class~="text-indigo-700"]
+) {
+  color: #93c5fd !important;
+}
+
+html.dark :is(
+  [class~="bg-green-100"], [class~="bg-emerald-50"], [class~="bg-emerald-100"],
+  [class~="bg-secondary/10"]
+) {
+  background-color: #123b2b !important;
+}
+
+html.dark :is([class~="bg-yellow-100"], [class~="bg-amber-50"], [class~="bg-amber-100"]) {
+  background-color: #422006 !important;
+}
+
+html.dark :is([class~="bg-blue-50"], [class~="bg-blue-100"]) {
+  background-color: #172554 !important;
+}
+
+html.dark :is(
+  [class~="bg-red-50"], [class~="bg-red-100"],
+  [class~="bg-rose-50"], [class~="bg-rose-100"]
+) {
+  background-color: #450a0a !important;
+}
+
+html.dark :is([class~="bg-violet-50"], [class~="bg-purple-50"]) {
+  background-color: #2e1065 !important;
+}
+
+html.dark [class~="bg-error-container"] {
+  background-color: #450a0a !important;
+}
+
+html.dark [class~="text-[#424242]"] {
+  color: #e2e8f0 !important;
 }

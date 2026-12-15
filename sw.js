@@ -1,4 +1,4 @@
-const CACHE_NAME = 'control-optico-v7';
+const CACHE_NAME = 'control-optico-v8';
 const urlsToCache = [
   './',
   './login.html',

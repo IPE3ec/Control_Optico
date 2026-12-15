@@ -181,104 +181,7 @@
 </div>
 <p id="patientFilterNotice" hidden class="mb-md rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status"></p>
 <!-- Patient List Grid -->
-<div id="patientGrid" hidden class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-<!-- Patient Card 1 -->
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm hover:shadow-md transition-shadow group">
-<div class="flex justify-between items-start mb-md">
-<div class="w-16 h-16 rounded-full overflow-hidden border-2 border-primary-fixed ring-4 ring-background">
-<img alt="Juan Pérez" class="w-full h-full object-cover" data-alt="A portrait of a middle-aged man with short dark hair and a friendly expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgPnKvi9aHyBFhyB4w1r_SUny9TURhzl6syWHw3lQ0dCNPpvmySIrTY6brnLsk1n8HswdKA8LYqOMQJ4W0zYp4tSdp65Ti0uIQBmZZM46YAWaXZWwRAXFSe6t8UOYbb-WkkIE8ruFvUq6m2sdZztuUo9prEjjnDqEA6WnHqczt3EhbyvU0WcyGo3WazNhjXxUSI-w3p5ViSGnJX-q3XqgNUMbb_Rw65ok0xOrxnvqisS-fPet8GpMoCnEmMw_dDBZQfB8AKuTFgmE"/>
-</div>
-<span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full font-label-sm text-label-sm">Active</span>
-</div>
-<h3 class="font-headline-md text-body-lg font-bold text-on-surface mb-xs">Juan Pérez</h3>
-<div class="flex items-center gap-xs text-on-surface-variant font-label-sm text-label-sm mb-lg">
-<span class="material-symbols-outlined text-[18px]">history</span>
-<span>Última visita: 12 Oct 2023</span>
-</div>
-<div class="grid grid-cols-2 gap-sm">
-<button class="flex items-center justify-center gap-xs bg-surface-container text-on-surface-variant py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors active:scale-95">
-<span class="material-symbols-outlined text-[20px]">visibility</span>
-<span>Ficha</span>
-</button>
-<button class="flex items-center justify-center gap-xs bg-secondary-container text-secondary py-2 rounded-lg font-label-md text-label-md hover:bg-secondary-container/80 transition-colors active:scale-95">
-<span class="material-symbols-outlined text-[20px]">chat</span>
-<span>Mensaje</span>
-</button>
-</div>
-</div>
-<!-- Patient Card 2 -->
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm hover:shadow-md transition-shadow group">
-<div class="flex justify-between items-start mb-md">
-<div class="w-16 h-16 rounded-full overflow-hidden border-2 border-primary-fixed ring-4 ring-background">
-<img alt="Elena García" class="w-full h-full object-cover" data-alt="A portrait of a confident young woman smiling warmly." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFIdK5kD1C9rdn9STDWSj-C04nlGlplzFPNdpetVzeZ7RGxfe4TagN1cSeXAo3EBF2r3bcSDrl0aZJ9b8Gmgd9d6i2suuwW_2UO3yWBwj76_3XHcza_OpfEDeEVy1-zdDvLUeCxBlYwRKUjxfqAdaTgsVAA_wfiUQB8XZKyNsgGUYLDf3ulVLPINjpQjiaYqXtSFtT7dfKuDgygyPKlW-KPkbtham0VkI2vE9qhOxMzAWHPsucxijdWNTmINcITvyeqINMah-ekZY"/>
-</div>
-<span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full font-label-sm text-label-sm">Active</span>
-</div>
-<h3 class="font-headline-md text-body-lg font-bold text-on-surface mb-xs">Elena García</h3>
-<div class="flex items-center gap-xs text-on-surface-variant font-label-sm text-label-sm mb-lg">
-<span class="material-symbols-outlined text-[18px]">history</span>
-<span>Última visita: 05 Nov 2023</span>
-</div>
-<div class="grid grid-cols-2 gap-sm">
-<button class="flex items-center justify-center gap-xs bg-surface-container text-on-surface-variant py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors active:scale-95">
-<span class="material-symbols-outlined text-[20px]">visibility</span>
-<span>Ficha</span>
-</button>
-<button class="flex items-center justify-center gap-xs bg-secondary-container text-secondary py-2 rounded-lg font-label-md text-label-md hover:bg-secondary-container/80 transition-colors active:scale-95">
-<span class="material-symbols-outlined text-[20px]">chat</span>
-<span>Mensaje</span>
-</button>
-</div>
-</div>
-<!-- Patient Card 3 -->
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm hover:shadow-md transition-shadow group">
-<div class="flex justify-between items-start mb-md">
-<div class="w-16 h-16 rounded-full overflow-hidden border-2 border-primary-fixed ring-4 ring-background">
-<img alt="Carlos Méndez" class="w-full h-full object-cover" data-alt="A portrait of an elderly man with white hair and glasses." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5xho1NCIr26hpuPBgFfw2ETdAGEPNsdx5ulaDxXx4i5InsSdqItPVNOnOcYNFryt2SRl-aCMZWE22eoutp6FANU6ff9R15BHND664X974eMpITgQeIJfp7lzq9yLL2RiYBNeq8F3MHZHm8WGovfq09pXVBy7vE8RkeosjZE1lEHgHk46Ho1-W_iMIwtWmUp7tS4wkpjqtdB_G9UyFhJu7LnyeP4XGpxPEus_jxpO4PGOPBtkFRXyACEcI-UIhswkGoyEMObokMkI"/>
-</div>
-<span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full font-label-sm text-label-sm">Active</span>
-</div>
-<h3 class="font-headline-md text-body-lg font-bold text-on-surface mb-xs">Carlos Méndez</h3>
-<div class="flex items-center gap-xs text-on-surface-variant font-label-sm text-label-sm mb-lg">
-<span class="material-symbols-outlined text-[18px]">history</span>
-<span>Última visita: 28 Oct 2023</span>
-</div>
-<div class="grid grid-cols-2 gap-sm">
-<button class="flex items-center justify-center gap-xs bg-surface-container text-on-surface-variant py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors active:scale-95">
-<span class="material-symbols-outlined text-[20px]">visibility</span>
-<span>Ficha</span>
-</button>
-<button class="flex items-center justify-center gap-xs bg-secondary-container text-secondary py-2 rounded-lg font-label-md text-label-md hover:bg-secondary-container/80 transition-colors active:scale-95">
-<span class="material-symbols-outlined text-[20px]">chat</span>
-<span>Mensaje</span>
-</button>
-</div>
-</div>
-<!-- Patient Card 4 -->
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm hover:shadow-md transition-shadow group">
-<div class="flex justify-between items-start mb-md">
-<div class="w-16 h-16 rounded-full overflow-hidden border-2 border-primary-fixed ring-4 ring-background">
-<img alt="Sofía Ruiz" class="w-full h-full object-cover" data-alt="A portrait of a young woman with a calm and intellectual look, wearing modern stylish glasses." src="https://lh3.googleusercontent.com/aida-public/AB6AXuArndGNaPesI0tDkjuiOWu5nPWJH80bH9-uL9P5NmywZpCk3yWy8ICXy8BPFpEV9vpRZ5GteShmtzl_Ks1mAaDOfJyxQInHMBE3lDL55sLNdVVLPexNqmtDBaPNrX5QcrC3P8LNNoCnkKZrHScyuy8khAy9EbXYU6rjrEZCC-e_h6o-QJU6kO4VpmDs2FhUr41oVuU0YTJE9sPO-rl_CIdBJXHZEjqLgk27QUNriRrOlogk6ekF-XRns0ncBZEvL-2NdBwNWMgcOjg"/>
-</div>
-<span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full font-label-sm text-label-sm">Active</span>
-</div>
-<h3 class="font-headline-md text-body-lg font-bold text-on-surface mb-xs">Sofía Ruiz</h3>
-<div class="flex items-center gap-xs text-on-surface-variant font-label-sm text-label-sm mb-lg">
-<span class="material-symbols-outlined text-[18px]">history</span>
-<span>Última visita: 15 Nov 2023</span>
-</div>
-<div class="grid grid-cols-2 gap-sm">
-<button class="flex items-center justify-center gap-xs bg-surface-container text-on-surface-variant py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors active:scale-95">
-<span class="material-symbols-outlined text-[20px]">visibility</span>
-<span>Ficha</span>
-</button>
-<button class="flex items-center justify-center gap-xs bg-secondary-container text-secondary py-2 rounded-lg font-label-md text-label-md hover:bg-secondary-container/80 transition-colors active:scale-95">
-<span class="material-symbols-outlined text-[20px]">chat</span>
-<span>Mensaje</span>
-</button>
-</div>
-</div>
-</div>
+<div id="patientGrid" hidden class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter"></div>
 </main>
 <!-- Floating Action Button (FAB) -->
 <button id="addPatientBtn" type="button" class="fixed bottom-24 right-6 md:bottom-10 md:right-10 w-14 h-14 bg-primary text-white rounded-2xl shadow-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 group">
@@ -409,7 +312,8 @@
     document.getElementById('patientId').value = patient?.id || '';
     document.getElementById('patientName').value = patient?.name || '';
     document.getElementById('patientIdentification').value = patient?.identification || '';
-    document.getElementById('patientBirthDate').value = patient?.birthDate || '';
+    document.getElementById('patientBirthDate').value =
+      String(patient?.birthDate || '').match(/^\d{4}-\d{2}-\d{2}/)?.[0] || '';
     document.getElementById('patientPhone').value = patient?.phone || '';
     document.getElementById('patientEmail').value = patient?.email || '';
     document.getElementById('patientAddress').value = patient?.address || '';

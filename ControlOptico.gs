@@ -1147,7 +1147,9 @@ function normalizeControlOpticoPatient_(input) {
   if (unknown.length) throw new Error("El registro contiene campos no permitidos.");
   const patient = {};
   Object.keys(allowed).forEach(function (key) {
-    const value = input[key] == null ? "" : String(input[key]).trim();
+    const value = key === "birthDate"
+      ? normalizeControlOpticoBirthDate_(input[key])
+      : input[key] == null ? "" : String(input[key]).trim();
     if (value.length > allowed[key]) throw new Error("El campo " + key + " excede el largo permitido.");
     patient[key] = value;
   });
@@ -1156,11 +1158,28 @@ function normalizeControlOpticoPatient_(input) {
   if (patient.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email)) {
     throw new Error("El correo del paciente no es válido.");
   }
-  if (patient.birthDate && !/^\d{4}-\d{2}-\d{2}$/.test(patient.birthDate)) {
-    throw new Error("La fecha de nacimiento no es válida.");
-  }
   if (JSON.stringify(patient).length > CONTROL_OPTICO_MAX_PATIENT_JSON) {
     throw new Error("El registro clínico excede el tamaño permitido.");
   }
   return patient;
+}
+
+function normalizeControlOpticoBirthDate_(value) {
+  if (value == null || value === "") return "";
+  let text;
+  if (value instanceof Date) {
+    if (!Number.isFinite(value.getTime())) throw new Error("La fecha de nacimiento no es válida.");
+    text = value.toISOString();
+  } else {
+    text = String(value).trim();
+  }
+  if (!text) return "";
+  const match = text.match(/^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/);
+  if (!match) throw new Error("La fecha de nacimiento no es válida.");
+  const [year, month, day] = match[1].split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    throw new Error("La fecha de nacimiento no es válida.");
+  }
+  return match[1];
 }

@@ -187,3 +187,21 @@ test("finance roles can record expenses but cannot access sales detail", () => {
   assert.doesNotThrow(() => context.requireControlOpticoAction_(financeAccess, "saveExpense"));
   assert.throws(() => context.requireControlOpticoAction_(financeAccess, "listSales"), /ventas/);
 });
+
+test("patient birth dates normalize ISO timestamps and reject impossible dates", () => {
+  const dateOnly = context.normalizeControlOpticoPatient_({
+    name: "Paciente",
+    birthDate: "1990-04-03",
+  });
+  const timestamp = context.normalizeControlOpticoPatient_({
+    name: "Paciente",
+    birthDate: "1990-04-03T00:00:00.000Z",
+  });
+
+  assert.equal(dateOnly.birthDate, "1990-04-03");
+  assert.equal(timestamp.birthDate, "1990-04-03");
+  assert.throws(() => context.normalizeControlOpticoPatient_({
+    name: "Paciente",
+    birthDate: "1990-02-30",
+  }), /fecha de nacimiento no es válida/);
+});
