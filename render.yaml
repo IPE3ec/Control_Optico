@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: corp360-opticas
+    runtime: static
+    branch: main
+    buildCommand: echo "No build step required"
+    staticPublishPath: .
