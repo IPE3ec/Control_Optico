@@ -19,9 +19,14 @@ const context = vm.createContext({
   Session: { getScriptTimeZone: () => "UTC" },
   String,
   Utilities: {
-    formatDate: (date, timeZone, format) => format === "yyyy-MM-dd"
-      ? date.toISOString().slice(0, 10)
-      : date.toISOString(),
+    formatDate: (date, timeZone, format) => {
+      const shifted = timeZone === "America/Guayaquil"
+        ? new Date(date.getTime() - 5 * 60 * 60 * 1000)
+        : date;
+      if (format === "yyyy-MM") return shifted.toISOString().slice(0, 7);
+      if (format === "yyyy-MM-dd") return shifted.toISOString().slice(0, 10);
+      return shifted.toISOString();
+    },
     getUuid: () => `test-${++nextId}`,
   },
 });
@@ -192,6 +197,52 @@ test("finance roles can record expenses but cannot access sales detail", () => {
   assert.throws(() => context.requireControlOpticoAction_(financeAccess, "listSales"), /ventas/);
 });
 
+test("audit history is admin-only and records outcomes without clinical values", () => {
+  const spreadsheet = makeSpreadsheet({});
+  const identity = { email: "doctor@example.com", uid: "firebase-uid" };
+  const access = { role: "employee", branch: "Centro" };
+  const input = {
+    opticaId: "optica-1",
+    id: "patient-1",
+    patient: { id: "patient-1", diagnosis: "sensitive diagnosis" },
+  };
+  const result = context.runControlOpticoAuditedAction_(
+    spreadsheet, identity, access, "savePatient", input,
+    () => ({ success: true, patient: { id: "patient-1" } }),
+  );
+  assert.equal(result.success, true);
+  const auditRows = spreadsheet.getSheet("Auditoría").rows;
+  assert.equal(auditRows[1][6], "Centro");
+  assert.equal(auditRows[1][7], "savePatient");
+  assert.equal(auditRows[1][9], "patient-1");
+  assert.equal(auditRows[1][10], "Completada");
+  assert.doesNotMatch(JSON.stringify(auditRows), /sensitive diagnosis/);
+
+  assert.throws(() => context.runControlOpticoAuditedAction_(
+    spreadsheet, identity, access, "deletePatient", { id: "patient-2" },
+    () => { throw new Error("operation failed"); },
+  ), /operation failed/);
+  assert.equal(spreadsheet.getSheet("Auditoría").rows[2][10], "Fallida");
+  assert.throws(() => context.requireControlOpticoAction_(access, "listAuditLog"), /Solo el administrador/);
+});
+
+test("employees receive only operational configuration fields", () => {
+  const spreadsheet = makeSpreadsheet({
+    "Configuración": [
+      ["Clave", "Valor no secreto"],
+      ["nombre_optica", "Óptica QA"],
+      ["tax_rate", "15"],
+      ["ruc", "1799999999001"],
+      ["correo_notificaciones", "admin@example.com"],
+    ],
+  });
+  const result = JSON.parse(JSON.stringify(context.getControlOpticoConfigForAccess_(
+    spreadsheet, { role: "employee" },
+  )));
+
+  assert.deepEqual(result.config, { nombre_optica: "Óptica QA", tax_rate: "15" });
+});
+
 test("configuration stores the VAT rate and validates supported logo data", () => {
   const spreadsheet = makeSpreadsheet({
     "Configuración": [[
@@ -253,7 +304,7 @@ test("employee invitations open the dedicated password-creation flow", () => {
 
 test("team page reuses its prefetched list and reloads after employee changes", () => {
   const usersPage = fs.readFileSync(path.join(__dirname, "..", "usuarios.html"), "utf8");
-  assert.match(usersPage, /await loadUsers\(await usersResultPromise\);/);
+  assert.match(usersPage, /await Promise\.all\(\[loadUsers\(await usersResultPromise\), loadAuditLog\(\)\]\);/);
   assert.match(usersPage, /await loadUsers\(\);\s*\}\s*catch \(error\)/);
 });
 
@@ -493,6 +544,161 @@ test("patient save migrates old sheets and only returns minimal fields in list r
   assert.equal(Object.hasOwn(listed, "clinicalHistory"), false);
 });
 
+test("clinic patient records are isolated by branch and unassigned legacy records stay hidden", () => {
+  const spreadsheet = makeSpreadsheet({
+    Pacientes: [[
+      "ID paciente", "Nombre completo", "Identificación", "Fecha de nacimiento", "Teléfono",
+      "Correo", "Dirección", "Notas", "Historia clínica", "Creado", "Actualizado",
+    ], ["legacy-patient", "Sin asignar", "", "", "", "", "", "", "", "", ""]],
+  });
+  const admin = { role: "admin" };
+  const centro = { role: "employee", branch: "Centro" };
+  const norte = { role: "employee", branch: "Norte" };
+  const patient = context.saveControlOpticoPatient_(spreadsheet, {
+    name: "Paciente Centro",
+    branch: "Centro",
+    phone: "0984016027",
+  }, admin).patient;
+  context.saveControlOpticoPatient_(spreadsheet, {
+    name: "Paciente Norte",
+    branch: "Norte",
+  }, admin);
+
+  assert.deepEqual(
+    Array.from(context.listControlOpticoPatients_(spreadsheet, centro).patients, item => item.id),
+    [patient.id],
+  );
+  assert.equal(context.getControlOpticoPatient_(spreadsheet, patient.id, norte).patient, null);
+  assert.equal(context.getControlOpticoPatient_(spreadsheet, "legacy-patient", centro).patient, null);
+  assert.throws(() => context.saveControlOpticoPatient_(spreadsheet, {
+    id: patient.id,
+    name: patient.name,
+    branch: "Norte",
+  }, centro), /otra sucursal/);
+  assert.throws(() => context.saveControlOpticoPatient_(spreadsheet, {
+    id: "legacy-patient",
+    name: "Sin asignar",
+  }, centro), /clasifique/);
+});
+
+test("appointments inherit their patient's branch and reject cross-branch patient access", () => {
+  const clinical = makeSpreadsheet({ Pacientes: [[
+    "ID paciente", "Nombre completo", "Identificación", "Fecha de nacimiento", "Teléfono",
+    "Correo", "Dirección", "Notas", "Historia clínica", "Creado", "Actualizado",
+  ]] });
+  const admin = { role: "admin" };
+  const centro = { role: "employee", branch: "Centro" };
+  const centroPatient = context.saveControlOpticoPatient_(clinical, {
+    name: "Paciente Centro",
+    branch: "Centro",
+  }, admin).patient;
+  const nortePatient = context.saveControlOpticoPatient_(clinical, {
+    name: "Paciente Norte",
+    branch: "Norte",
+  }, admin).patient;
+  const operations = makeSpreadsheet({});
+  const appointment = {
+    "ID Cita": "",
+    "ID Paciente": centroPatient.id,
+    "Nombre Paciente": centroPatient.name,
+    "Especialista": "Optómetra",
+    "Fecha Cita (AAAA-MM-DD)": "2026-07-20",
+    "Hora Cita": "09:30",
+    "Tipo de Control": "General",
+    "Estado Cita": "Pendiente",
+    Motivo: "",
+  };
+
+  const saved = context.saveControlOpticoAppointment_(operations, clinical, appointment, centro);
+  assert.equal(saved.appointment.Sucursal, "Centro");
+  assert.throws(() => context.saveControlOpticoAppointment_(operations, clinical, {
+    ...appointment,
+    "ID Paciente": nortePatient.id,
+  }, centro), /No se encontró el paciente/);
+  assert.equal(context.getControlOpticoAppointments_(operations, clinical, centro).appointments.length, 1);
+});
+
+test("prescriptions and laboratory orders cannot cross patient branches", () => {
+  const clinical = makeSpreadsheet({ Pacientes: [[
+    "ID paciente", "Nombre completo", "Identificación", "Fecha de nacimiento", "Teléfono",
+    "Correo", "Dirección", "Notas", "Historia clínica", "Creado", "Actualizado",
+  ]] });
+  const operations = makeSpreadsheet({});
+  const admin = { role: "admin" };
+  const centro = { role: "employee", branch: "Centro" };
+  const patient = context.saveControlOpticoPatient_(clinical, {
+    name: "Paciente Norte",
+    branch: "Norte",
+  }, admin).patient;
+  const prescription = context.saveControlOpticoPrescription_(clinical, {
+    patientId: patient.id,
+  }, "admin@example.com", admin).prescription;
+
+  assert.equal(context.listControlOpticoPrescriptions_(clinical, patient.id, centro).prescriptions.length, 0);
+  assert.throws(() => context.saveControlOpticoPrescription_(clinical, {
+    patientId: patient.id,
+  }, "employee@example.com", centro), /No se encontró el paciente/);
+
+  const order = context.saveControlOpticoLabOrder_(operations, clinical, {
+    patientId: patient.id,
+    prescriptionId: prescription.id,
+    provider: "Laboratorio",
+    frame: "Armazón",
+    lens: "Monofocal",
+    deliveryDate: "2026-07-20",
+  }, "admin@example.com", admin).order;
+  assert.equal(order.branch, "Norte");
+  assert.equal(context.listControlOpticoLabOrders_(operations, clinical, centro).orders.length, 0);
+  assert.throws(() => context.updateControlOpticoLabOrderStatus_(
+    operations, order.id, "Listo para entrega", "employee@example.com", centro,
+  ), /otra sucursal/);
+});
+
+test("operational lists only return records assigned to the employee branch", () => {
+  const spreadsheet = makeSpreadsheet({
+    Inventario: [
+      ["ID producto", "Nombre", "Categoría", "SKU", "Costo", "Precio", "Existencia", "Stock mínimo", "Actualizado", "Sucursal"],
+      ["product-centro", "Producto Centro", "", "", 1, 2, 3, 0, "", "Centro"],
+      ["product-norte", "Producto Norte", "", "", 1, 2, 3, 0, "", "Norte"],
+      ["product-unassigned", "Producto antiguo", "", "", 1, 2, 3, 0, "", ""],
+    ],
+    Ventas: [
+      ["ID venta", "Fecha", "Vendedor", "Cliente", "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos", "Sucursal"],
+      ["sale-centro", "2026-07-20", "", "", 10, 15, 1.5, 11.5, "Efectivo", "[]", "Centro"],
+      ["sale-norte", "2026-07-20", "", "", 20, 15, 3, 23, "Efectivo", "[]", "Norte"],
+      ["sale-unassigned", "2026-07-20", "", "", 30, 15, 4.5, 34.5, "Efectivo", "[]", ""],
+    ],
+    Gastos: [
+      ["ID gasto", "Fecha", "Categoría", "Descripción", "Beneficiario", "Valor", "Método de pago", "Registrado por", "Sucursal"],
+      ["expense-centro", "2026-07-20", "", "", "", 2, "Efectivo", "", "Centro"],
+      ["expense-norte", "2026-07-20", "", "", "", 3, "Efectivo", "", "Norte"],
+    ],
+    "Cierres de caja": [
+      ["ID cierre", "Fecha", "Efectivo esperado", "Efectivo contado", "Tarjeta esperada", "Tarjeta contado", "Transferencia esperada", "Transferencia contado", "Otros esperados", "Otros contados", "Total esperado", "Total contado", "Diferencia", "Cerrado por", "Creado", "Sucursal"],
+      ["close-centro", "2026-07-20", 10, 10, 0, 0, 0, 0, 0, 0, 10, 10, 0, "", "", "Centro"],
+      ["close-norte", "2026-07-20", 20, 20, 0, 0, 0, 0, 0, 0, 20, 20, 0, "", "", "Norte"],
+    ],
+  });
+  const centro = { role: "employee", branch: "Centro" };
+
+  assert.deepEqual(
+    Array.from(context.listControlOpticoInventory_(spreadsheet, centro).items, item => item.id),
+    ["product-centro"],
+  );
+  assert.deepEqual(
+    Array.from(context.listControlOpticoSales_(spreadsheet, "2026-07", centro).sales, sale => sale.id),
+    ["sale-centro"],
+  );
+  assert.deepEqual(
+    Array.from(context.listControlOpticoExpenses_(spreadsheet, "2026-07", centro).expenses, expense => expense.id),
+    ["expense-centro"],
+  );
+  assert.deepEqual(
+    Array.from(context.listControlOpticoCashClosures_(spreadsheet, "2026-07", centro).closures, closure => closure.id),
+    ["close-centro"],
+  );
+});
+
 test("the clinical form exposes every field validated and stored by the backend", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "gestion_paciente.html"), "utf8");
   const fieldList = html.match(/const clinicalFieldKeys = \[([\s\S]*?)\];/);
@@ -515,4 +721,83 @@ test("the clinical history page loads real patient data instead of embedding sam
   assert.match(history, /gestion_paciente\.html\?cliente=.*&id=/);
   assert.match(patients, /historia_clinica\.html\?cliente=.*&id=/);
   assert.doesNotMatch(history, /Elena Rodríguez|GM-8829|\+52 55 1234 5678|20\/50/);
+});
+
+test("sale tax calculation avoids IEEE-754 rounding drift", () => {
+  const sale = context.normalizeControlOpticoSale_({
+    paymentMethod: "Efectivo",
+    items: [{ productId: "lens-1", quantity: 1 }],
+  }, inventory, 0.15, "seller@example.com");
+
+  assert.equal(sale.subtotal, 19.99);
+  assert.equal(sale.tax, 3);
+  assert.equal(sale.total, 22.99);
+});
+
+test("Ecuador timezone assigns late-evening end-of-month UTC sales to the Ecuador calendar month", () => {
+  const spreadsheet = makeSpreadsheet({
+    Ventas: [
+      ["ID venta", "Fecha", "Vendedor", "Cliente", "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos", "Sucursal"],
+      ["sale-late-march", "2026-04-01T00:30:00.000Z", "seller@example.com", "Cliente", 10, 15, 1.5, 11.5, "Efectivo", "[]", "Centro"],
+      ["sale-april", "2026-04-01T15:00:00.000Z", "seller@example.com", "Cliente", 20, 15, 3, 23, "Efectivo", "[]", "Centro"],
+    ],
+  });
+  const centro = { role: "employee", branch: "Centro" };
+  const marchSales = context.listControlOpticoSales_(spreadsheet, "2026-03", centro).sales;
+  const aprilSales = context.listControlOpticoSales_(spreadsheet, "2026-04", centro).sales;
+
+  assert.deepEqual(Array.from(marchSales, s => s.id), ["sale-late-march"]);
+  assert.deepEqual(Array.from(aprilSales, s => s.id), ["sale-april"]);
+});
+
+test("appointments validate statuses and stay visible to branch employees if patient was deleted", () => {
+  const clinical = makeSpreadsheet({
+    Pacientes: [[
+      "ID paciente", "Nombre completo", "Identificación", "Fecha de nacimiento", "Teléfono",
+      "Correo", "Dirección", "Notas", "Historia clínica", "Creado", "Actualizado", "Sucursal",
+    ]],
+  });
+  const operations = makeSpreadsheet({});
+  const admin = { role: "admin" };
+  const centro = { role: "employee", branch: "Centro" };
+  const patient = context.saveControlOpticoPatient_(clinical, {
+    name: "Paciente Temporal",
+    branch: "Centro",
+  }, admin).patient;
+
+  assert.throws(() => context.saveControlOpticoAppointment_(operations, clinical, {
+    "ID Paciente": patient.id,
+    "Nombre Paciente": patient.name,
+    "Fecha Cita (AAAA-MM-DD)": "2026-07-20",
+    "Hora Cita": "09:30",
+    "Estado Cita": "Invalido",
+  }, centro), /estado de la cita no es válido/);
+
+  context.saveControlOpticoAppointment_(operations, clinical, {
+    "ID Paciente": patient.id,
+    "Nombre Paciente": patient.name,
+    "Fecha Cita (AAAA-MM-DD)": "2026-07-20",
+    "Hora Cita": "09:30",
+    "Estado Cita": "Pendiente",
+  }, centro);
+
+  context.deleteControlOpticoPatient_(clinical, patient.id, admin);
+  const appointments = context.getControlOpticoAppointments_(operations, clinical, centro).appointments;
+  assert.equal(appointments.length, 1);
+  assert.throws(() => context.deleteControlOpticoAppointment_(operations, "", centro), /ID de la cita/);
+});
+
+test("active pages provide sign-out controls, desktop theme header, and no insecure admin_panel", () => {
+  assert.equal(fs.existsSync(path.join(__dirname, "..", "admin_panel.html")), false);
+  const activePages = [
+    "dashboard.html", "ventas.html", "inventario.html", "finanzas.html",
+    "gestion_paciente.html", "historia_clinica.html", "agenda-citas.html",
+    "ordenes_laboratorio.html", "usuarios.html", "config.html",
+  ];
+  for (const file of activePages) {
+    const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    assert.match(html, /data-logout-button/, `${file} should include a logout button`);
+  }
+  const themeJs = fs.readFileSync(path.join(__dirname, "..", "theme.js"), "utf8");
+  assert.match(themeJs, /!el\.classList\.contains\("md:hidden"\)/);
 });

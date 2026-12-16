@@ -85,11 +85,8 @@
       <span id="brandName" data-brand-name class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</span>
     </div>
     <div class="flex items-center gap-4">
-      <button id="bellBtn" class="material-symbols-outlined text-on-surface-variant p-2 rounded-full hover:bg-surface-container-low transition-colors relative">
-        notifications
-        <span id="badgeCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
-      </button>
       <button id="gearBtn" data-admin-only hidden aria-label="Configuración de la óptica" class="material-symbols-outlined text-on-surface-variant p-2 rounded-full hover:bg-surface-container-low transition-colors">settings</button>
+      <button type="button" data-logout-button aria-label="Cerrar sesión" title="Cerrar sesión" class="material-symbols-outlined text-rose-700 p-2 rounded-full hover:bg-rose-50 transition-colors">logout</button>
       <div class="clinic-avatar" role="img" aria-label="Control Óptico">
         <span class="material-symbols-outlined" aria-hidden="true">medical_services</span>
       </div>
@@ -119,12 +116,17 @@
       <a data-admin-only hidden data-page="usuarios.html" href="usuarios.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md"><span class="material-symbols-outlined mr-4">manage_accounts</span>Equipo</a>
       <a data-admin-only hidden data-page="config.html" href="config.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md"><span class="material-symbols-outlined mr-4">settings</span>Configuración</a>
     </nav>
+    <div class="px-4 pt-3 border-t border-outline-variant">
+      <button type="button" data-logout-button class="w-full flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors">
+        <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+      </button>
+    </div>
   </aside>
 
   <!-- ===== MAIN CONTENT ===== -->
   <main class="p-4 md:p-6 max-w-none mx-auto">
     <!-- Encabezado -->
-    <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <header class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h2 data-page-title class="text-2xl md:text-3xl font-bold text-on-surface flex items-center gap-2">
           <span class="material-symbols-outlined text-primary">calendar_month</span> Agenda de Citas
@@ -134,7 +136,7 @@
       <button id="newAppointmentBtn" class="bg-primary text-white px-5 py-2 rounded-xl font-semibold flex items-center gap-2 shadow-md hover:opacity-90 active:scale-95 transition-all">
         <span class="material-symbols-outlined">add</span> Nueva Cita
       </button>
-    </div>
+    </header>
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       <section class="xl:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
@@ -233,6 +235,9 @@
               <option value="Cancelada">Cancelada</option>
             </select>
           </div>
+          <label data-admin-only hidden class="block text-sm font-medium text-on-surface-variant">Sucursal
+            <input id="appointmentBranchInput" maxlength="180" class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-2.5 bg-background">
+          </label>
         </div>
         <div class="flex gap-3 mt-6">
           <button type="submit" class="flex-1 bg-primary text-white py-2.5 rounded-xl font-semibold hover:opacity-90 active:scale-95 transition-all">Guardar</button>
@@ -384,7 +389,7 @@
           if (confirm('¿Eliminar esta cita?')) {
             try {
               await window.ControlOpticoAPI.request('deleteAppointment', { opticaId, citaId: id });
-              loadAppointments();
+              loadAppointments(activeFilter);
             } catch (error) {
               alert('Error al eliminar: ' + error.message);
             }
@@ -403,17 +408,21 @@
         document.getElementById('patientIdInput').value = cita['ID Paciente'] || '';
         document.getElementById('reasonInput').value = cita.Motivo || '';
         pacienteInput.value = cita['Nombre Paciente'] || '';
+        pacienteInput.readOnly = Boolean(cita['ID Paciente']);
         especialistaInput.value = cita['Especialista'] || '';
         fechaInput.value = appointmentDateKey(cita);
         horaInput.value = cita['Hora Cita'] || '';
         tipoControlInput.value = cita['Tipo de Control'] || 'General';
         estadoInput.value = cita['Estado Cita'] || 'Pendiente';
+        document.getElementById('appointmentBranchInput').value = cita.Sucursal || '';
       } else {
         modalTitle.textContent = 'Nueva Cita';
         editId.value = '';
         document.getElementById('patientIdInput').value = '';
         document.getElementById('reasonInput').value = '';
         form.reset();
+        pacienteInput.readOnly = false;
+        document.getElementById('appointmentBranchInput').value = '';
         // valores por defecto
         fechaInput.value = dateKey(new Date());
         horaInput.value = '09:00';
@@ -462,13 +471,14 @@
         'Tipo de Control': tipoControlInput.value,
         'Estado Cita': estadoInput.value,
         Motivo: document.getElementById('reasonInput').value,
+        Sucursal: document.getElementById('appointmentBranchInput').value.trim(),
         // Se podría añadir más campos si existen en la hoja
       };
 
       try {
         await window.ControlOpticoAPI.request('saveAppointment', { opticaId, cita: data });
         closeModalFn();
-        loadAppointments();
+        loadAppointments(activeFilter);
       } catch (error) {
         alert('Error de conexión: ' + error.message);
       }

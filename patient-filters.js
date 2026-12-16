@@ -13,7 +13,10 @@ window.filterOpticalPatients = function (patients, appointments, query, filter, 
   };
   const hasUpcomingAppointment = patient => appointments.some(appointment => {
     const state = normalize(appointment["Estado Cita"]);
-    return normalize(appointment["Nombre Paciente"]) === normalize(patient.name) &&
+    const matchesPatient = appointment["ID Paciente"]
+      ? String(appointment["ID Paciente"]) === String(patient.id)
+      : normalize(appointment["Nombre Paciente"]) === normalize(patient.name);
+    return matchesPatient &&
       dateKey(appointment["Fecha Cita (AAAA-MM-DD)"]) >= today &&
       state !== "cancelada";
   });

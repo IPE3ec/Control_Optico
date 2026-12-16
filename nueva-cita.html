@@ -159,17 +159,18 @@
     document.getElementById("appointmentDate").value = localDate();
 
     try {
-      const [patientsResult, configResult] = await Promise.all([
+      const [patientsResult, loadedConfig] = await Promise.all([
         window.ControlOpticoAPI.request("listPatients", { opticaId: context.opticaId }),
-        window.ControlOpticoAPI.request("getConfig", { opticaId: context.opticaId }),
+        context.configReady,
       ]);
       if (!Array.isArray(patientsResult.patients)) throw new Error("El servidor devolvió una lista de pacientes inválida.");
       patients = patientsResult.patients;
-      clinicName = configResult.config?.nombre_optica || clinicName;
-      doctorName = configResult.config?.nombre_doctor || "";
-      messageTemplate = configResult.config?.plantilla_whatsapp || messageTemplate;
+      const config = loadedConfig || {};
+      clinicName = config.nombre_optica || clinicName;
+      doctorName = config.nombre_doctor || "";
+      messageTemplate = config.plantilla_whatsapp || messageTemplate;
       document.getElementById("specialistInput").value = doctorName;
-      const doctorEmail = configResult.config?.correo_notificaciones || "";
+      const doctorEmail = config.correo_notificaciones || "";
       if (doctorEmail) document.getElementById("doctorEmailLabel").textContent = `Notificación pendiente de configurar · ${doctorEmail}`;
       patientSelect.replaceChildren(new Option("Selecciona un paciente", ""));
       patients.forEach(patient => {
@@ -213,6 +214,7 @@
             "Tipo de Control": document.getElementById("appointmentType").value,
             "Estado Cita": document.getElementById("appointmentStatus").value,
             Motivo: document.getElementById("appointmentReason").value.trim(),
+            Sucursal: patient.branch || "",
           },
         });
         const appointmentId = result.appointment?.["ID Cita"];

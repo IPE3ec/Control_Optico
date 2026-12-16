@@ -51,9 +51,16 @@
         <a data-module-permission="clinic" data-module-page="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
         <a aria-current="page" data-module-permission="clinic" data-module-page="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span>Laboratorio</a>
         <a data-module-permission="sales" data-module-page="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+        <a data-module-permission="inventory" data-module-page="inventario.html"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
         <a data-module-permission="finance" data-module-page="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Finanzas</a>
-        <a data-admin-only data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
+        <a data-admin-only hidden data-module-page="usuarios.html"><span class="material-symbols-outlined">manage_accounts</span>Equipo</a>
+        <a data-admin-only hidden data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
       </nav>
+      <div class="mt-auto border-t border-outline-variant pt-3">
+        <button type="button" data-logout-button class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+        </button>
+      </div>
     </aside>
 
     <div class="lab-main">
@@ -62,6 +69,7 @@
         <div class="flex flex-wrap gap-2">
           <input id="orderSearch" type="search" placeholder="Buscar orden o paciente..." class="rounded border-outline-variant text-sm">
           <button id="newOrderButton" type="button" class="inline-flex items-center gap-2 rounded bg-primary px-4 py-2 text-sm font-semibold text-white"><span class="material-symbols-outlined">add</span>Nueva orden</button>
+          <button type="button" data-logout-button aria-label="Cerrar sesión" title="Cerrar sesión" class="md:hidden rounded border border-rose-200 px-2.5 py-2 text-sm font-semibold text-rose-700"><span class="material-symbols-outlined align-middle">logout</span></button>
         </div>
       </header>
       <main class="grid gap-4 p-4 md:p-8">
@@ -234,13 +242,13 @@
     document.getElementById("orderDelivery").min = localDate();
     document.getElementById("orderDelivery").value = localDate(5);
     try {
-      const [patientResult, configResult] = await Promise.all([
+      const [patientResult, config] = await Promise.all([
         window.ControlOpticoAPI.request("listPatients", { opticaId: context.opticaId }),
-        window.ControlOpticoAPI.request("getConfig", { opticaId: context.opticaId }),
+        context.configReady,
       ]);
       if (!Array.isArray(patientResult.patients)) throw new Error("El servidor devolvió una lista de pacientes inválida.");
       patients = patientResult.patients;
-      if (configResult.config?.nombre_optica) document.getElementById("brandName").textContent = configResult.config.nombre_optica;
+      if (config?.nombre_optica) document.getElementById("brandName").textContent = config.nombre_optica;
       patientSelect.innerHTML = `<option value="">Selecciona un paciente</option>`;
       patients.forEach(patient => {
         const option = document.createElement("option");

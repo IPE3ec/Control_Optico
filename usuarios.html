@@ -54,10 +54,16 @@
           <a data-module-permission="clinic" data-module-page="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
           <a data-module-permission="clinic" data-module-page="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span>Laboratorio</a>
           <a data-module-permission="sales" data-module-page="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+          <a data-module-permission="inventory" data-module-page="inventario.html"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
           <a data-module-permission="finance" data-module-page="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Facturación y finanzas</a>
           <a aria-current="page" data-admin-only data-module-page="usuarios.html"><span class="material-symbols-outlined">manage_accounts</span>Equipo y permisos</a>
           <a data-admin-only data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
         </nav>
+      </div>
+      <div class="border-t border-outline-variant pt-3">
+        <button type="button" data-logout-button class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+        </button>
       </div>
     </aside>
     <div class="team-main">
@@ -66,6 +72,7 @@
           <h1 data-page-title class="text-xl font-bold text-on-surface">Equipo y permisos</h1>
           <p class="text-sm text-on-surface-variant">Administra el acceso y los permisos del personal.</p>
         </div>
+        <button type="button" data-logout-button aria-label="Cerrar sesión" title="Cerrar sesión" class="md:hidden rounded border border-rose-200 px-2.5 py-2 text-sm font-semibold text-rose-700"><span class="material-symbols-outlined align-middle">logout</span></button>
       </header>
 
   <main class="team-layout grid grid-cols-12 items-start gap-5 p-4 md:p-8">
@@ -79,6 +86,22 @@
       </div>
       <div id="usersMessage" class="hidden rounded p-3 mb-4 text-sm" role="status" aria-live="polite"></div>
       <div id="usersList" class="space-y-3 text-sm text-on-surface-variant" aria-live="polite"><span class="loading-spinner" aria-hidden="true"></span> Cargando empleados...</div>
+      <section class="mt-8 border-t border-outline-variant pt-5" aria-labelledby="auditHeading">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="auditHeading" class="text-lg font-bold">Historial de auditoría</h2>
+            <p class="mt-1 text-sm text-on-surface-variant">Acciones administrativas y accesos a expedientes, sin copiar datos clínicos.</p>
+          </div>
+          <button id="reloadAuditButton" type="button" class="rounded border border-outline-variant px-3 py-2 text-sm font-semibold text-primary">Actualizar</button>
+        </div>
+        <p id="auditMessage" class="mt-3 text-sm text-on-surface-variant" role="status" aria-live="polite">Cargando historial...</p>
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full min-w-[42rem] text-left text-xs">
+            <thead><tr><th class="px-2 py-2">Fecha</th><th class="px-2 py-2">Usuario</th><th class="px-2 py-2">Acción</th><th class="px-2 py-2">Entidad</th><th class="px-2 py-2">Sucursal</th><th class="px-2 py-2">Resultado</th></tr></thead>
+            <tbody id="auditEvents"><tr><td class="px-2 py-2" colspan="6">Sin eventos cargados.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
     <section class="col-span-5 grid gap-5">
@@ -98,8 +121,8 @@
           <label class="block text-sm font-medium">Correo de acceso
             <input id="userEmail" type="email" required maxlength="254" autocomplete="email" class="mt-1 w-full rounded border-outline-variant" placeholder="empleado@optica.com">
           </label>
-          <label class="block text-sm font-medium">Sucursal <span class="font-normal text-slate-400">(opcional)</span>
-            <input id="userBranch" maxlength="180" class="mt-1 w-full rounded border-outline-variant" placeholder="Sucursal">
+          <label class="block text-sm font-medium">Sucursal <span class="font-normal text-slate-500">(obligatoria al activar)</span>
+            <input id="userBranch" maxlength="180" class="mt-1 w-full rounded border-outline-variant" placeholder="Ej: Matriz">
           </label>
           <label class="block text-sm font-medium">Perfil
             <select id="userRole" class="mt-1 w-full rounded border-outline-variant">
@@ -154,6 +177,9 @@
   <script type="module">
     const list = document.getElementById('usersList');
     const message = document.getElementById('usersMessage');
+    const auditEvents = document.getElementById('auditEvents');
+    const auditMessage = document.getElementById('auditMessage');
+    const reloadAuditButton = document.getElementById('reloadAuditButton');
     const opticaId = new URLSearchParams(location.search).get('cliente') || '';
     let context;
     let usersResultPromise;
@@ -268,8 +294,37 @@
       }
     }
 
+    async function loadAuditLog() {
+      reloadAuditButton.disabled = true;
+      auditMessage.textContent = 'Cargando historial...';
+      try {
+        const result = await window.ControlOpticoAPI.request('listAuditLog', { opticaId });
+        if (!Array.isArray(result.events)) throw new Error('El servidor devolvió un historial inválido.');
+        if (!result.events.length) {
+          auditEvents.innerHTML = '<tr><td class="px-2 py-2" colspan="6">Todavía no hay eventos registrados.</td></tr>';
+        } else {
+          auditEvents.innerHTML = result.events.map(event => `
+            <tr class="border-t border-outline-variant">
+              <td class="px-2 py-2 whitespace-nowrap">${escapeHtml(event.date)}</td>
+              <td class="px-2 py-2 break-all">${escapeHtml(event.user)}</td>
+              <td class="px-2 py-2">${escapeHtml(event.action)}</td>
+              <td class="px-2 py-2">${escapeHtml(event.entity)}${event.entityId ? ` · ${escapeHtml(event.entityId)}` : ''}</td>
+              <td class="px-2 py-2">${escapeHtml(event.branch || 'Sin asignar')}</td>
+              <td class="px-2 py-2">${escapeHtml(event.outcome)}</td>
+            </tr>
+          `).join('');
+        }
+        auditMessage.textContent = `Se muestran hasta ${result.events.length} eventos recientes.`;
+      } catch (error) {
+        auditMessage.textContent = `No se pudo cargar el historial: ${error.message}`;
+      } finally {
+        reloadAuditButton.disabled = false;
+      }
+    }
+
     document.getElementById('newUserButton').addEventListener('click', () => editUser());
     document.getElementById('clearFormButton').addEventListener('click', () => editUser());
+    reloadAuditButton.addEventListener('click', loadAuditLog);
     document.getElementById('userRole').addEventListener('change', event => {
       const templates = {
         Optometrista: { clinic: true, sales: false, inventory: false, finance: false },
@@ -293,6 +348,13 @@
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      const branch = document.getElementById('userBranch').value.trim();
+      const status = document.getElementById('userStatus').value;
+      if (status === 'Activo' && !branch) {
+        showMessage('Asigna una sucursal antes de activar al empleado.', true);
+        document.getElementById('userBranch').focus();
+        return;
+      }
       const button = document.getElementById('saveUserButton');
       button.disabled = true;
       try {
@@ -309,8 +371,8 @@
             name: document.getElementById('userName').value.trim(),
             email: document.getElementById('userEmail').value.trim(),
             role: document.getElementById('userRole').value,
-            branch: document.getElementById('userBranch').value.trim(),
-            status: document.getElementById('userStatus').value,
+            branch,
+            status,
             permissions,
           },
         });
@@ -324,7 +386,7 @@
       }
     });
 
-    await loadUsers(await usersResultPromise);
+    await Promise.all([loadUsers(await usersResultPromise), loadAuditLog()]);
   </script>
 </body>
 </html>

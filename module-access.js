@@ -1,7 +1,72 @@
+window.escapeOpticalHtml = function (value) {
+  return String(value || "").replace(/[&<>"']/g, function (char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[char];
+  });
+};
+
+window.mountOpticalSessionActions = function (opticaId) {
+  if (typeof document.querySelectorAll !== "function") return;
+  const logoutRedirect = opticaId
+    ? "login.html?cliente=" + encodeURIComponent(opticaId)
+    : "login.html";
+  const bindButton = function (button) {
+    if (!button || button.dataset.logoutBound === "1") return;
+    button.dataset.logoutBound = "1";
+    button.addEventListener("click", async function () {
+      button.disabled = true;
+      try {
+        if (window.ControlOpticoAuth && typeof window.ControlOpticoAuth.signOut === "function") {
+          await window.ControlOpticoAuth.signOut();
+        }
+      } finally {
+        location.replace(logoutRedirect);
+      }
+    });
+  };
+  document.querySelectorAll("[data-logout-button]").forEach(bindButton);
+};
+
+window.populateOpticalBranchList = function (branches) {
+  if (!Array.isArray(branches) || !branches.length ||
+      typeof document.createElement !== "function" || !document.body) {
+    return;
+  }
+  let datalist = document.getElementById("opticalBranchList");
+  if (!datalist) {
+    datalist = document.createElement("datalist");
+    datalist.id = "opticalBranchList";
+    document.body.append(datalist);
+  }
+  datalist.replaceChildren(...branches.map(function (branch) {
+    const option = document.createElement("option");
+    option.value = branch;
+    return option;
+  }));
+  const selectors = [
+    "[data-branch-input]",
+    "#saleBranch", "#productBranch", "#cashBranch", "#expenseBranch",
+    "#patientBranch", "#appointmentBranchInput", "#userBranch",
+  ].join(", ");
+  document.querySelectorAll(selectors).forEach(function (input) {
+    if (input && typeof input.setAttribute === "function") {
+      input.setAttribute("list", "opticalBranchList");
+    }
+  });
+};
+
 window.initializeOpticalModule = async function (permission, options = {}) {
   const opticaId = new URLSearchParams(location.search).get("cliente") || "";
   document.querySelectorAll("[data-module-page]").forEach(function (link) {
     link.href = link.dataset.modulePage + "?cliente=" + encodeURIComponent(opticaId);
+  });
+  document.querySelectorAll("[data-page]").forEach(function (link) {
+    link.href = link.dataset.page + "?cliente=" + encodeURIComponent(opticaId);
   });
   await window.ControlOpticoAPIReady;
   const user = options.user || await window.ControlOpticoAuth.getReadyUser();
@@ -17,12 +82,32 @@ window.initializeOpticalModule = async function (permission, options = {}) {
   }
   document.querySelectorAll("[data-admin-only]").forEach(function (element) {
     element.hidden = access.role !== "admin";
+    if (element.classList) element.classList.toggle("hidden", access.role !== "admin");
   });
   document.querySelectorAll("[data-module-permission]").forEach(function (element) {
     const requiredPermission = element.dataset.modulePermission;
-    element.hidden = access.role !== "admin" &&
+    const hide = access.role !== "admin" &&
       (!access.permissions || access.permissions[requiredPermission] !== true);
+    element.hidden = hide;
+    if (element.classList) element.classList.toggle("hidden", hide);
   });
+  [
+    ["clinic", "[data-clinic-only]"],
+    ["sales", "[data-sales-only]"],
+    ["inventory", "[data-inventory-only]"],
+    ["finance", "[data-finance-only]"],
+  ].forEach(function (entry) {
+    const permKey = entry[0];
+    const selector = entry[1];
+    const hide = access.role !== "admin" &&
+      (!access.permissions || access.permissions[permKey] !== true);
+    document.querySelectorAll(selector).forEach(function (element) {
+      element.hidden = hide;
+      if (element.classList) element.classList.toggle("hidden", hide);
+    });
+  });
+  window.mountOpticalSessionActions(opticaId);
+  window.populateOpticalBranchList(access.branches);
   const roleLabel = access.role === "admin" ? "Administrador" : access.jobRole;
   const displayName = String(user.displayName || "").trim() ||
     (access.role === "admin" ? "Administrador" : roleLabel || "Personal");

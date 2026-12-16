@@ -66,7 +66,8 @@
       }
     });
 
-    const header = document.querySelector("header");
+    const headers = Array.from(document.querySelectorAll("header"));
+    const header = headers.find(el => !el.classList.contains("md:hidden")) || null;
     const host = header && (header.classList.contains("flex")
       ? header
       : header.querySelector(":scope > div.flex") || header);

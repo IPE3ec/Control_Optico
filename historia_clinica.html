@@ -125,11 +125,18 @@
           <a data-module-permission="sales" data-module-page="ventas.html" href="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
           <a data-module-permission="inventory" data-module-page="inventario.html" href="inventario.html"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
           <a data-module-permission="finance" data-module-page="finanzas.html" href="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Finanzas</a>
+          <a data-admin-only hidden data-module-page="usuarios.html" href="usuarios.html"><span class="material-symbols-outlined">manage_accounts</span>Equipo</a>
+          <a data-admin-only hidden data-module-page="config.html" href="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
         </nav>
       </div>
-      <div class="history-user">
-        <span class="history-user-avatar" aria-hidden="true">GM</span>
-        <div><strong data-user-name>Cargando perfil...</strong><small class="block text-on-surface-variant" data-user-role>Usuario</small></div>
+      <div class="grid gap-2">
+        <div class="history-user">
+          <span class="history-user-avatar" aria-hidden="true">GM</span>
+          <div><strong data-user-name>Cargando perfil...</strong><small class="block text-on-surface-variant" data-user-role>Usuario</small></div>
+        </div>
+        <button type="button" data-logout-button class="history-button" style="color:#be123c;border-color:#fecdd3;">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+        </button>
       </div>
     </aside>
 

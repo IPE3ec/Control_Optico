@@ -54,9 +54,16 @@
         <a data-module-permission="clinic" data-module-page="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
         <a data-module-permission="clinic" data-module-page="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span>Laboratorio</a>
         <a data-module-permission="sales" data-module-page="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+        <a data-module-permission="inventory" data-module-page="inventario.html"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
         <a aria-current="page" data-module-permission="finance" data-module-page="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Facturación y finanzas</a>
-        <a data-admin-only data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
+        <a data-admin-only hidden data-module-page="usuarios.html"><span class="material-symbols-outlined">manage_accounts</span>Equipo</a>
+        <a data-admin-only hidden data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
       </nav>
+      <div class="mt-auto border-t border-outline-variant pt-3">
+        <button type="button" data-logout-button class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+        </button>
+      </div>
     </aside>
 
     <div class="finance-main">
@@ -65,6 +72,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <label class="text-sm font-semibold">Período <input id="month" type="month" class="ml-2 rounded border-outline-variant"></label>
           <button id="exportReport" type="button" class="rounded border border-outline-variant bg-white px-3 py-2 text-sm font-semibold text-primary"><span class="material-symbols-outlined align-middle">download</span> Exportar últimos 20</button>
+          <button type="button" data-logout-button aria-label="Cerrar sesión" title="Cerrar sesión" class="md:hidden rounded border border-rose-200 px-2.5 py-2 text-sm font-semibold text-rose-700"><span class="material-symbols-outlined align-middle">logout</span></button>
         </div>
       </header>
 
@@ -101,6 +109,9 @@
               <div id="cashExpected" class="grid gap-2 py-3 text-sm"></div>
               <form id="cashCloseForm" class="grid gap-3 border-t border-outline-variant pt-3">
                 <p class="text-xs text-on-surface-variant">Ingresa los montos contados para registrar el cierre y su diferencia.</p>
+                <label data-admin-only class="text-xs font-semibold">Sucursal
+                  <input id="cashBranch" maxlength="180" placeholder="Sucursal del cierre" class="mt-1 w-full rounded border-outline-variant">
+                </label>
                 <div class="grid grid-cols-2 gap-2">
                   <label class="text-xs font-semibold">Efectivo<input id="cashCounted" type="number" min="0" step="0.01" value="0" required class="mt-1 w-full rounded border-outline-variant"></label>
                   <label class="text-xs font-semibold">Tarjeta<input id="cardCounted" type="number" min="0" step="0.01" value="0" required class="mt-1 w-full rounded border-outline-variant"></label>
@@ -122,6 +133,9 @@
         <div class="grid items-start gap-5 xl:grid-cols-2">
           <form id="expenseForm" class="finance-card grid gap-3 p-5">
             <h2 class="text-lg font-semibold">Registrar gasto</h2>
+            <label data-admin-only class="text-sm font-semibold">Sucursal
+              <input id="expenseBranch" maxlength="180" placeholder="Sucursal del gasto" class="mt-1 w-full rounded border-outline-variant">
+            </label>
             <label class="text-sm font-semibold">Fecha<input id="expenseDate" type="date" required class="mt-1 w-full rounded border-outline-variant"></label>
             <label class="text-sm font-semibold">Categoría<input id="expenseCategory" required maxlength="100" placeholder="Arriendo, servicios, laboratorio..." class="mt-1 w-full rounded border-outline-variant"></label>
             <label class="text-sm font-semibold">Descripción<input id="expenseDescription" maxlength="500" class="mt-1 w-full rounded border-outline-variant"></label>
@@ -250,6 +264,10 @@
 
     const context = await window.initializeOpticalModule("finance");
     if (!context) throw new Error("No se pudo validar el acceso a finanzas.");
+    if (context.access.role === "admin") {
+      document.getElementById("cashBranch").required = true;
+      document.getElementById("expenseBranch").required = true;
+    }
     document.getElementById("month").value = window.opticalMonth();
     document.getElementById("expenseDate").value = localDate();
     try {
@@ -276,6 +294,7 @@
         await window.ControlOpticoAPI.request("saveExpense", {
           expense: {
             date: document.getElementById("expenseDate").value,
+            branch: document.getElementById("expenseBranch").value.trim(),
             category: document.getElementById("expenseCategory").value.trim(),
             description: document.getElementById("expenseDescription").value.trim(),
             payee: document.getElementById("expensePayee").value.trim(),
@@ -301,6 +320,7 @@
         const result = await window.ControlOpticoAPI.request("closeCashRegister", {
           closure: {
             date: localDate(),
+            branch: document.getElementById("cashBranch").value.trim(),
             cash: Number(document.getElementById("cashCounted").value),
             card: Number(document.getElementById("cardCounted").value),
             transfer: Number(document.getElementById("transferCounted").value),

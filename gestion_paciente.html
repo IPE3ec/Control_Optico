@@ -145,7 +145,7 @@
   }
 </style>
 </head>
-<body class="bg-background text-on-surface min-h-screen pb-24 md:pb-0 md:pl-80">
+<body class="bg-background text-on-surface min-h-screen pb-24 md:pb-0 md:pl-60">
 <!-- Top Navigation Bar -->
 <header class="w-full top-0 sticky bg-surface shadow-sm border-b border-outline-variant z-40 h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop">
 <div class="clinic-header-brand flex items-center gap-sm">
@@ -154,8 +154,8 @@
 <h1 data-brand-name class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</h1>
 </div>
 <div class="clinic-header-actions flex items-center gap-md">
-<button class="p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 transition-transform">
-<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+<button type="button" data-logout-button aria-label="Cerrar sesión" title="Cerrar sesión" class="md:hidden p-2 rounded-full text-rose-700 hover:bg-rose-50 transition-colors">
+<span class="material-symbols-outlined">logout</span>
 </button>
 <div class="clinic-avatar" role="img" aria-label="Control Óptico">
 <span class="material-symbols-outlined" aria-hidden="true">medical_services</span>
@@ -163,7 +163,7 @@
 </div>
 </header>
 <!-- Navigation Drawer (Desktop Only) -->
-<aside class="hidden md:flex flex-col py-lg h-full w-80 fixed left-0 top-0 bg-surface shadow-md border-r border-outline-variant z-50">
+<aside class="hidden md:flex flex-col py-lg h-full w-60 fixed left-0 top-0 bg-surface shadow-md border-r border-outline-variant z-50">
 <div class="px-6 mb-8 flex items-center gap-4">
 <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
 <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">medical_services</span>
@@ -182,7 +182,13 @@
 <a data-module-permission="inventory" data-page="inventario.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="inventario.html"><span class="material-symbols-outlined mr-4">inventory_2</span><span>Inventario</span></a>
 <a data-module-permission="finance" data-page="finanzas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="finanzas.html"><span class="material-symbols-outlined mr-4">payments</span><span>Finanzas</span></a>
 <a data-admin-only hidden data-page="usuarios.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="usuarios.html"><span class="material-symbols-outlined mr-4">manage_accounts</span><span>Equipo</span></a>
+<a data-admin-only hidden data-page="config.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="config.html"><span class="material-symbols-outlined mr-4">settings</span><span>Configuración</span></a>
 </nav>
+<div class="px-4 pt-3 border-t border-outline-variant">
+<button type="button" data-logout-button class="w-full flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors">
+<span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+</button>
+</div>
 </aside>
 <!-- Main Content -->
 <main class="p-margin-mobile md:p-margin-desktop max-w-6xl mx-auto">
@@ -273,6 +279,9 @@
         </label>
         <label class="block text-sm">Dirección
           <input id="patientAddress" maxlength="300" autocomplete="street-address" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label data-admin-only hidden class="block text-sm">Sucursal
+          <input id="patientBranch" maxlength="180" autocomplete="organization" class="mt-1 w-full rounded-lg border p-3">
         </label>
       </div>
     </section>
@@ -508,6 +517,7 @@
     }
     document.getElementById('patientEmail').value = patient?.email || '';
     document.getElementById('patientAddress').value = patient?.address || '';
+    document.getElementById('patientBranch').value = patient?.branch || '';
     document.getElementById('patientNotes').value = patient?.notes || '';
     document.getElementById('patientHistory').value = patient?.clinicalHistory || '';
     const today = formatLocalDate(new Date());
@@ -652,6 +662,7 @@
       phone: normalizedPhone,
       email: document.getElementById('patientEmail').value.trim(),
       address: document.getElementById('patientAddress').value.trim(),
+      branch: document.getElementById('patientBranch').value.trim(),
       notes: document.getElementById('patientNotes').value.trim(),
       clinicalHistory: document.getElementById('patientHistory').value.trim(),
       ...Object.fromEntries(clinicalFieldKeys.map(key => [

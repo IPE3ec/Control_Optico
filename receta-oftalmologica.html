@@ -49,7 +49,7 @@
           <span data-default-brand-icon class="material-symbols-outlined text-4xl text-primary">visibility</span>
           <div><h2 data-brand-name id="clinicName" class="font-headline text-2xl font-bold text-primary">Óptica</h2><p data-brand-tagline id="clinicTagline" class="text-sm text-secondary">Clínica y Óptica</p><p id="clinicContact" class="mt-1 text-xs text-on-surface-variant"></p></div>
         </div>
-        <div class="text-right"><p id="prescriptionFolio" class="rx-mono text-sm">Borrador</p><p id="prescriptionDate" class="text-sm text-on-surface-variant"></p></div>
+        <div class="text-right"><p id="prescriptionFolio" class="rx-mono text-sm">Borrador (sin guardar)</p><p id="prescriptionDate" class="text-sm text-on-surface-variant"></p></div>
       </header>
 
       <section class="grid grid-cols-2 gap-3 rounded border border-outline-variant bg-surface-container-low p-4 sm:grid-cols-4">
@@ -161,14 +161,14 @@
     document.getElementById("backToHistory").href = `historia_clinica.html?cliente=${encodeURIComponent(context.opticaId)}&id=${encodeURIComponent(patientId)}`;
     document.getElementById("prescriptionDate").textContent = displayDate(new Date().toISOString());
     try {
-      const [patientResult, configResult, prescriptionResult] = await Promise.all([
+      const [patientResult, loadedConfig, prescriptionResult] = await Promise.all([
         window.ControlOpticoAPI.request("getPatient", { opticaId: context.opticaId, id: patientId }),
-        window.ControlOpticoAPI.request("getConfig", { opticaId: context.opticaId }),
+        context.configReady,
         window.ControlOpticoAPI.request("listPrescriptions", { opticaId: context.opticaId, patientId }),
       ]);
       if (!patientResult.patient || patientResult.patient.id !== patientId) throw new Error("No se encontró la ficha del paciente.");
       patient = patientResult.patient;
-      const config = configResult.config || {};
+      const config = loadedConfig || {};
       const age = window.calculateOpticalPatientAge(patient.birthDate);
       document.getElementById("clinicName").textContent = config.nombre_optica || "Óptica";
       document.getElementById("clinicTagline").textContent = config.eslogan || "Clínica y Óptica";
@@ -184,7 +184,6 @@
       renderRefraction(patient);
       savedPrescriptions = Array.isArray(prescriptionResult.prescriptions) ? prescriptionResult.prescriptions : [];
       renderPrescriptionHistory();
-      if (savedPrescriptions[0]) document.getElementById("prescriptionFolio").textContent = savedPrescriptions[0].folio;
     } catch (error) {
       showMessage(`No se pudo cargar la receta: ${error.message}`, true);
     }

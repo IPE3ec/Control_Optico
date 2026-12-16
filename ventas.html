@@ -23,10 +23,17 @@
       <a data-module-permission="inventory" data-module-page="inventario.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
       <a data-module-permission="finance" data-module-page="finanzas.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">payments</span>Finanzas</a>
       <a data-admin-only hidden data-module-page="usuarios.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">manage_accounts</span>Equipo</a>
+      <a data-admin-only hidden data-module-page="config.html" class="flex items-center gap-3 px-5 py-3 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined">settings</span>Configuración</a>
     </nav>
+    <div class="px-4 pt-3 border-t border-outline-variant">
+      <button type="button" data-logout-button class="w-full flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors">
+        <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+      </button>
+    </div>
   </aside>
-  <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface px-4 py-3 md:hidden">
+  <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface px-4 py-3 md:hidden flex items-center justify-between gap-2">
     <div class="flex items-center gap-2"><img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-8 w-8 object-contain"><span data-default-brand-icon class="material-symbols-outlined text-primary">visibility</span><div><strong data-brand-name class="text-primary">Óptica GM</strong><p class="text-xs text-on-surface-variant" data-user-role>Usuario</p></div></div>
+    <button type="button" data-logout-button aria-label="Cerrar sesión" title="Cerrar sesión" class="material-symbols-outlined text-rose-700 p-2 rounded-full hover:bg-rose-50">logout</button>
   </header>
   <main class="grid max-w-none grid-cols-1 gap-5 p-4 md:p-6 xl:grid-cols-12">
     <header class="col-span-full flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4">
@@ -54,6 +61,9 @@
       <p class="mt-1 text-sm text-slate-500">Precios en USD. El impuesto configurado se suma al subtotal.</p>
       <div id="saleMessage" class="my-4 hidden rounded-lg p-3 text-sm" role="status" aria-live="polite"></div>
       <form id="saleForm" class="space-y-4">
+        <label data-admin-only class="block text-sm font-medium">Sucursal
+          <input id="saleBranch" maxlength="180" placeholder="Sucursal de la venta" class="mt-1 w-full rounded-lg border-slate-300">
+        </label>
         <label class="block text-sm font-medium">Cliente (opcional)
           <input id="customer" maxlength="180" class="mt-1 w-full rounded-lg border-slate-300">
         </label>
@@ -121,35 +131,47 @@
     }
 
     function renderInventory() {
+      const branchQuery = context?.access?.role === "admin"
+        ? document.getElementById("saleBranch").value.trim().toLocaleLowerCase("es")
+        : "";
+      const visibleItems = branchQuery
+        ? items.filter(item => String(item.branch || "").trim().toLocaleLowerCase("es") === branchQuery)
+        : items;
       document.getElementById("inventoryValueMetric").textContent = window.formatOpticalMoney(
-        items.reduce((total, item) => total + Number(item.stock) * Number(item.price), 0)
+        visibleItems.reduce((total, item) => total + Number(item.stock) * Number(item.price), 0)
       );
-      const lowStock = items.filter(item => Number(item.stockMin) > 0 && Number(item.stock) <= Number(item.stockMin));
+      const lowStock = visibleItems.filter(item => Number(item.stockMin) > 0 && Number(item.stock) <= Number(item.stockMin));
       document.getElementById("lowStockMetric").textContent = String(lowStock.length);
-      document.getElementById("inventoryItemCount").textContent = `${items.length} productos registrados`;
+      document.getElementById("inventoryItemCount").textContent = `${visibleItems.length} productos registrados`;
       const rows = document.getElementById("inventoryTableRows");
-      if (!items.length) {
-        rows.innerHTML = '<tr><td colspan="4" class="py-4 text-on-surface-variant">Aún no hay productos registrados.</td></tr>';
+      if (!visibleItems.length) {
+        rows.innerHTML = '<tr><td colspan="4" class="py-4 text-on-surface-variant">No hay productos disponibles para esta selección.</td></tr>';
         return;
       }
-      rows.innerHTML = items.map(item => {
+      rows.innerHTML = visibleItems.map(item => {
         const low = Number(item.stockMin) > 0 && Number(item.stock) <= Number(item.stockMin);
         return `<tr class="border-b border-outline-variant last:border-0">
-          <td class="py-3 pr-3"><strong>${escapeHtml(item.name)}</strong><small class="block text-on-surface-variant">${escapeHtml(item.sku || item.category || "Sin SKU")}</small></td>
+          <td class="py-3 pr-3"><strong>${escapeHtml(item.name)}</strong><small class="block text-on-surface-variant">${escapeHtml(item.sku || item.category || "Sin SKU")}${item.branch ? ` · ${escapeHtml(item.branch)}` : ""}</small></td>
           <td class="px-3 py-3 whitespace-nowrap">${window.formatOpticalMoney(item.price)}</td>
           <td class="px-3 py-3"><span class="rounded-full px-2 py-1 text-xs font-semibold ${low ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}">${Number(item.stock)} uds.</span></td>
           <td class="py-3 pl-3">${Number(item.stock) > 0 ? `<button type="button" class="select-sale-item text-sm font-semibold text-primary" data-id="${escapeHtml(item.id)}">Seleccionar</button>` : '<span class="text-on-surface-variant">Agotado</span>'}</td>
         </tr>`;
       }).join("");
       rows.querySelectorAll(".select-sale-item").forEach(button => button.addEventListener("click", () => {
+        const item = items.find(entry => entry.id === button.dataset.id);
+        if (item && context?.access?.role === "admin" && !document.getElementById("saleBranch").value.trim() && item.branch) {
+          document.getElementById("saleBranch").value = item.branch;
+          syncProductOptions();
+        }
         productSelect.value = button.dataset.id;
         document.getElementById("quantity").focus();
       }));
     }
 
     function updateTotals() {
-      const subtotal = cart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-      const tax = Math.round(subtotal * taxRate) / 100;
+      const subtotal = Math.round(cart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0) * 100) / 100;
+      const taxPercent = Math.round(Number(taxRate) * 100) / 100;
+      const tax = Math.round(subtotal * taxPercent) / 100;
       document.getElementById("subtotal").textContent = window.formatOpticalMoney(subtotal);
       document.getElementById("tax").textContent = window.formatOpticalMoney(tax);
       document.getElementById("total").textContent = window.formatOpticalMoney(subtotal + tax);
@@ -168,14 +190,18 @@
       }));
     }
 
-    async function loadProducts() {
-      const result = await window.ControlOpticoAPI.request("listInventory");
-      if (!Array.isArray(result.items)) throw new Error("El servidor devolvió una lista de inventario inválida.");
-      items = result.items;
-      productSelect.replaceChildren(...items.filter(item => item.stock > 0).map(item => {
+    function syncProductOptions() {
+      const branchQuery = context?.access?.role === "admin"
+        ? document.getElementById("saleBranch").value.trim().toLocaleLowerCase("es")
+        : "";
+      const available = items.filter(item =>
+        item.stock > 0 && (!branchQuery || String(item.branch || "").trim().toLocaleLowerCase("es") === branchQuery)
+      );
+      productSelect.replaceChildren(...available.map(item => {
         const option = document.createElement("option");
         option.value = item.id;
-        option.textContent = `${item.name} · ${window.formatOpticalMoney(item.price)} · Stock ${item.stock}`;
+        const branchTag = item.branch ? ` · ${item.branch}` : "";
+        option.textContent = `${item.name}${branchTag} · ${window.formatOpticalMoney(item.price)} · Stock ${item.stock}`;
         return option;
       }));
       if (!productSelect.options.length) {
@@ -184,8 +210,17 @@
         option.value = "";
         productSelect.append(option);
         document.getElementById("submitSale").disabled = true;
+      } else {
+        document.getElementById("submitSale").disabled = false;
       }
       renderInventory();
+    }
+
+    async function loadProducts() {
+      const result = await window.ControlOpticoAPI.request("listInventory");
+      if (!Array.isArray(result.items)) throw new Error("El servidor devolvió una lista de inventario inválida.");
+      items = result.items;
+      syncProductOptions();
     }
 
     async function loadSales() {
@@ -228,6 +263,7 @@
       try {
         const result = await window.ControlOpticoAPI.request("createSale", {
           sale: {
+            branch: document.getElementById("saleBranch").value.trim(),
             customer: document.getElementById("customer").value.trim(),
             paymentMethod: document.getElementById("paymentMethod").value,
             items: cart.map(item => ({ productId: item.productId, quantity: item.quantity })),
@@ -241,18 +277,22 @@
       } catch (error) {
         showMessage(error.message, true);
       } finally {
-        submit.disabled = false;
+        submit.disabled = !productSelect.value;
       }
     });
 
+    document.getElementById("saleBranch").addEventListener("input", syncProductOptions);
     monthInput.value = window.opticalMonth();
     monthInput.addEventListener("change", () => loadSales().catch(error => { salesList.textContent = error.message; }));
     try {
       context = await window.initializeOpticalModule("sales");
       if (context) {
-        const config = await window.ControlOpticoAPI.request("getConfig");
-        if (config.config.tax_rate !== undefined && config.config.tax_rate !== "") {
-          taxRate = Number(config.config.tax_rate);
+        if (context.access.role === "admin") {
+          document.getElementById("saleBranch").required = true;
+        }
+        const config = await context.configReady;
+        if (config && config.tax_rate !== undefined && config.tax_rate !== "") {
+          taxRate = Number(config.tax_rate);
           if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) throw new Error("La tasa de impuesto configurada no es válida.");
         }
         await Promise.all([loadProducts(), loadSales()]);

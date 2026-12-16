@@ -125,7 +125,7 @@
             </button>
             <button id="resetPasswordBtn" type="button" class="w-full text-sm text-[#00685E] font-semibold hover:underline">¿Olvidaste tu contraseña?</button>
             <div class="border-t border-gray-100 my-6 pt-5 text-center">
-              <p class="text-sm text-gray-500">¿Eres empleado nuevo? <button id="goToRegister" type="button" class="text-[#00685E] font-bold hover:underline ml-0.5">Crea tu cuenta</button></p>
+              <p class="text-sm text-gray-500">${currentOpticaId ? '¿Eres empleado nuevo?' : '¿Eres una óptica nueva?'} <button id="goToRegister" type="button" class="text-[#00685E] font-bold hover:underline ml-0.5">${currentOpticaId ? 'Crea tu cuenta' : 'Registra tu óptica'}</button></p>
             </div>
           </form>
         </div>
@@ -197,6 +197,7 @@
 
     function renderPending() {
       const trialExpired = currentAccessReason === 'trial_expired';
+      const showEmployeeHint = !currentOpticaId && (currentAccessReason === 'optica_request_pending' || currentAccessReason === 'not_found');
       return `
         <div class="text-center p-4 animate-fade-up">
           <div class="w-14 h-14 bg-amber-50 rounded-2xl border border-amber-100 flex items-center justify-center mx-auto mb-4">
@@ -204,7 +205,8 @@
           </div>
           <h2 class="text-xl font-bold text-[#424242] tracking-tight">${trialExpired ? 'Prueba gratuita finalizada' : 'Acceso pendiente'}</h2>
           <p id="accessMessage" class="text-gray-500 mt-2 text-sm leading-relaxed"></p>
-          ${trialExpired ? '<a class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 font-semibold text-white hover:bg-[#1fb95a]" href="https://wa.me/593984016027?text=Hola%2C%20quiero%20elegir%20un%20plan%20para%20Control%20%C3%93ptico." target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chat</span>Consultar planes por WhatsApp</a>' : ''}
+          ${showEmployeeHint ? '<p class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">Si eres empleado de una óptica existente, ingresa usando el enlace con <code>?cliente=</code> que compartió tu administrador.</p>' : ''}
+          ${trialExpired ? '<a class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 font-semibold text-white hover:opacity-90" href="https://wa.me/593984016027?text=Hola%2C%20quiero%20elegir%20un%20plan%20para%20Control%20%C3%93ptico." target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">chat</span>Consultar planes por WhatsApp</a>' : ''}
           <button id="volverLoginPending" class="mt-6 w-full bg-gray-100 hover:bg-gray-200 text-[#424242] py-3 rounded-xl font-semibold text-sm">Regresar al Inicio</button>
         </div>
       `;
@@ -447,17 +449,6 @@
       attachEvents();
     }
     renderApp();
-
-    // ================================================================
-    // SERVICE WORKER
-    // ================================================================
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js')
-          .then(reg => console.log('SW registrado', reg))
-          .catch(err => console.log('SW error:', err));
-      });
-    }
   </script>
 </body>
 </html>

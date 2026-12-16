@@ -53,14 +53,20 @@
           <a data-module-permission="clinic" data-module-page="gestion_paciente.html"><span class="material-symbols-outlined">groups</span>Pacientes</a>
           <a data-module-permission="clinic" data-module-page="ordenes_laboratorio.html"><span class="material-symbols-outlined">precision_manufacturing</span>Laboratorio</a>
           <a data-module-permission="sales" data-module-page="ventas.html"><span class="material-symbols-outlined">point_of_sale</span>Ventas</a>
+          <a data-module-permission="inventory" data-module-page="inventario.html"><span class="material-symbols-outlined">inventory_2</span>Inventario</a>
           <a data-module-permission="finance" data-module-page="finanzas.html"><span class="material-symbols-outlined">receipt_long</span>Facturación y finanzas</a>
           <a data-admin-only data-module-page="usuarios.html"><span class="material-symbols-outlined">manage_accounts</span>Equipo y permisos</a>
           <a aria-current="page" data-admin-only data-module-page="config.html"><span class="material-symbols-outlined">settings</span>Configuración</a>
         </nav>
       </div>
-      <div class="rounded-md border border-primary bg-primary-container p-3">
-        <p data-user-name class="font-semibold text-on-primary-container">Cargando perfil...</p>
-        <p data-user-role class="text-xs text-on-primary-container">Administrador</p>
+      <div class="space-y-3">
+        <div class="rounded-md border border-primary bg-primary-container p-3">
+          <p data-user-name class="font-semibold text-on-primary-container">Cargando perfil...</p>
+          <p data-user-role class="text-xs text-on-primary-container">Administrador</p>
+        </div>
+        <button type="button" data-logout-button class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
+        </button>
       </div>
     </aside>
 
@@ -73,6 +79,7 @@
         <div class="settings-actions flex gap-2">
           <button id="restoreButton" type="button" class="rounded border border-outline-variant bg-white px-4 py-2 text-sm font-semibold text-primary">Restaurar</button>
           <button id="saveButton" form="configForm" type="submit" class="flex items-center gap-2 rounded bg-primary px-4 py-2 text-sm font-semibold text-white"><span class="material-symbols-outlined">save</span>Guardar cambios</button>
+          <button type="button" data-logout-button aria-label="Cerrar sesión" title="Cerrar sesión" class="md:hidden rounded border border-rose-200 px-2.5 py-2 text-sm font-semibold text-rose-700"><span class="material-symbols-outlined align-middle">logout</span></button>
         </div>
       </header>
 
@@ -210,11 +217,21 @@
     function updatePreview() {
       const name = document.getElementById("nombre_optica").value.trim() || "Nombre de la óptica";
       const tagline = document.getElementById("eslogan").value.trim() || "Clínica y óptica";
+      const primaryColor = document.getElementById("primary").value || "#00685E";
+      const secondaryColor = document.getElementById("secondary").value || "#8C3D99";
+      const neutralColor = document.getElementById("neutral").value || "#424242";
+      const fontFamily = document.getElementById("font_family").value.trim() || "Instrument Sans";
       document.getElementById("brandName").textContent = name;
       document.getElementById("brandTagline").textContent = tagline;
-      document.getElementById("previewName").textContent = name;
-      document.getElementById("previewTagline").textContent = tagline;
-      document.getElementById("brandPreview").style.background = document.getElementById("neutral").value || "#424242";
+      const previewName = document.getElementById("previewName");
+      const previewTagline = document.getElementById("previewTagline");
+      const previewBox = document.getElementById("brandPreview");
+      previewName.textContent = name;
+      previewTagline.textContent = tagline;
+      previewBox.style.background = neutralColor;
+      previewBox.style.borderTop = `4px solid ${primaryColor}`;
+      previewBox.style.fontFamily = `"${fontFamily}", sans-serif`;
+      previewTagline.style.color = secondaryColor;
     }
 
     function showLogoPreview(data) {
@@ -307,7 +324,6 @@
       throw new Error("Solo el administrador puede editar la configuración.");
     }
     document.getElementById("adminInitials").textContent = String(context.user.displayName || "A").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
-    document.getElementById("neutral").value = "#424242";
 
     try {
       const [config, usersOutcome] = await Promise.all([
@@ -317,9 +333,21 @@
       if (!config) throw new Error("No se pudo cargar la configuración visual.");
       if (usersOutcome.error) throw usersOutcome.error;
       savedConfig = config;
+      const colorDefaults = {
+        primary: "#00685E", secondary: "#8C3D99", tertiary: "#0369A1",
+        neutral: "#424242", color_texto: "#171D1B", color_fondo: "#F6FAF8",
+      };
       fieldIds.forEach(id => {
         const element = document.getElementById(id);
-        if (element && savedConfig[id] !== undefined) element.value = savedConfig[id];
+        if (!element) return;
+        const val = savedConfig[id];
+        if (val !== undefined && val !== "") {
+          element.value = val;
+        } else if (element.type === "color" && colorDefaults[id]) {
+          element.value = colorDefaults[id];
+        } else if (id === "font_family") {
+          element.value = "Instrument Sans";
+        }
       });
       if (savedConfig.tax_rate === undefined || savedConfig.tax_rate === "") {
         document.getElementById("tax_rate").value = "15";
@@ -332,9 +360,9 @@
       showMessage(`No se pudo cargar el perfil: ${error.message}`, true);
     }
 
-    document.getElementById("nombre_optica").addEventListener("input", updatePreview);
-    document.getElementById("eslogan").addEventListener("input", updatePreview);
-    document.getElementById("neutral").addEventListener("input", updatePreview);
+    ["nombre_optica", "eslogan", "primary", "secondary", "neutral", "font_family"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updatePreview);
+    });
     document.getElementById("restoreButton").addEventListener("click", () => {
       fieldIds.forEach(id => {
         const element = document.getElementById(id);

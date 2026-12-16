@@ -39,6 +39,18 @@ test("patient filters combine recent-registration dates, upcoming appointments, 
     Array.from(window.filterOpticalPatients(patients, appointments, "munoz", "upcoming", now), patient => patient.id),
     ["1"],
   );
+
+  const homonyms = [
+    { id: "p-1", name: "Juan Pérez", phone: "111", createdAt: "2026-10-01T10:00:00" },
+    { id: "p-2", name: "Juan Pérez", phone: "222", createdAt: "2026-10-01T10:00:00" },
+  ];
+  const homonymAppointments = [
+    { "ID Paciente": "p-2", "Nombre Paciente": "Juan Pérez", "Fecha Cita (AAAA-MM-DD)": "2026-12-20", "Estado Cita": "Confirmada" },
+  ];
+  assert.deepEqual(
+    Array.from(window.filterOpticalPatients(homonyms, homonymAppointments, "", "upcoming", now), patient => patient.id),
+    ["p-2"],
+  );
 });
 
 test("patient age uses the birthday in local calendar time and rejects invalid or future dates", () => {
