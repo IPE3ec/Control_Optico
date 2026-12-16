@@ -1,5 +1,5 @@
 (function () {
-  const storageKey = "control-optico-theme";
+  const storageKey = "control-optico-theme-v2";
   let savedTheme = "";
   try {
     savedTheme = localStorage.getItem(storageKey) || "";
@@ -9,7 +9,7 @@
 
   let currentTheme = savedTheme === "light" || savedTheme === "dark"
     ? savedTheme
-    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    : "light";
 
   function applyTheme(theme) {
     currentTheme = theme;

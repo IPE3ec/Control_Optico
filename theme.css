@@ -1,14 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap');
-
 :root {
   color-scheme: light;
   --clinic-primary: #00685e;
-  --clinic-secondary: #8c3d99;
-  --clinic-tertiary: #0369a1;
-  --clinic-neutral: #424242;
-  --clinic-text: #171d1b;
+  --clinic-secondary: #476b66;
+  --clinic-tertiary: #526b78;
+  --clinic-neutral: #33433f;
+  --clinic-text: #17211f;
   --clinic-background: #f6faf8;
-  --clinic-font-family: "Instrument Sans", sans-serif;
+  --clinic-font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -670,13 +668,13 @@ html.dark .patient-load-error {
   --clinic-primary-soft: #e7f4f0;
   --clinic-primary-soft: color-mix(in srgb, var(--clinic-primary) 12%, #fff);
   --clinic-on-primary-soft: #003731;
-  --clinic-secondary: #8c3d99;
-  --clinic-secondary-container: #ffebfb;
+  --clinic-secondary: #476b66;
+  --clinic-secondary-container: #e9f2f0;
   --clinic-secondary-container: color-mix(in srgb, var(--clinic-secondary) 12%, #fff);
-  --clinic-on-secondary-container: #570066;
-  --clinic-secondary-soft: #ffebfb;
+  --clinic-on-secondary-container: #263d39;
+  --clinic-secondary-soft: #e9f2f0;
   --clinic-secondary-soft: color-mix(in srgb, var(--clinic-secondary) 12%, #fff);
-  --clinic-on-secondary-soft: #570066;
+  --clinic-on-secondary-soft: #263d39;
   --clinic-surface: #f6faf8;
   --clinic-surface-low: #f0f5f2;
   --clinic-surface-container: #eaefed;
@@ -847,11 +845,11 @@ html.dark {
   --clinic-on-primary-container: #f4fffb;
   --clinic-primary-soft: color-mix(in srgb, var(--clinic-primary) 24%, #0f172a);
   --clinic-on-primary-soft: #d7f5ef;
-  --clinic-secondary: #d6a0dd;
+  --clinic-secondary: #9dc9bf;
   --clinic-secondary-container: color-mix(in srgb, var(--clinic-secondary) 24%, #0f172a);
-  --clinic-on-secondary-container: #fce7ff;
+  --clinic-on-secondary-container: #e5f3f0;
   --clinic-secondary-soft: color-mix(in srgb, var(--clinic-secondary) 24%, #0f172a);
-  --clinic-on-secondary-soft: #f5d0fe;
+  --clinic-on-secondary-soft: #d8ece7;
   --clinic-surface: #0f172a;
   --clinic-surface-low: #1e293b;
   --clinic-surface-container: #273449;
@@ -947,6 +945,79 @@ body nav[aria-label="Navegación móvil"] a {
 
 html.dark [class~="border-outline-variant"] {
   border-color: var(--clinic-outline) !important;
+}
+
+html.light body.login-page {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(0, 104, 94, .08), transparent 34rem),
+    #f6faf8 !important;
+}
+
+html.dark body.login-page {
+  background: #0f172a !important;
+}
+
+.login-shell {
+  border: 1px solid #dce7e3;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 24px 64px rgba(20, 54, 47, .09);
+}
+
+.login-brand {
+  border-bottom: 1px solid #e7eeeb;
+  background: #fff;
+}
+
+.login-brand-mark {
+  border: 1px solid #cfe4de;
+  border-radius: 1rem;
+  background: #e5f3f0;
+  color: #00685e;
+}
+
+.login-brand-title {
+  color: #17211f;
+}
+
+.login-brand-subtitle {
+  margin-top: .2rem;
+  color: #52615d;
+}
+
+html.dark .login-shell,
+html.dark .login-brand {
+  border-color: #334155;
+  background: #111827;
+}
+
+html.dark .login-brand-mark {
+  border-color: #0f766e;
+  background: #134e4a;
+  color: #99f6e4;
+}
+
+html.dark .login-brand-title {
+  color: #f1f5f9;
+}
+
+html.dark .login-brand-subtitle {
+  color: #cbd5e1;
+}
+
+html.dark .login-shell [class~="text-[#00685E]"] {
+  color: #5eead4 !important;
+}
+
+html.dark .login-shell [class~="border-gray-100"] {
+  border-color: #334155 !important;
+}
+
+body main [class~="border"][class~="bg-white"],
+body main [class~="border"][class~="bg-surface-container-lowest"] {
+  border-color: #dce7e3;
+  border-radius: .875rem;
+  box-shadow: 0 5px 20px rgba(20, 54, 47, .045);
 }
 
 @media (min-width: 1024px) {

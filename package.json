@@ -1,0 +1,13 @@
+{
+  "name": "control-optico",
+  "private": true,
+  "packageManager": "pnpm@9.0.6",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "0.1.1",
+    "@tailwindcss/forms": "0.5.10",
+    "tailwindcss": "3.4.17"
+  }
+}

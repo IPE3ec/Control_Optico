@@ -3,5 +3,5 @@ services:
     name: corp360-opticas
     runtime: static
     branch: main
-    buildCommand: echo "No build step required"
-    staticPublishPath: .
+    buildCommand: corepack pnpm install --frozen-lockfile && corepack pnpm run build
+    staticPublishPath: dist
