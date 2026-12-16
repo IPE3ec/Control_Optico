@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00685E">
   <title>Historia Clínica Oftalmológica - Óptica GM</title>
-  <link rel="stylesheet" href="./theme.css?v=15">
-  <script src="./theme.js?v=10"></script>
+  <link rel="stylesheet" href="./theme.css?v=18">
+  <script src="./theme.js?v=11"></script>
   <style>
     body { min-height: 100vh; background: var(--clinic-surface); color: var(--clinic-text); }
     .history-app { display: flex; min-height: 100vh; }
@@ -136,12 +136,12 @@
     <div class="history-main">
       <header class="history-topbar">
         <div class="history-desktop-title">
-          <h1>Historia Clínica Oftalmológica</h1>
+          <h1 data-page-title>Historia Clínica Oftalmológica</h1>
           <p id="patientCaption">Consultando expediente...</p>
         </div>
         <div class="history-mobile-title">
           <a id="mobileBack" class="history-button history-back" href="gestion_paciente.html" aria-label="Volver a pacientes"><span class="material-symbols-outlined">arrow_back</span></a>
-          <div><h1>Historia Clínica</h1><p id="mobilePatientCaption">Cargando paciente...</p></div>
+          <div><h1 data-page-title>Historia Clínica</h1><p id="mobilePatientCaption">Cargando paciente...</p></div>
         </div>
         <div class="history-topbar-actions">
           <a id="backToPatients" class="history-button" href="gestion_paciente.html"><span class="material-symbols-outlined">groups</span><span>Pacientes</span></a>
@@ -222,7 +222,7 @@
 
   <script src="./control-optico-config.js?v=10"></script>
   <script type="module" src="./auth-client.js?v=10"></script>
-  <script src="./module-access.js?v=12"></script>
+  <script src="./module-access.js?v=13"></script>
   <script src="./patient-filters.js?v=10"></script>
   <script type="module">
     const params = new URLSearchParams(location.search);

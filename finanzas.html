@@ -16,8 +16,8 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link rel="stylesheet" href="./theme.css?v=15">
-  <script src="./theme.js?v=10"></script>
+  <link rel="stylesheet" href="./theme.css?v=18">
+  <script src="./theme.js?v=11"></script>
   <style>
     body { font-family: "Instrument Sans", sans-serif; background: #f6faf8; }
     .finance-shell { min-height: 100vh; display: flex; }
@@ -61,7 +61,7 @@
 
     <div class="finance-main">
       <header class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant bg-white px-4 py-4 md:px-8">
-        <div><h1 class="font-headline text-2xl font-bold text-on-surface">Facturación y Finanzas</h1><p class="text-sm text-on-surface-variant">Ingresos, egresos, corte de caja y comprobantes del período.</p></div>
+        <div><h1 data-page-title class="font-headline text-2xl font-bold text-on-surface">Facturación y Finanzas</h1><p class="text-sm text-on-surface-variant">Ingresos, egresos, corte de caja y comprobantes del período.</p></div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="text-sm font-semibold">Período <input id="month" type="month" class="ml-2 rounded border-outline-variant"></label>
           <button id="exportReport" type="button" class="rounded border border-outline-variant bg-white px-3 py-2 text-sm font-semibold text-primary"><span class="material-symbols-outlined align-middle">download</span> Exportar últimos 20</button>
@@ -153,7 +153,7 @@
   </nav>
   <script src="./control-optico-config.js?v=10"></script>
   <script type="module" src="./auth-client.js?v=10"></script>
-  <script src="./module-access.js?v=12"></script>
+  <script src="./module-access.js?v=13"></script>
   <script type="module">
     const monthInput = document.getElementById("month");
     const financeMessage = document.getElementById("financeMessage");

@@ -56,6 +56,7 @@ window.initializeOpticalModule = async function (permission, options = {}) {
 };
 
 window.applyOpticalBrand = function (config) {
+  window.opticalBrandConfig = config;
   const brandName = String(config.nombre_optica || "").trim();
   const tagline = String(config.eslogan || "").trim();
   if (brandName) {
@@ -72,14 +73,35 @@ window.applyOpticalBrand = function (config) {
     ["secondary", "--clinic-secondary"],
     ["tertiary", "--clinic-tertiary"],
     ["neutral", "--clinic-neutral"],
-    ["color_texto", "--clinic-text"],
-    ["color_fondo", "--clinic-background"],
   ].forEach(function (entry) {
     const value = String(config[entry[0]] || "");
     if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
       document.documentElement.style.setProperty(entry[1], value);
     }
   });
+  const rootStyle = document.documentElement.style;
+  if (document.documentElement.classList.contains("dark")) {
+    ["--clinic-text", "--clinic-background", "--clinic-surface"].forEach(name => rootStyle.removeProperty(name));
+  } else {
+    const defaultBackground = "#f6faf8";
+    const defaultText = "#171d1b";
+    const requestedBackground = /^#[0-9A-Fa-f]{6}$/.test(config.color_fondo || "")
+      ? config.color_fondo
+      : defaultBackground;
+    const requestedText = /^#[0-9A-Fa-f]{6}$/.test(config.color_texto || "")
+      ? config.color_texto
+      : defaultText;
+    const text = opticalContrastRatio(requestedText, "#ffffff") >= 4.5
+      ? requestedText
+      : defaultText;
+    const background = opticalContrastRatio(text, requestedBackground) >= 4.5
+      ? requestedBackground
+      : defaultBackground;
+    const safeText = opticalContrastRatio(text, background) >= 4.5 ? text : defaultText;
+    rootStyle.setProperty("--clinic-background", background);
+    rootStyle.setProperty("--clinic-surface", background);
+    rootStyle.setProperty("--clinic-text", safeText);
+  }
   const fontFamily = String(config.font_family || "").trim();
   if (/^[A-Za-z0-9 ,'-]{1,80}$/.test(fontFamily)) {
     document.documentElement.style.setProperty("--clinic-font-family", `"${fontFamily}", sans-serif`);
@@ -105,6 +127,22 @@ window.formatOpticalMoney = function (value) {
     minimumFractionDigits: 2,
   }).format(Number(value) || 0);
 };
+
+function opticalColorLuminance(color) {
+  const match = /^#([0-9A-Fa-f]{6})$/.exec(String(color || ""));
+  if (!match) return -1;
+  const channels = match[1].match(/.{2}/g).map(channel => parseInt(channel, 16) / 255)
+    .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+}
+
+function opticalContrastRatio(first, second) {
+  const firstLuminance = opticalColorLuminance(first);
+  const secondLuminance = opticalColorLuminance(second);
+  if (firstLuminance < 0 || secondLuminance < 0) return 0;
+  return (Math.max(firstLuminance, secondLuminance) + 0.05) /
+    (Math.min(firstLuminance, secondLuminance) + 0.05);
+}
 
 window.opticalMonth = function () {
   const now = new Date();

@@ -16,8 +16,8 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link rel="stylesheet" href="./theme.css?v=15">
-  <script src="./theme.js?v=10"></script>
+  <link rel="stylesheet" href="./theme.css?v=18">
+  <script src="./theme.js?v=11"></script>
   <style>
     body { font-family: "Instrument Sans", sans-serif; background: #f6faf8; }
     .lab-shell { min-height: 100vh; display: flex; }
@@ -58,7 +58,7 @@
 
     <div class="lab-main">
       <header class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-white px-4 py-4 md:px-8">
-        <div><h1 class="font-headline text-xl font-bold">Órdenes de Laboratorio y Taller</h1><p class="text-sm text-on-surface-variant">Seguimiento de tallado, montaje y entrega de lentes.</p></div>
+        <div><h1 data-page-title class="font-headline text-xl font-bold">Órdenes de Laboratorio y Taller</h1><p class="text-sm text-on-surface-variant">Seguimiento de tallado, montaje y entrega de lentes.</p></div>
         <div class="flex flex-wrap gap-2">
           <input id="orderSearch" type="search" placeholder="Buscar orden o paciente..." class="rounded border-outline-variant text-sm">
           <button id="newOrderButton" type="button" class="inline-flex items-center gap-2 rounded bg-primary px-4 py-2 text-sm font-semibold text-white"><span class="material-symbols-outlined">add</span>Nueva orden</button>
@@ -109,7 +109,7 @@
 
   <script src="./control-optico-config.js?v=10"></script>
   <script type="module" src="./auth-client.js?v=10"></script>
-  <script src="./module-access.js?v=12"></script>
+  <script src="./module-access.js?v=13"></script>
   <script src="./patient-filters.js?v=10"></script>
   <script type="module">
     const dialog = document.getElementById("orderDialog");

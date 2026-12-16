@@ -257,6 +257,48 @@ test("team page reuses its prefetched list and reloads after employee changes", 
   assert.match(usersPage, /await loadUsers\(\);\s*\}\s*catch \(error\)/);
 });
 
+test("shared brand styling keeps one font and enforces readable light-theme colors", () => {
+  const styles = new Map();
+  const browserWindow = {};
+  const moduleAccess = fs.readFileSync(path.join(__dirname, "..", "module-access.js"), "utf8");
+  const browserContext = vm.createContext({
+    window: browserWindow,
+    document: {
+      documentElement: {
+        classList: { contains: () => false },
+        style: {
+          setProperty: (name, value) => styles.set(name, value),
+          removeProperty: name => styles.delete(name),
+        },
+      },
+      querySelectorAll: () => [],
+    },
+  });
+  vm.runInContext(moduleAccess, browserContext);
+
+  browserWindow.applyOpticalBrand({
+    primary: "#7b2fbe",
+    color_texto: "#ffffff",
+    color_fondo: "#424242",
+    font_family: "Instrument Sans",
+  });
+  assert.equal(styles.get("--clinic-primary"), "#7b2fbe");
+  assert.equal(styles.get("--clinic-text"), "#171d1b");
+  assert.equal(styles.get("--clinic-background"), "#f6faf8");
+  assert.equal(styles.get("--clinic-surface"), "#f6faf8");
+  assert.equal(styles.get("--clinic-font-family"), '"Instrument Sans", sans-serif');
+
+  const theme = fs.readFileSync(path.join(__dirname, "..", "theme.css"), "utf8");
+  const agenda = fs.readFileSync(path.join(__dirname, "..", "agenda-citas.html"), "utf8");
+  const themeToggle = fs.readFileSync(path.join(__dirname, "..", "theme.js"), "utf8");
+  assert.match(theme, /body :not\(\.material-symbols-outlined\)[\s\S]*font-family: var\(--clinic-font-family\) !important/);
+  assert.match(theme, /color-mix\(in srgb, var\(--clinic-primary\)/);
+  assert.match(theme, /body aside nav a\[aria-current="page"\]/);
+  assert.match(theme, /\[data-page-title\][\s\S]*font-size: clamp/);
+  assert.match(themeToggle, /window\.applyOpticalBrand\(window\.opticalBrandConfig\)/);
+  assert.doesNotMatch(agenda, /href="\.\/style\.css"/);
+});
+
 test("settings expose and persist IVA and logo controls from one configuration load", () => {
   const settings = fs.readFileSync(path.join(__dirname, "..", "config.html"), "utf8");
   const finance = fs.readFileSync(path.join(__dirname, "..", "finanzas.html"), "utf8");

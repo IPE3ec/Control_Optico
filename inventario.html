@@ -8,8 +8,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="./control-optico-config.js?v=10"></script>
-  <link rel="stylesheet" href="./theme.css?v=15">
-  <script src="./theme.js?v=10"></script>
+  <link rel="stylesheet" href="./theme.css?v=18">
+  <script src="./theme.js?v=11"></script>
 </head>
 <body class="min-h-screen bg-background text-on-surface pb-24 md:pb-0 md:pl-60">
   <aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:z-40 md:w-60 md:border-r md:border-outline-variant md:bg-surface md:py-6">
@@ -30,7 +30,7 @@
   </header>
   <main class="grid max-w-none gap-5 p-4 md:p-6 xl:grid-cols-[0.8fr_1.2fr]">
     <header class="col-span-full flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4">
-      <div><p class="text-sm font-semibold text-secondary">Control Óptico</p><h1 class="text-2xl font-bold text-on-surface">Inventario</h1></div>
+      <div><p class="text-sm font-semibold text-secondary">Control Óptico</p><h1 data-page-title class="text-2xl font-bold text-on-surface">Inventario</h1></div>
     </header>
     <section id="productPanel" hidden class="h-fit rounded-md border border-outline-variant bg-surface-container-lowest p-5">
       <h2 class="text-lg font-bold">Producto</h2>
@@ -97,7 +97,7 @@
     <a data-module-permission="finance" data-module-page="finanzas.html" class="flex flex-col items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined">payments</span>Finanzas</a>
   </nav>
   <script type="module" src="./auth-client.js?v=10"></script>
-  <script src="./module-access.js?v=12"></script>
+  <script src="./module-access.js?v=13"></script>
   <script type="module">
     const list = document.getElementById("inventoryList");
     const productPanel = document.getElementById("productPanel");

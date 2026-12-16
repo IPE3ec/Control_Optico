@@ -15,8 +15,8 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link rel="stylesheet" href="./theme.css?v=15">
-  <script src="./theme.js?v=10"></script>
+  <link rel="stylesheet" href="./theme.css?v=18">
+  <script src="./theme.js?v=11"></script>
   <style>
     body { font-family: "Instrument Sans", sans-serif; background: #f6faf8; }
     .settings-shell { min-height: 100vh; display: flex; }
@@ -67,7 +67,7 @@
     <div class="settings-main">
       <header class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant bg-white px-4 py-4 md:px-8">
         <div>
-          <h1 class="text-xl font-bold text-on-surface">Perfil de la Óptica y Administrador</h1>
+          <h1 data-page-title class="text-xl font-bold text-on-surface">Perfil de la Óptica y Administrador</h1>
           <p class="text-sm text-on-surface-variant">Identidad visual, datos fiscales, WhatsApp y permisos del equipo.</p>
         </div>
         <div class="settings-actions flex gap-2">
@@ -105,6 +105,7 @@
                 <label class="settings-field">Color del texto<input id="color_texto" type="color" value="#171D1B"></label>
                 <label class="settings-field">Fondo del sistema<input id="color_fondo" type="color" value="#F6FAF8"></label>
                 <label class="settings-field">Tipografía<input id="font_family" maxlength="80" value="Instrument Sans"></label>
+                <p class="sm:col-span-2 text-xs font-normal text-on-surface-variant">La tipografía y la paleta se comparten entre todas las pestañas. Si una combinación de texto y fondo pierde contraste, el sistema usa tonos legibles automáticamente.</p>
               </div>
             </section>
 
@@ -185,7 +186,7 @@
 
   <script src="./control-optico-config.js?v=10"></script>
   <script type="module" src="./auth-client.js?v=10"></script>
-  <script src="./module-access.js?v=12"></script>
+  <script src="./module-access.js?v=13"></script>
   <script type="module">
     const form = document.getElementById("configForm");
     const message = document.getElementById("configMessage");

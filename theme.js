@@ -36,6 +36,9 @@
       icon.textContent = theme === "dark" ? "light_mode" : "dark_mode";
       label.textContent = `Modo ${theme === "dark" ? "oscuro" : "claro"}`;
     }
+    if (window.opticalBrandConfig && typeof window.applyOpticalBrand === "function") {
+      window.applyOpticalBrand(window.opticalBrandConfig);
+    }
   }
 
   function addThemeToggle() {

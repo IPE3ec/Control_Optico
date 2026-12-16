@@ -5,17 +5,16 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>Resumen General | Control Óptico</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
   <script src="./control-optico-config.js?v=10"></script>
-  <link rel="stylesheet" href="./theme.css?v=15">
-  <script src="./theme.js?v=10"></script>
+  <link rel="stylesheet" href="./theme.css?v=18">
+  <script src="./theme.js?v=11"></script>
   <style>
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: "Instrument Sans", sans-serif;
       background-color: #f6faf8;
     }
     .bento-grid {
@@ -97,15 +96,15 @@
             "gutter": "20px"
           },
           "fontFamily": {
-            "headline-lg": ["Inter"],
-            "label-md": ["Inter"],
-            "headline-md": ["Inter"],
-            "label-sm": ["Inter"],
-            "headline-lg-mobile": ["Inter"],
-            "body-md": ["Inter"],
-            "body-sm": ["Inter"],
-            "body-lg": ["Inter"],
-            "display-lg": ["Inter"]
+            "headline-lg": ["Instrument Sans"],
+            "label-md": ["Instrument Sans"],
+            "headline-md": ["Instrument Sans"],
+            "label-sm": ["Instrument Sans"],
+            "headline-lg-mobile": ["Instrument Sans"],
+            "body-md": ["Instrument Sans"],
+            "body-sm": ["Instrument Sans"],
+            "body-lg": ["Instrument Sans"],
+            "display-lg": ["Instrument Sans"]
           },
           "fontSize": {
             "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
@@ -152,7 +151,7 @@
       </div>
     </div>
   </div>
-  <nav class="flex-1">
+  <nav class="flex-1" aria-label="Navegación principal">
     <a data-page="dashboard.html" aria-current="page" class="bg-primary-soft text-on-primary-soft font-bold rounded-md mx-3 px-4 py-3 flex items-center gap-md transition-colors duration-200" href="dashboard.html">
       <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span> Dashboard
     </a>
@@ -202,7 +201,7 @@
 <main class="p-margin-mobile md:p-margin-desktop space-y-lg">
   <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-md border-b border-outline-variant pb-lg">
     <div>
-      <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Resumen General</h1>
+      <h1 data-page-title class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Resumen General</h1>
       <p class="text-body-md text-on-surface-variant" id="welcomeMessage">Cargando el perfil de la óptica...</p>
       <p class="text-label-sm text-on-surface-variant" id="dashboardDate"></p>
     </div>
@@ -287,7 +286,7 @@
 
 <!-- FOOTER MOBILE -->
 <nav aria-label="Navegación móvil" class="md:hidden fixed bottom-0 w-full z-50 overflow-x-auto bg-surface dark:bg-surface-dim font-label-sm text-label-sm border-t border-outline-variant dark:border-outline shadow-lg flex justify-start gap-2 items-center h-20 pb-safe px-2">
-  <a data-page="dashboard.html" class="shrink-0 flex flex-col items-center justify-center bg-primary text-white rounded-full px-4 py-1 active:scale-90 transition-all" href="dashboard.html">
+  <a data-page="dashboard.html" aria-current="page" class="shrink-0 flex flex-col items-center justify-center bg-primary text-white rounded-full px-4 py-1 active:scale-90 transition-all" href="dashboard.html">
     <span class="material-symbols-outlined" data-icon="home">home</span>
     <span>Inicio</span>
   </a>
@@ -321,7 +320,7 @@
 </nav>
 
 <script type="module" src="./auth-client.js?v=10"></script>
-<script src="./module-access.js?v=12"></script>
+<script src="./module-access.js?v=13"></script>
 <script type="module">
   // ================================================================
   // CONFIGURACIÓN - Cada cliente usa su propia URL de API
