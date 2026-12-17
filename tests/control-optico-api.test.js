@@ -723,6 +723,12 @@ test("the clinical history page loads real patient data instead of embedding sam
   assert.doesNotMatch(history, /Elena Rodríguez|GM-8829|\+52 55 1234 5678|20\/50/);
 });
 
+test("the clinical history page loads the Material Symbols font used by its icons", () => {
+  const history = fs.readFileSync(path.join(__dirname, "..", "historia_clinica.html"), "utf8");
+
+  assert.match(history, /fonts\.googleapis\.com\/css2\?family=Material\+Symbols\+Outlined/);
+});
+
 test("sale tax calculation avoids IEEE-754 rounding drift", () => {
   const sale = context.normalizeControlOpticoSale_({
     paymentMethod: "Efectivo",
