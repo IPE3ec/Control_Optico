@@ -110,7 +110,7 @@ test("patient and sales forms both include the shared SRI lookup controls", () =
     [patients, ["lookupPatientRegistry", "patientIdentification", "patientRegistryResults"]],
     [sales, ["lookupSaleCustomerRegistry", "customerIdentification", "saleCustomerRegistryResults"]],
   ]) {
-    assert.match(page, /registry-lookup\.js\?v=1/);
+    assert.match(page, /registry-lookup\.js\?v=2/);
     for (const control of controls) assert.match(page, new RegExp(`id="${control}"`));
   }
 });
