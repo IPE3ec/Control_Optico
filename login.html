@@ -12,14 +12,285 @@
   <meta name="theme-color" content="#00685E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="./control-optico-logo.png">
   <script src="./control-optico-config.js?v=10"></script>
-  <link rel="stylesheet" href="./theme.css?v=19">
+  <link rel="stylesheet" href="./theme.css?v=23">
   <script src="./theme.js?v=12"></script>
   <style>
-    body { font-family: var(--clinic-font-family); color: var(--clinic-text); }
+    body {
+      font-family: var(--clinic-font-family);
+      color: var(--clinic-text);
+      background:
+        radial-gradient(ellipse at 12% 16%, rgba(32, 187, 209, .48), transparent 32rem),
+        radial-gradient(ellipse at 86% 82%, rgba(111, 48, 132, .44), transparent 30rem),
+        linear-gradient(135deg, #062c3a 0%, #0b4b59 54%, #12394a 100%);
+      background-attachment: fixed;
+    }
     .modal-backdrop { background: rgba(66, 66, 66, 0.5); backdrop-filter: blur(6px); }
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-up { animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes fieldIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes statusIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shimmer { 0% { background-position: 180% 0; } 100% { background-position: -180% 0; } }
+    @keyframes viewSwap {
+      from { opacity: 0; transform: translateX(8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes traceLogoPath { to { stroke-dashoffset: 0; } }
+    @keyframes revealLogo { to { opacity: 1; } }
+    @keyframes fadeLogoTrace { to { opacity: 0; } }
+    @keyframes logoOverlayAppear { to { opacity: 1; } }
+    @keyframes circuitFlow {
+      0%, 100% { opacity: .22; }
+      50% { opacity: .85; }
+    }
+    @keyframes circuitPulse {
+      0%, 100% { opacity: .38; transform: scale(.94); }
+      50% { opacity: .9; transform: scale(1.04); }
+    }
+    @keyframes brandReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .login-shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      width: min(720px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .38);
+      border-radius: 24px;
+      background: rgba(238, 248, 249, .22);
+      -webkit-backdrop-filter: blur(28px) saturate(155%);
+      backdrop-filter: blur(28px) saturate(155%);
+      box-shadow: 0 24px 70px rgba(1, 18, 31, .34), inset 0 1px 0 rgba(255, 255, 255, .45);
+      animation: viewIn .45s cubic-bezier(.16, 1, .3, 1) both;
+    }
+    .login-shell.auth-register-shell {
+      width: min(980px, calc(100vw - 32px));
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+    .login-brand {
+      position: relative;
+      min-height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      overflow: hidden;
+      padding: 32px;
+      color: #153a4a;
+      background: rgba(229, 246, 245, .44);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      backdrop-filter: blur(22px) saturate(150%);
+    }
+    .login-brand-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      text-align: center;
+    }
+    .login-logo-stage {
+      position: relative;
+      width: min(100%, 128px);
+      aspect-ratio: 340 / 204;
+      margin: 0 auto 8px;
+    }
+    .login-brand-logo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      animation: revealLogo .42s ease-out .92s both;
+    }
+    .logo-trace-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      animation: fadeLogoTrace .3s ease-out 1.22s both;
+    }
+    .logo-trace {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 12;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: traceLogoPath .44s ease-out both;
+    }
+    .logo-trace-c { stroke: #168a78; animation-delay: .08s; }
+    .logo-trace-o { stroke: #79398a; animation-delay: .5s; }
+    .login-logo-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      opacity: 0;
+      pointer-events: none;
+      animation: logoOverlayAppear .24s ease-out .98s both;
+    }
+    .logo-circuit-flow {
+      fill: none;
+      stroke: #45e8d8;
+      stroke-dasharray: 8 18;
+      stroke-linecap: round;
+      stroke-width: 3.6;
+      opacity: 0;
+      animation: circuitFlow 1.8s ease-in-out 1.25s infinite both;
+    }
+    .logo-circuit-flow:nth-of-type(2) { animation-delay: 1.48s; }
+    .logo-circuit-flow:nth-of-type(3) { animation-delay: 1.71s; }
+    .logo-circuit-node:nth-of-type(2) { animation-delay: 1.48s; }
+    .logo-circuit-node:nth-of-type(3) { animation-delay: 1.71s; }
+    .logo-circuit-node {
+      fill: none;
+      stroke: #45e8d8;
+      stroke-width: 2.2;
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      animation: circuitPulse 1.8s ease-in-out 1.25s infinite both;
+    }
+    .login-brand-name { line-height: 1.08; }
+    .login-brand-word {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -.025em;
+      animation: brandReveal .4s cubic-bezier(.16, 1, .3, 1) both;
+    }
+    .login-brand-word-control { color: #168a78; animation-delay: .2s; }
+    .login-brand-word-optico { color: #79398a; animation-delay: .62s; }
+    .login-brand-subtitle {
+      max-width: 210px;
+      margin: 8px auto 12px;
+      font-size: 11px;
+      line-height: 1.4;
+      animation: brandReveal .4s cubic-bezier(.16, 1, .3, 1) 1s both;
+    }
+    .login-feature-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      animation: brandReveal .4s cubic-bezier(.16, 1, .3, 1) 1.25s both;
+    }
+    .login-feature-item {
+      display: flex;
+      min-height: 48px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1px solid rgba(0, 104, 94, .12);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .25);
+      color: #31525b;
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.1;
+      animation: brandReveal .36s cubic-bezier(.16, 1, .3, 1) both;
+    }
+    .login-feature-item:nth-child(1) { animation-delay: 1.25s; }
+    .login-feature-item:nth-child(2) { animation-delay: 1.32s; }
+    .login-feature-item:nth-child(3) { animation-delay: 1.39s; }
+    .login-feature-item:nth-child(4) { animation-delay: 1.46s; }
+    .login-feature-item:nth-child(5) { animation-delay: 1.53s; }
+    .login-feature-item:nth-child(6) { animation-delay: 1.6s; }
+    .login-feature-item:nth-child(7) { animation-delay: 1.67s; }
+    .login-feature-item:nth-child(8) { animation-delay: 1.74s; }
+    .login-feature-item:nth-child(9) { animation-delay: 1.81s; }
+    .login-feature-item .material-symbols-outlined {
+      color: #00685e;
+      font-size: 17px;
+      line-height: 1;
+    }
+    .login-feature-item:nth-child(1) .material-symbols-outlined { color: #0f766e; }
+    .login-feature-item:nth-child(2) .material-symbols-outlined { color: #2563eb; }
+    .login-feature-item:nth-child(3) .material-symbols-outlined { color: #7c3aed; }
+    .login-feature-item:nth-child(4) .material-symbols-outlined { color: #16a34a; }
+    .login-feature-item:nth-child(5) .material-symbols-outlined { color: #d97706; }
+    .login-feature-item:nth-child(6) .material-symbols-outlined { color: #0284c7; }
+    .login-feature-item:nth-child(7) .material-symbols-outlined { color: #059669; }
+    .login-feature-item:nth-child(8) .material-symbols-outlined { color: #db2777; }
+    .login-feature-item:nth-child(9) .material-symbols-outlined { color: #9333ea; }
+    .logo-clock-face { fill: #fff; }
+    .logo-clock-hour,
+    .logo-clock-minute,
+    .logo-clock-second { stroke-linecap: round; }
+    .logo-clock-hour { stroke: #126d65; stroke-width: 2.8; }
+    .logo-clock-minute { stroke: #126d65; stroke-width: 2; }
+    .logo-clock-second { stroke: #8c3d99; stroke-width: 1.1; }
+    .logo-clock-pivot { fill: #8c3d99; }
+    .login-brand::before,
+    .login-brand::after {
+      content: "";
+      position: absolute;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 104, 94, .12);
+    }
+    .login-brand::before { width: 320px; height: 320px; top: -180px; right: -190px; }
+    .login-brand::after { width: 180px; height: 180px; bottom: -110px; left: -90px; }
+    .auth-view-enter { animation: viewSwap .32s cubic-bezier(.16, 1, .3, 1) both; }
+    .auth-skeleton {
+      display: grid;
+      gap: 16px;
+      min-height: 360px;
+    }
+    .auth-skeleton-line,
+    .auth-skeleton-block {
+      background: linear-gradient(100deg, #edf2f1 20%, #dfe8e6 45%, #edf2f1 70%);
+      background-size: 220% 100%;
+      animation: shimmer 1.25s ease-in-out infinite;
+      border-radius: 10px;
+    }
+    .auth-skeleton-line { height: 12px; width: 72%; }
+    .auth-skeleton-line.short { width: 42%; }
+    .auth-skeleton-block { height: 48px; }
+    .auth-skeleton-block.large { height: 110px; }
+    .login-brand-title { color: #123f51; }
+    .login-brand-subtitle { color: #4c6871; }
+    #appContent {
+      min-width: 0;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 40px;
+      background: rgba(255, 255, 255, .56);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      backdrop-filter: blur(24px) saturate(150%);
+    }
+    .auth-register-shell #appContent { padding: 36px 40px; }
+    .auth-field input {
+      min-height: 46px;
+      border-radius: 12px !important;
+      border-color: #e2e8f0 !important;
+      background: rgba(255, 255, 255, .38) !important;
+      border-color: rgba(255, 255, 255, .66) !important;
+      box-shadow: inset 0 1px 2px rgba(21, 57, 72, .05);
+    }
+    .auth-field input:hover { border-color: rgba(255, 255, 255, .92) !important; background: rgba(255, 255, 255, .54) !important; }
+    .auth-field input:focus { background: rgba(255, 255, 255, .86) !important; border-color: #00685e !important; }
+    .auth-field { animation: fieldIn .38s cubic-bezier(.16, 1, .3, 1) both; }
+    form.space-y-4 > .auth-field:nth-of-type(1) { animation-delay: .06s; }
+    form.space-y-4 > .auth-field:nth-of-type(2) { animation-delay: .11s; }
+    form.space-y-4 > .auth-field:nth-of-type(3) { animation-delay: .16s; }
+    form.space-y-4 > .auth-field:nth-of-type(4) { animation-delay: .21s; }
+    [role="status"].auth-status-visible { animation: statusIn .22s ease-out both; }
+    .auth-spinner { width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px; animation: spin .75s linear infinite; }
     
     /* Custom Scrollbar */
     .custom-scroll::-webkit-scrollbar { width: 5px; }
@@ -30,6 +301,37 @@
     /* Enfoques e inputs basados en la paleta personalizada */
     input, select, textarea, button, .plan-card { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
     input:focus, select:focus { outline: none; border-color: #00685E; box-shadow: 0 0 0 4px rgba(0, 104, 94, 0.15); }
+    @media (max-width: 760px) {
+      body { padding: 12px !important; }
+      .login-shell,
+      .login-shell.auth-register-shell {
+        display: block;
+        width: 100%;
+        max-height: calc(100dvh - 24px);
+        border-radius: 20px;
+      }
+      .login-brand {
+        min-height: 0;
+        height: auto;
+        align-items: center;
+        padding: 16px 20px;
+      }
+      .login-brand-content { gap: 0; }
+      .login-logo-stage { width: 112px; margin: 0 auto 8px; }
+      .login-brand-word { font-size: 18px; }
+      .login-brand-subtitle { max-width: 260px; margin: 7px auto 9px; font-size: 10px; }
+      .login-feature-list { gap: 4px; }
+      .login-feature-item { min-height: 42px; padding: 3px 1px; font-size: 8px; }
+      .login-feature-item .material-symbols-outlined { font-size: 16px; }
+      #appContent,
+      .auth-register-shell #appContent {
+        max-height: calc(100dvh - 352px);
+        padding: 24px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+    }
     
     /* Variables de Texto Neutro */
     .text-neutral-custom { color: #424242; }
@@ -38,21 +340,60 @@
 </head>
 <body class="login-page flex items-center justify-center min-h-screen p-4 antialiased">
 
-  <div class="login-shell max-w-md w-full bg-white overflow-hidden">
+  <div class="login-shell custom-scroll">
     <div class="login-brand px-8 py-7">
-      <div class="flex items-center gap-3.5 relative z-10">
-        <div class="login-brand-mark w-12 h-12 flex items-center justify-center">
-          <span class="material-symbols-outlined text-2xl">visibility</span>
+      <div class="login-brand-content">
+        <div class="login-logo-stage">
+          <img class="login-brand-logo" src="./control-optico-logo.png" alt="Logo de Control Óptico" width="340" height="204">
+          <svg class="logo-trace-overlay" viewBox="0 0 340 204" aria-hidden="true" focusable="false" role="presentation">
+            <path class="logo-trace logo-trace-c" pathLength="1" d="M164 7 C111 10 61 51 7 102 C61 153 111 194 164 197" />
+            <path class="logo-trace logo-trace-o" pathLength="1" d="M164 7 C217 7 253 49 253 102 C253 155 217 197 164 197 C111 197 79 155 79 102 C79 49 111 7 164 7 Z" />
+          </svg>
+          <svg class="login-logo-overlay" viewBox="0 0 340 204" aria-hidden="true" focusable="false" role="presentation">
+            <path class="logo-circuit-flow" d="M218 56h27l13-13" />
+            <path class="logo-circuit-flow" d="M218 100h45" />
+            <path class="logo-circuit-flow" d="M218 145h24l16-15" />
+            <circle class="logo-circuit-node" cx="261" cy="35" r="9" />
+            <circle class="logo-circuit-node" cx="274" cy="100" r="9" />
+            <circle class="logo-circuit-node" cx="273" cy="130" r="9" />
+            <circle class="logo-clock-face" cx="196" cy="140" r="12.5" />
+            <line id="logoClockHour" class="logo-clock-hour" x1="196" y1="140" x2="196" y2="134" />
+            <line id="logoClockMinute" class="logo-clock-minute" x1="196" y1="140" x2="196" y2="130" />
+            <line id="logoClockSecond" class="logo-clock-second" x1="196" y1="140" x2="196" y2="128" />
+            <circle class="logo-clock-pivot" cx="196" cy="140" r="1.7" />
+          </svg>
         </div>
-        <div>
-          <span class="login-brand-title font-extrabold text-2xl tracking-tight block">Control Óptico</span>
-          <p class="login-brand-subtitle text-xs font-medium">Gestión inteligente y profesional de ópticas</p>
+        <div class="login-brand-copy">
+          <div class="login-brand-title login-brand-name" role="heading" aria-level="1" aria-label="Control Óptico">
+            <span class="login-brand-word login-brand-word-control">Control</span>
+            <span class="login-brand-word login-brand-word-optico">Óptico</span>
+          </div>
+          <p class="login-brand-subtitle text-xs font-medium">Software de gestión integral para ópticas</p>
         </div>
+        <ul class="login-feature-list" aria-label="Funciones de Control Óptico">
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">groups</span><span>Pacientes</span></li>
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span>Agenda</span></li>
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">prescriptions</span><span>Recetas</span></li>
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span><span>Ventas</span></li>
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span><span>Inventario</span></li>
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">biotech</span><span>Laboratorio</span></li>
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">payments</span><span>Finanzas</span></li>
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span><span>Equipo</span></li>
+          <li class="login-feature-item"><span class="material-symbols-outlined" aria-hidden="true">visibility</span><span>Calibración</span></li>
+        </ul>
       </div>
     </div>
     
     <!-- Contenedor Dinámico -->
-    <div id="appContent" class="p-8"></div>
+    <div id="appContent" class="p-8" aria-busy="true" aria-live="polite">
+      <div class="auth-skeleton" aria-label="Cargando formulario">
+        <div class="auth-skeleton-line short"></div>
+        <div class="auth-skeleton-line"></div>
+        <div class="auth-skeleton-block"></div>
+        <div class="auth-skeleton-block"></div>
+        <div class="auth-skeleton-block large"></div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./auth-client.js?v=10"></script>
@@ -62,6 +403,19 @@
     let currentView = employeeInvite ? 'employee-register' : 'login';
     let currentAccessMessage = '';
     let currentAccessReason = '';
+
+    function syncLogoClock() {
+      const now = new Date();
+      const seconds = now.getSeconds() + now.getMilliseconds() / 1000;
+      const minutes = now.getMinutes() + seconds / 60;
+      const hours = (now.getHours() % 12) + minutes / 60;
+      const center = '196 140';
+      document.getElementById('logoClockHour')?.setAttribute('transform', `rotate(${hours * 30} ${center})`);
+      document.getElementById('logoClockMinute')?.setAttribute('transform', `rotate(${minutes * 6} ${center})`);
+      document.getElementById('logoClockSecond')?.setAttribute('transform', `rotate(${seconds * 6} ${center})`);
+      window.setTimeout(syncLogoClock, Math.max(20, 1000 - now.getMilliseconds()));
+    }
+    syncLogoClock();
 
     // ================================================================
     // FUNCIONES DE NAVEGACIÓN MULTI-TENANT
@@ -88,6 +442,35 @@
       return messages[error?.code] || error?.message || 'No se pudo completar el acceso.';
     }
 
+    function setAuthButtonLoading(button, loading, label) {
+      if (!button) return;
+      if (loading) {
+        if (!button.dataset.originalHtml) button.dataset.originalHtml = button.innerHTML;
+        button.setAttribute('aria-busy', 'true');
+        button.disabled = true;
+        button.innerHTML = `<span class="auth-spinner" aria-hidden="true"></span><span>${label}</span>`;
+      } else {
+        button.removeAttribute('aria-busy');
+        button.disabled = false;
+        if (button.dataset.originalHtml) {
+          button.innerHTML = button.dataset.originalHtml;
+          delete button.dataset.originalHtml;
+        }
+      }
+    }
+
+    function showAuthStatus(status, message, type = 'info') {
+      if (!status) return;
+      const styles = {
+        info: 'bg-fuchsia-50 text-[#8C3D99]',
+        success: 'bg-emerald-50 text-emerald-700',
+        error: 'bg-rose-50 text-rose-700',
+      };
+      status.className = `auth-status-visible min-h-5 text-sm text-center rounded-lg px-3 py-2 ${styles[type] || styles.info}`;
+      status.textContent = message;
+      status.classList.remove('hidden');
+    }
+
     // ================================================================
     // RENDERS DE VISTAS
     // ================================================================
@@ -97,11 +480,11 @@
           <h2 class="text-2xl font-bold text-[#424242] tracking-tight">Bienvenido de nuevo</h2>
           <p class="text-gray-500 text-sm mt-1 mb-6">Ingresa al portal administrativo con tus accesos</p>
           <form id="loginForm" class="space-y-4" novalidate>
-            <div>
+            <div class="auth-field">
               <label for="loginEmail" class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Correo electrónico</label>
               <input type="email" id="loginEmail" name="email" autocomplete="username" inputmode="email" required aria-describedby="loginStatus" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="ejemplo@opticagm.com">
             </div>
-            <div>
+            <div class="auth-field">
               <label for="loginPassword" class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Contraseña</label>
               <div class="relative">
                 <input type="password" id="loginPassword" name="password" autocomplete="current-password" minlength="6" required aria-describedby="loginStatus" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white pr-10" placeholder="Ingresa tu clave de acceso">
@@ -133,24 +516,44 @@
         <div class="animate-fade-up">
           <h2 class="text-2xl font-bold text-[#424242] tracking-tight">📝 Registro de Usuario</h2>
           <p class="text-gray-400 text-sm mt-1 mb-5">Registra tu óptica y sus datos de contacto. Verifica el correo; NUKLEO revisará la solicitud y, al aprobarla, iniciará una prueba gratuita de 10 días.</p>
-          <div class="space-y-4">
-            <div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="auth-field">
               <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Nombre de la óptica *</label>
               <input id="regOpticaName" autocomplete="organization" required maxlength="180" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Ej: Óptica Central">
             </div>
-            <div>
+            <div class="auth-field">
               <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Nombre del responsable</label>
               <input id="regDoctor" autocomplete="name" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Ej: Ana Gómez">
             </div>
-            <div>
+            <div class="auth-field">
               <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Teléfono de contacto *</label>
               <input type="tel" id="regPhone" autocomplete="tel" required maxlength="60" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="+593 99 123 4567">
             </div>
-            <div>
+            <div class="auth-field">
               <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Correo electrónico *</label>
               <input type="email" id="regCorreo" autocomplete="email" required class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="contacto@optica.com">
             </div>
-            <div>
+            <div class="auth-field">
+              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">RUC *</label>
+              <input type="text" id="regRuc" inputmode="numeric" autocomplete="off" required minlength="13" maxlength="13" pattern="[0-9]{13}" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="13 dígitos">
+            </div>
+            <div class="auth-field">
+              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Razón social *</label>
+              <input id="regRazonSocial" autocomplete="organization" required maxlength="180" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Razón social registrada">
+            </div>
+            <div class="auth-field">
+              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Provincia *</label>
+              <input id="regProvince" autocomplete="address-level1" required maxlength="100" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Ej: Pichincha">
+            </div>
+            <div class="auth-field">
+              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Ciudad / cantón *</label>
+              <input id="regCity" autocomplete="address-level2" required maxlength="100" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Ej: Quito">
+            </div>
+            <div class="auth-field sm:col-span-2">
+              <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Dirección de la sucursal *</label>
+              <input id="regAddress" autocomplete="street-address" required maxlength="300" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Calle, número y referencia">
+            </div>
+            <div class="auth-field">
               <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Contraseña *</label>
               <input type="password" id="regPassword" autocomplete="new-password" minlength="6" required class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-[#424242] bg-gray-50/50 focus:bg-white" placeholder="Mínimo 6 caracteres">
             </div>
@@ -171,16 +574,16 @@
           <h2 class="text-2xl font-bold text-[#424242] tracking-tight">Crear acceso de empleado</h2>
           <p class="text-gray-500 text-sm mt-1 mb-5">Usa el mismo correo que el administrador registró en el equipo. Tú defines tu contraseña; después verifica el correo para entrar.</p>
           <form id="employeeRegisterForm" class="space-y-4">
-            <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Nombre
+            <label class="auth-field block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Nombre
               <input id="employeeRegName" autocomplete="name" required maxlength="180" class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3 text-sm text-[#424242]">
             </label>
-            <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Correo registrado por el administrador
+            <label class="auth-field block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Correo registrado por el administrador
               <input id="employeeRegEmail" type="email" autocomplete="email" required maxlength="254" class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3 text-sm text-[#424242]">
             </label>
-            <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Crea tu contraseña
+            <label class="auth-field block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Crea tu contraseña
               <input id="employeeRegPassword" type="password" autocomplete="new-password" minlength="6" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3 text-sm text-[#424242]" placeholder="Mínimo 6 caracteres">
             </label>
-            <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Confirma la contraseña
+            <label class="auth-field block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Confirma la contraseña
               <input id="employeeRegConfirm" type="password" autocomplete="new-password" minlength="6" required class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3 text-sm text-[#424242]">
             </label>
             <p id="employeeRegisterStatus" class="hidden rounded-lg px-3 py-2 text-sm" role="status" aria-live="polite"></p>
@@ -229,29 +632,18 @@
         currentAccessMessage = error.message;
         currentAccessReason = error.code;
         currentView = 'pending';
-        renderApp();
+        window.setTimeout(renderApp, 650);
       } else {
         const status = document.getElementById('loginStatus');
-        if (status) {
-          status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
-          status.textContent = loginErrorMessage(error);
-          status.classList.remove('hidden');
-        }
+        showAuthStatus(status, loginErrorMessage(error), 'error');
       }
     }
 
     async function handleLogin(correo, password) {
       const button = document.getElementById('doLoginBtn');
       const status = document.getElementById('loginStatus');
-      if (button) {
-        button.disabled = true;
-        button.querySelector('span:last-child').textContent = 'Verificando acceso...';
-      }
-      if (status) {
-        status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-fuchsia-50 text-[#8C3D99]';
-        status.textContent = 'Validando tus credenciales...';
-        status.classList.remove('hidden');
-      }
+      setAuthButtonLoading(button, true, 'Verificando acceso...');
+      showAuthStatus(status, 'Validando tus credenciales...', 'info');
       try {
         await window.ControlOpticoAPIReady;
         const credential = await window.ControlOpticoAuth.signIn(correo, password);
@@ -259,16 +651,13 @@
       } catch (err) {
         handleLoginError(err);
       } finally {
-        if (button && document.body.contains(button)) {
-          button.disabled = false;
-          button.querySelector('span:last-child').textContent = 'Acceder al Sistema';
-        }
+        setAuthButtonLoading(button, false);
       }
     }
 
     async function handleGoogleLogin() {
       const button = document.getElementById('googleLoginBtn');
-      if (button) button.disabled = true;
+      setAuthButtonLoading(button, true, 'Abriendo Google...');
       try {
         await window.ControlOpticoAPIReady;
         const credential = await window.ControlOpticoAuth.signInWithGoogle();
@@ -276,7 +665,7 @@
       } catch (error) {
         handleLoginError(error);
       } finally {
-        if (button && document.body.contains(button)) button.disabled = false;
+        setAuthButtonLoading(button, false);
       }
     }
 
@@ -305,9 +694,7 @@
           const pwd = document.getElementById('loginPassword').value;
           const status = document.getElementById('loginStatus');
           if (!correo || !pwd) {
-            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
-            status.textContent = 'Ingresa tu correo y contraseña.';
-            status.classList.remove('hidden');
+            showAuthStatus(status, 'Ingresa tu correo y contraseña.', 'error');
             return;
           }
           await handleLogin(correo, pwd);
@@ -322,22 +709,16 @@
           const emailInput = document.getElementById('loginEmail');
           const status = document.getElementById('loginStatus');
           if (!email || !emailInput.checkValidity()) {
-            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
-            status.textContent = 'Escribe un correo válido para enviarte el enlace de recuperación.';
-            status.classList.remove('hidden');
+            showAuthStatus(status, 'Escribe un correo válido para enviarte el enlace de recuperación.', 'error');
             emailInput.focus();
             return;
           }
           try {
             await window.ControlOpticoAPIReady;
             await window.ControlOpticoAuth.sendPasswordReset(email);
-            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-emerald-50 text-emerald-700';
-            status.textContent = 'Si existe una cuenta con ese correo, recibirás un enlace para restablecer la contraseña.';
-            status.classList.remove('hidden');
+            showAuthStatus(status, 'Si existe una cuenta con ese correo, recibirás un enlace para restablecer la contraseña.', 'success');
           } catch (error) {
-            status.className = 'min-h-5 text-sm text-center rounded-lg px-3 py-2 bg-rose-50 text-rose-700';
-            status.textContent = loginErrorMessage(error);
-            status.classList.remove('hidden');
+            showAuthStatus(status, loginErrorMessage(error), 'error');
           }
         });
       }
@@ -353,13 +734,10 @@
           const status = document.getElementById('employeeRegisterStatus');
           const button = document.getElementById('createEmployeeAccount');
           if (password !== confirmation) {
-            status.className = 'rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700';
-            status.textContent = 'Las contraseñas no coinciden.';
-            status.classList.remove('hidden');
+            showAuthStatus(status, 'Las contraseñas no coinciden.', 'error');
             return;
           }
-          button.disabled = true;
-          button.textContent = 'Creando cuenta...';
+          setAuthButtonLoading(button, true, 'Creando cuenta...');
           try {
             await window.ControlOpticoAPIReady;
             await window.ControlOpticoAuth.signUp(email, password, name);
@@ -368,18 +746,11 @@
             renderApp();
             document.getElementById('loginEmail').value = email;
             const loginStatus = document.getElementById('loginStatus');
-            loginStatus.className = 'min-h-5 rounded-lg bg-emerald-50 px-3 py-2 text-center text-sm text-emerald-700';
-            loginStatus.textContent = 'Cuenta creada. Verifica tu correo y luego ingresa con la contraseña que acabas de crear.';
-            loginStatus.classList.remove('hidden');
+            showAuthStatus(loginStatus, 'Cuenta creada. Verifica tu correo y luego ingresa con la contraseña que acabas de crear.', 'success');
           } catch (error) {
-            status.className = 'rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700';
-            status.textContent = loginErrorMessage(error);
-            status.classList.remove('hidden');
+            showAuthStatus(status, loginErrorMessage(error), 'error');
           } finally {
-            if (document.body.contains(button)) {
-              button.disabled = false;
-              button.textContent = 'Crear cuenta y enviar verificación';
-            }
+            setAuthButtonLoading(button, false);
           }
         });
         document.getElementById('employeeGoToLogin')?.addEventListener('click', () => {
@@ -397,18 +768,26 @@
           const emailInput = document.getElementById('regCorreo');
           const correo = emailInput.value.trim();
           const password = document.getElementById('regPassword').value;
-          if (!opticaName || !doctor || !phone || !phoneInput.checkValidity() || !correo || !emailInput.checkValidity() || password.length < 6) {
-            alert('Ingresa el nombre de la óptica, responsable, teléfono, correo válido y una contraseña de al menos 6 caracteres.');
+          const ruc = document.getElementById('regRuc').value.trim();
+          const razonSocial = document.getElementById('regRazonSocial').value.trim();
+          const province = document.getElementById('regProvince').value.trim();
+          const city = document.getElementById('regCity').value.trim();
+          const address = document.getElementById('regAddress').value.trim();
+          if (!opticaName || !doctor || !phone || !phoneInput.checkValidity() || !correo || !emailInput.checkValidity() ||
+              !/^\d{13}$/.test(ruc) || !razonSocial || !province || !city || !address || password.length < 6) {
+            alert('Completa nombre de óptica, responsable, teléfono, correo, RUC de 13 dígitos, razón social, provincia, ciudad, dirección y una contraseña de al menos 6 caracteres.');
             return;
           }
-          regBtn.disabled = true;
+          setAuthButtonLoading(regBtn, true, 'Registrando...');
           try {
             await window.ControlOpticoAPIReady;
             const signedInUser = window.ControlOpticoAuth.currentUser;
             if (!signedInUser || signedInUser.email?.toLowerCase() !== correo.toLowerCase()) {
               await window.ControlOpticoAuth.signUp(correo, password, doctor);
             }
-            await window.ControlOpticoAPI.request('registerOpticaProfile', { opticaName, phone });
+            await window.ControlOpticoAPI.request('registerOpticaProfile', {
+              opticaName, phone, ruc, razonSocial, province, city, address,
+            });
             await window.ControlOpticoAuth.signOut();
             alert('Cuenta creada y datos de la óptica registrados. Verifica el correo y luego inicia sesión. NUKLEO revisará la solicitud; la prueba gratuita comenzará cuando el superadministrador la apruebe.');
             currentView = 'login';
@@ -420,7 +799,7 @@
               : '';
             alert((error.message || 'No se pudo crear la cuenta.') + retryMessage);
           } finally {
-            regBtn.disabled = false;
+            setAuthButtonLoading(regBtn, false);
           }
         });
         document.getElementById('goToLogin')?.addEventListener('click', () => { currentView = 'login'; renderApp(); });
@@ -441,7 +820,16 @@
       else if (currentView === 'employee-register') html = renderEmployeeRegister();
       else if (currentView === 'register') html = renderRegister();
       else if (currentView === 'pending') html = renderPending();
-      document.getElementById('appContent').innerHTML = html;
+      document.querySelector('.login-shell')?.classList.toggle(
+        'auth-register-shell',
+        currentView === 'register' || currentView === 'employee-register'
+      );
+      const appContent = document.getElementById('appContent');
+      appContent.innerHTML = html;
+      appContent.setAttribute('aria-busy', 'false');
+      appContent.classList.remove('auth-view-enter');
+      void appContent.offsetWidth;
+      appContent.classList.add('auth-view-enter');
       attachEvents();
     }
     renderApp();

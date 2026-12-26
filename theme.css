@@ -949,60 +949,81 @@ html.dark [class~="border-outline-variant"] {
 
 html.light body.login-page {
   background:
-    radial-gradient(ellipse at 12% 8%, rgba(0, 104, 94, .08), transparent 34rem),
-    #f6faf8 !important;
+    radial-gradient(ellipse at 12% 16%, rgba(32, 187, 209, .48), transparent 32rem),
+    radial-gradient(ellipse at 86% 82%, rgba(111, 48, 132, .44), transparent 30rem),
+    linear-gradient(135deg, #062c3a 0%, #0b4b59 54%, #12394a 100%) !important;
 }
 
 html.dark body.login-page {
-  background: #0f172a !important;
+  background:
+    radial-gradient(ellipse at 12% 16%, rgba(32, 187, 209, .38), transparent 32rem),
+    radial-gradient(ellipse at 86% 82%, rgba(111, 48, 132, .38), transparent 30rem),
+    linear-gradient(135deg, #041c28 0%, #073b49 54%, #0d2d3c 100%) !important;
 }
 
 .login-shell {
-  border: 1px solid #dce7e3;
+  border: 1px solid rgba(255, 255, 255, .38);
   border-radius: 1.25rem;
-  background: #fff;
-  box-shadow: 0 24px 64px rgba(20, 54, 47, .09);
+  background: rgba(238, 248, 249, .22);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  backdrop-filter: blur(28px) saturate(155%);
+  box-shadow: 0 24px 70px rgba(1, 18, 31, .34), inset 0 1px 0 rgba(255, 255, 255, .45);
 }
 
 .login-brand {
-  border-bottom: 1px solid #e7eeeb;
-  background: #fff;
+  border-right: 1px solid rgba(255, 255, 255, .34);
+  background: rgba(229, 246, 245, .44);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
 }
 
-.login-brand-mark {
-  border: 1px solid #cfe4de;
-  border-radius: 1rem;
-  background: #e5f3f0;
-  color: #00685e;
+.login-brand-logo {
+  background: transparent;
 }
 
 .login-brand-title {
-  color: #17211f;
+  color: #123f51;
 }
 
 .login-brand-subtitle {
   margin-top: .2rem;
-  color: #52615d;
+  color: #4c6871;
+}
+
+#appContent {
+  background: rgba(255, 255, 255, .56);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+html.dark body.login-page #appContent {
+  background: rgba(7, 20, 34, .88);
+  color: #e2e8f0;
+}
+
+html.dark body.login-page #appContent .auth-field input {
+  background: rgba(15, 23, 42, .94) !important;
+  border-color: #64748b !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark body.login-page #appContent .auth-field input::placeholder {
+  color: #aebdd0 !important;
+  opacity: 1;
 }
 
 html.dark .login-shell,
 html.dark .login-brand {
-  border-color: #334155;
-  background: #111827;
-}
-
-html.dark .login-brand-mark {
-  border-color: #0f766e;
-  background: #134e4a;
-  color: #99f6e4;
+  border-color: rgba(255, 255, 255, .32);
+  background: rgba(228, 243, 244, .36);
 }
 
 html.dark .login-brand-title {
-  color: #f1f5f9;
+  color: #123f51;
 }
 
 html.dark .login-brand-subtitle {
-  color: #cbd5e1;
+  color: #4c6871;
 }
 
 html.dark .login-shell [class~="text-[#00685E]"] {
@@ -1031,5 +1052,192 @@ body main [class~="border"][class~="bg-surface-container-lowest"] {
 
   body > main[class~="md:p-margin-desktop"] {
     padding: 1.5rem !important;
+  }
+}
+
+:root {
+  --clinic-glass-surface: rgba(255, 255, 255, .64);
+  --clinic-glass-nav: rgba(248, 252, 252, .76);
+  --clinic-glass-field: rgba(255, 255, 255, .68);
+  --clinic-glass-border: rgba(255, 255, 255, .78);
+  --clinic-glass-table-head: rgba(0, 104, 94, .08);
+  --clinic-glass-table-border: rgba(71, 107, 102, .18);
+  --clinic-glass-shadow: 0 14px 34px rgba(18, 52, 65, .09), inset 0 1px 0 rgba(255, 255, 255, .72);
+}
+
+html.dark {
+  --clinic-glass-surface: rgba(20, 33, 51, .74);
+  --clinic-glass-nav: rgba(12, 26, 41, .82);
+  --clinic-glass-field: rgba(12, 24, 39, .78);
+  --clinic-glass-border: rgba(148, 163, 184, .28);
+  --clinic-glass-table-head: rgba(89, 199, 181, .12);
+  --clinic-glass-table-border: rgba(148, 163, 184, .18);
+  --clinic-glass-shadow: 0 16px 38px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+@media screen {
+  html.light body:not(.login-page) {
+    background:
+      radial-gradient(ellipse at 10% 12%, rgba(32, 187, 209, .18), transparent 34rem),
+      radial-gradient(ellipse at 88% 82%, rgba(111, 48, 132, .14), transparent 32rem),
+      linear-gradient(135deg, #e9f4f2 0%, #dcecef 54%, #eee9f4 100%) !important;
+    background-attachment: fixed !important;
+  }
+
+  html.dark body:not(.login-page) {
+    background:
+      radial-gradient(ellipse at 12% 12%, rgba(32, 187, 209, .2), transparent 34rem),
+      radial-gradient(ellipse at 88% 84%, rgba(111, 48, 132, .2), transparent 32rem),
+      linear-gradient(135deg, #071a27 0%, #0b3440 56%, #171d31 100%) !important;
+    background-attachment: fixed !important;
+  }
+
+  body:not(.login-page) > aside,
+  body:not(.login-page) > header,
+  body:not(.login-page) > footer,
+  body:not(.login-page) > nav[aria-label="Navegación móvil"],
+  body:not(.login-page) :is(
+    .settings-sidebar,
+    .finance-sidebar,
+    .team-sidebar,
+    .lab-sidebar,
+    .history-sidebar,
+    .settings-mobile-nav,
+    .finance-mobile-nav,
+    .team-mobile-nav,
+    .lab-mobile-nav,
+    .history-mobile-nav,
+    .history-topbar
+  ),
+  body:not(.login-page) .settings-main > header,
+  body:not(.login-page) .finance-main > header,
+  body:not(.login-page) .team-main > header {
+    border-color: var(--clinic-glass-border) !important;
+    background-color: var(--clinic-glass-nav) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    backdrop-filter: blur(20px) saturate(145%);
+    box-shadow: var(--clinic-glass-shadow);
+  }
+
+  html.dark body:not(.login-page) > aside,
+  html.dark body:not(.login-page) > header,
+  html.dark body:not(.login-page) > footer,
+  html.dark body:not(.login-page) > nav[aria-label="Navegación móvil"] {
+    background-color: var(--clinic-glass-nav) !important;
+  }
+
+  body:not(.login-page) :is(
+    .patient-card,
+    .patient-skeleton-card,
+    .patient-empty-state:not(.patient-load-error),
+    .patient-directory,
+    .appointment-card,
+    .settings-card,
+    .finance-card,
+    .team-card,
+    .lab-column,
+    .lab-order-card,
+    .history-user,
+    .history-patient-card,
+    .history-section,
+    .history-mobile-eye,
+    .prescription-sheet,
+    .diagnostic-card,
+    .recommendation-card,
+    [class~="bg-surface-container-lowest"][class~="border"],
+    [class~="bg-surface-container-lowest"][class~="rounded-xl"],
+    [class~="bg-surface-container-lowest"][class~="rounded-2xl"],
+    [class~="bg-white"][class~="rounded-xl"],
+    [class~="bg-white"][class~="rounded-2xl"],
+    .animated-border .inner-content
+  ) {
+    border-color: var(--clinic-glass-border) !important;
+    background-color: var(--clinic-glass-surface) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--clinic-glass-shadow);
+  }
+
+  body:not(.login-page) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+  body:not(.login-page) textarea,
+  body:not(.login-page) select {
+    border-color: var(--clinic-glass-border) !important;
+    background-color: var(--clinic-glass-field) !important;
+    color: var(--clinic-text) !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  body:not(.login-page) input::placeholder,
+  body:not(.login-page) textarea::placeholder {
+    color: var(--clinic-text-muted) !important;
+    opacity: 1;
+  }
+
+  body:not(.login-page) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]):focus,
+  body:not(.login-page) textarea:focus,
+  body:not(.login-page) select:focus {
+    border-color: var(--clinic-primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--clinic-primary) 20%, transparent);
+  }
+
+  body:not(.login-page) table thead {
+    background-color: var(--clinic-glass-table-head) !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  body:not(.login-page) table th,
+  body:not(.login-page) table td {
+    border-color: var(--clinic-glass-table-border);
+  }
+
+  body:not(.login-page) table tbody tr {
+    transition: background-color 160ms ease;
+  }
+
+  body:not(.login-page) table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--clinic-primary) 6%, transparent);
+  }
+
+  body:not(.login-page) dialog {
+    border: 1px solid var(--clinic-glass-border);
+    background-color: var(--clinic-glass-surface);
+    color: var(--clinic-text);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    backdrop-filter: blur(20px) saturate(145%);
+    box-shadow: var(--clinic-glass-shadow);
+  }
+
+  body:not(.login-page) dialog::backdrop {
+    background: rgba(4, 20, 32, .38) !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  body:not(.login-page) .optical-theme-toggle {
+    border-color: var(--clinic-glass-border) !important;
+    background: var(--clinic-glass-surface) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--clinic-glass-shadow);
+  }
+
+  html.dark body:not(.login-page) .recommendation-card .param-value {
+    color: #93c5fd !important;
+  }
+
+  html.dark body:not(.login-page) .help-indicator {
+    border-color: #60a5fa;
+    background: rgba(59, 130, 246, .16);
+    color: #bfdbfe;
+  }
+
+  html.dark body:not(.login-page) .stepper-line {
+    background: #475569;
+  }
+
+  html.dark body:not(.login-page) .stepper-line.active {
+    background: var(--clinic-primary);
   }
 }

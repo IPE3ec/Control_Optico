@@ -412,12 +412,22 @@ function requestControlOpticoOpticaAccess_(email, name) {
 function registerControlOpticaOpticaProfile_(identity, data) {
   const opticaName = String(data.opticaName || "").trim();
   const phone = String(data.phone || "").trim();
+  const ruc = String(data.ruc || "").trim();
+  const razonSocial = String(data.razonSocial || "").trim();
+  const province = String(data.province || "").trim();
+  const city = String(data.city || "").trim();
+  const address = String(data.address || "").trim();
   if (!opticaName || opticaName.length > 180) {
     throw new Error("Escribe el nombre de la óptica (máximo 180 caracteres).");
   }
   if (!/^[+()\-\d\s.]{7,60}$/.test(phone)) {
     throw new Error("Escribe un teléfono válido para la óptica.");
   }
+  if (!/^\d{13}$/.test(ruc)) throw new Error("El RUC debe tener 13 dígitos.");
+  if (!razonSocial || razonSocial.length > 180) throw new Error("Escribe la razón social de la óptica.");
+  if (!province || province.length > 100) throw new Error("Escribe la provincia de la óptica.");
+  if (!city || city.length > 100) throw new Error("Escribe la ciudad o cantón de la óptica.");
+  if (!address || address.length > 300) throw new Error("Escribe la dirección de la sucursal.");
   const properties = PropertiesService.getScriptProperties();
   const apiUrl = String(properties.getProperty("NUKLEO_API_URL") || "").trim();
   const secret = String(properties.getProperty("CONTROL_OPTICO_LICENSE_SECRET") || "");
@@ -435,6 +445,11 @@ function registerControlOpticaOpticaProfile_(identity, data) {
       name: identity.name,
       opticaName: opticaName,
       phone: phone,
+      ruc: ruc,
+      razonSocial: razonSocial,
+      province: province,
+      city: city,
+      address: address,
     }),
     muteHttpExceptions: true,
   });
