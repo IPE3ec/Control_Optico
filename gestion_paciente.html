@@ -158,26 +158,45 @@
       <button id="closePatientDialog" type="button" class="rounded-lg px-3 py-2 hover:bg-slate-100" aria-label="Cerrar">✕</button>
     </div>
     <input id="patientId" type="hidden">
+    <input id="patientName" type="hidden">
+    <input id="patientIdentification" type="hidden">
+    <input id="patientAddress" type="hidden">
+    <section id="patientLookupStep" class="space-y-4">
+      <label for="patientLookupIdentification" class="block text-sm font-semibold">Cédula (10 dígitos)
+        <input id="patientLookupIdentification" maxlength="40" autocomplete="off" class="mt-1 w-full rounded-lg border p-3">
+      </label>
+      <button id="lookupPatientRegistry" type="button" class="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white">Consultar información</button>
+      <p id="patientRegistryStatus" class="text-sm text-slate-600" role="status" aria-live="polite"></p>
+      <button id="manualPatientEntry" type="button" hidden class="rounded-lg border px-4 py-2 font-semibold">Continuar manualmente</button>
+    </section>
+    <div id="patientDetails" hidden class="space-y-6">
     <section class="space-y-4">
       <h3 class="border-b pb-2 text-lg font-semibold">Datos personales</h3>
-      <label class="block text-sm">Nombre completo *
-        <input id="patientName" required maxlength="180" autocomplete="name" class="mt-1 w-full rounded-lg border p-3">
-      </label>
+      <div id="verifiedPatientIdentity" hidden class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label class="block text-sm">Cédula / pasaporte
+          <input id="patientIdentificationDisplay" readonly class="mt-1 w-full rounded-lg border bg-slate-100 p-3">
+        </label>
+        <label class="block text-sm">Apellidos
+          <input id="patientSurnames" readonly maxlength="180" class="mt-1 w-full rounded-lg border bg-slate-100 p-3">
+        </label>
+        <label class="block text-sm">Nombres
+          <input id="patientGivenNames" readonly maxlength="180" class="mt-1 w-full rounded-lg border bg-slate-100 p-3">
+        </label>
+      </div>
+      <div id="manualPatientIdentity" hidden class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label class="block text-sm">Cédula / pasaporte
+          <input id="patientManualIdentification" maxlength="40" autocomplete="off" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Apellidos
+          <input id="patientManualSurnames" maxlength="180" autocomplete="family-name" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Nombres *
+          <input id="patientManualGivenNames" maxlength="180" autocomplete="given-name" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+      </div>
+      <p id="patientIdentityStatus" class="text-sm text-slate-600" role="status" aria-live="polite"></p>
+      <p class="text-xs text-slate-500">El padrón SRI no incluye fecha de nacimiento, teléfono ni correo; completa esos datos. La ubicación se completa por separado y puedes editar cada campo.</p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="block text-sm lg:col-span-2">
-          <label for="patientIdentification">Cédula / pasaporte</label>
-          <div class="mt-1 flex flex-wrap gap-2">
-            <input id="patientIdentification" maxlength="40" autocomplete="off" class="min-w-0 flex-1 rounded-lg border p-3">
-            <button id="lookupPatientRegistry" type="button" class="rounded-lg border border-violet-300 px-3 py-2 font-semibold text-violet-800">Consultar SRI</button>
-          </div>
-          <p class="mt-1 text-xs text-slate-500">El padrón solo ofrece provincia, cantón y parroquia; completa la calle manualmente.</p>
-          <p id="patientRegistryStatus" class="mt-1 text-xs text-slate-600" role="status" aria-live="polite"></p>
-          <div id="patientRegistryResults" class="mt-2 space-y-2 rounded-lg border p-3" hidden>
-            <label for="patientRegistryChoice">Registro encontrado</label>
-            <select id="patientRegistryChoice" class="mt-1 w-full rounded-lg border p-2"></select>
-            <button id="applyPatientRegistry" type="button" class="rounded-lg bg-violet-700 px-3 py-2 font-semibold text-white">Usar datos seleccionados</button>
-          </div>
-        </div>
         <label class="block text-sm">Fecha de nacimiento
           <input id="patientBirthDate" type="date" autocomplete="bday" class="mt-1 w-full rounded-lg border p-3">
         </label>
@@ -192,8 +211,17 @@
         <label class="block text-sm">Correo
           <input id="patientEmail" type="email" maxlength="254" autocomplete="email" class="mt-1 w-full rounded-lg border p-3">
         </label>
-        <label class="block text-sm">Dirección
-          <input id="patientAddress" maxlength="300" autocomplete="street-address" class="mt-1 w-full rounded-lg border p-3">
+        <label class="block text-sm">Sector / parroquia
+          <input id="patientParish" maxlength="180" autocomplete="address-level3" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Ciudad / cantón
+          <input id="patientCity" maxlength="180" autocomplete="address-level2" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm">Provincia
+          <input id="patientProvince" maxlength="120" autocomplete="address-level1" class="mt-1 w-full rounded-lg border p-3">
+        </label>
+        <label class="block text-sm lg:col-span-3">Calle y referencia
+          <input id="patientStreetAddress" maxlength="300" autocomplete="street-address" class="mt-1 w-full rounded-lg border p-3">
         </label>
         <label data-admin-only hidden class="block text-sm">Sucursal
           <input id="patientBranch" maxlength="180" autocomplete="organization" class="mt-1 w-full rounded-lg border p-3">
@@ -289,13 +317,14 @@
         <button type="submit" class="rounded-lg bg-primary px-4 py-2 font-semibold text-white">Guardar ficha</button>
       </div>
     </div>
+    </div>
   </form>
 </dialog>
 <script src="./control-optico-config.js?v=12"></script>
 <script type="module" src="./auth-client.js?v=18"></script>
 <script src="./module-access.js?v=18"></script>
 <script src="./patient-filters.js?v=10"></script>
-<script src="./registry-lookup.js?v=2"></script>
+<script src="./registry-lookup.js?v=3"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
   const requestedPatientId = new URLSearchParams(location.search).get('id') || '';
@@ -311,17 +340,31 @@
   const filterNotice = document.getElementById('patientFilterNotice');
   const patientCount = document.getElementById('patientCount');
   const phoneInput = document.getElementById('patientPhone');
-  window.SRIRegistryLookup.mount({
+  window.SRIRegistryLookup.mountPatient({
     opticaId,
     permission: 'clinic',
-    identificationId: 'patientIdentification',
+    lookupIdentificationId: 'patientLookupIdentification',
     nameId: 'patientName',
+    hiddenIdentificationId: 'patientIdentification',
+    identificationDisplayId: 'patientIdentificationDisplay',
+    surnamesId: 'patientSurnames',
+    givenNamesId: 'patientGivenNames',
     addressId: 'patientAddress',
+    parishId: 'patientParish',
+    cityId: 'patientCity',
+    provinceId: 'patientProvince',
+    streetAddressId: 'patientStreetAddress',
+    lookupStepId: 'patientLookupStep',
+    detailsId: 'patientDetails',
+    verifiedIdentityId: 'verifiedPatientIdentity',
+    manualIdentityId: 'manualPatientIdentity',
+    manualEntryButtonId: 'manualPatientEntry',
+    manualIdentificationId: 'patientManualIdentification',
+    manualSurnamesId: 'patientManualSurnames',
+    manualGivenNamesId: 'patientManualGivenNames',
+    identityStatusId: 'patientIdentityStatus',
     lookupButtonId: 'lookupPatientRegistry',
     statusId: 'patientRegistryStatus',
-    resultsPanelId: 'patientRegistryResults',
-    resultSelectId: 'patientRegistryChoice',
-    applyButtonId: 'applyPatientRegistry',
   });
   const phoneError = document.getElementById('patientPhoneError');
   const ageOutput = document.getElementById('patientAge');
@@ -431,6 +474,35 @@
     document.getElementById('patientId').value = patient?.id || '';
     document.getElementById('patientName').value = patient?.name || '';
     document.getElementById('patientIdentification').value = patient?.identification || '';
+    const lookupStep = document.getElementById('patientLookupStep');
+    const patientDetails = document.getElementById('patientDetails');
+    const verifiedIdentity = document.getElementById('verifiedPatientIdentity');
+    const manualIdentity = document.getElementById('manualPatientIdentity');
+    const manualGivenNames = document.getElementById('patientManualGivenNames');
+    const nameParts = window.SRIRegistryLookup.splitLegalPersonName(patient?.name || '');
+    const hasSavedIdentity = Boolean(patient?.identification && String(patient.name || '').trim());
+    document.getElementById('patientLookupIdentification').value = '';
+    document.getElementById('patientRegistryStatus').textContent = '';
+    document.getElementById('manualPatientEntry').hidden = true;
+    document.getElementById('patientIdentityStatus').textContent = '';
+    lookupStep.hidden = Boolean(patient);
+    patientDetails.hidden = !patient;
+    verifiedIdentity.hidden = !hasSavedIdentity;
+    manualIdentity.hidden = !patient || hasSavedIdentity;
+    manualGivenNames.required = Boolean(patient && !hasSavedIdentity);
+    document.getElementById('patientIdentificationDisplay').value = patient?.identification || '';
+    document.getElementById('patientSurnames').value = nameParts.surnames;
+    document.getElementById('patientGivenNames').value = nameParts.givenNames;
+    document.getElementById('patientManualIdentification').value = patient?.identification || '';
+    document.getElementById('patientManualSurnames').value = nameParts.surnames;
+    document.getElementById('patientManualGivenNames').value = nameParts.givenNames;
+    if (hasSavedIdentity) {
+      document.getElementById('patientIdentityStatus').textContent =
+        'Identidad registrada; la identificación y los nombres están bloqueados.';
+    } else if (patient) {
+      document.getElementById('patientIdentityStatus').textContent =
+        'Completa la identificación y los nombres para actualizar esta ficha.';
+    }
     document.getElementById('patientBirthDate').value =
       String(patient?.birthDate || '').match(/^\d{4}-\d{2}-\d{2}/)?.[0] || '';
     phoneInput.value = '';
@@ -445,6 +517,11 @@
     }
     document.getElementById('patientEmail').value = patient?.email || '';
     document.getElementById('patientAddress').value = patient?.address || '';
+    const savedLocation = window.SRIRegistryLookup.splitGeographicAddress(patient?.address || '');
+    document.getElementById('patientParish').value = savedLocation.parish;
+    document.getElementById('patientCity').value = savedLocation.city;
+    document.getElementById('patientProvince').value = savedLocation.province;
+    document.getElementById('patientStreetAddress').value = savedLocation.additional;
     document.getElementById('patientBranch').value = patient?.branch || '';
     document.getElementById('patientNotes').value = patient?.notes || '';
     document.getElementById('patientHistory').value = patient?.clinicalHistory || '';
@@ -573,6 +650,28 @@
   document.getElementById('cancelPatientBtn').addEventListener('click', () => dialog.close());
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    const manualIdentity = document.getElementById('manualPatientIdentity');
+    if (!manualIdentity.hidden) {
+      const surnames = document.getElementById('patientManualSurnames').value;
+      const givenNames = document.getElementById('patientManualGivenNames').value;
+      document.getElementById('patientName').value =
+        window.SRIRegistryLookup.composeLegalPersonName(surnames, givenNames);
+      document.getElementById('patientIdentification').value =
+        document.getElementById('patientManualIdentification').value.trim();
+    }
+    if (!document.getElementById('patientName').value.trim()) {
+      document.getElementById('patientManualGivenNames').setCustomValidity('Ingresa los nombres del paciente.');
+      document.getElementById('patientManualGivenNames').reportValidity();
+      document.getElementById('patientManualGivenNames').setCustomValidity('');
+      return;
+    }
+    document.getElementById('patientAddress').value =
+      window.SRIRegistryLookup.composeGeographicAddress(
+        document.getElementById('patientStreetAddress').value,
+        document.getElementById('patientParish').value,
+        document.getElementById('patientCity').value,
+        document.getElementById('patientProvince').value,
+      );
     let normalizedPhone;
     try {
       normalizedPhone = window.normalizeEcuadorianPhone(phoneInput.value);

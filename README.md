@@ -1,5 +1,7 @@
 # Control Óptico
 
+> **Empieza por aquí:** [Léeme primero](./LEEME_PRIMERO.md), guía del flujo, la arquitectura y el arranque de los servicios.
+
 ## Publicación en Render
 
 El `render.yaml` configura un **Render Static Site** con el nombre sugerido `corp360-opticas`. El build con pnpm genera Tailwind como CSS estático y copia solo los recursos del navegador a `dist`; Render publica esa carpeta. Así, el navegador no descarga ni compila Tailwind desde un CDN. Los Static Sites gratuitos no se duermen. El sitio aloja solo la interfaz y no sustituye el backend de Apps Script.

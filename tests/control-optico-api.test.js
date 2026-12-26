@@ -673,9 +673,10 @@ test("patient save migrates old sheets and only returns minimal fields in list r
     ]],
   });
   const saved = context.saveControlOpticoPatient_(spreadsheet, {
-    name: "Paciente",
+    name: "PEREZ LOPEZ MARIA FERNANDA",
     birthDate: "1990-04-03",
     phone: "0984016027",
+    email: "paciente@example.com",
     reasonForVisit: "Control visual",
     sphereOd: "-1.25",
     diagnosis: "Registro de prueba",
@@ -686,7 +687,10 @@ test("patient save migrates old sheets and only returns minimal fields in list r
   assert.equal(full.reasonForVisit, "Control visual");
   assert.equal(full.sphereOd, "-1.25");
   assert.equal(full.diagnosis, "Registro de prueba");
+  assert.equal(full.name, "PEREZ LOPEZ MARIA FERNANDA");
+  assert.equal(full.birthDate, "1990-04-03");
   assert.equal(full.phone, "+593984016027");
+  assert.equal(full.email, "paciente@example.com");
   assert.equal(listed.id, saved.patient.id);
   assert.equal(Object.hasOwn(listed, "diagnosis"), false);
   assert.equal(Object.hasOwn(listed, "clinicalHistory"), false);

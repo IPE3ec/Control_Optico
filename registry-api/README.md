@@ -1,5 +1,7 @@
 # Registro SRI privado
 
+Para entender el flujo completo y arrancar los servicios en orden, empieza por la [guía Léeme primero](../LEEME_PRIMERO.md).
+
 El CSV de RUC de Pichincha se importa por streaming a PostgreSQL en Termux, en el Realme. El sitio de Control Óptico no contiene el padrón: consulta una API local del teléfono a través de un Cloudflare Worker y una conexión VPC privada.
 
 ## Flujo de consulta
@@ -50,6 +52,52 @@ npm run deploy
 El Worker verifica Firebase, consulta `licenseStatus` en el Apps Script existente para comprobar licencia y permisos, y solo entonces firma el token corto que acepta la API. Si cambia la URL `/exec` del Apps Script, actualiza `CONTROL_OPTICO_APPS_SCRIPT_URL` en `wrangler.jsonc` y vuelve a desplegar.
 
 El conector `cloudflared` del túnel `ipe3-realme-server` debe estar activo en Termux para que Cloudflare VPC alcance el API local. No uses Funnel, no abras puertos del router y no reutilices los puertos 8000, 8001 ni 8765.
+
+## Arranque diario en Termux
+
+Después de reiniciar el teléfono, abre terminales separadas y sigue el orden **PostgreSQL → API Node → conector Cloudflare**. No se configuró el arranque automático para PostgreSQL ni para la API SRI; verifica el estado antes de iniciar procesos para evitar duplicados.
+
+1. Comprueba e inicia PostgreSQL:
+
+   ```sh
+   pg_ctl -D "$PREFIX/var/lib/postgresql" status
+   pg_ctl -D "$PREFIX/var/lib/postgresql" -l "$PREFIX/var/lib/postgresql/postgresql.log" start
+   pg_isready -h 127.0.0.1 -p 5432
+   ```
+
+   Si ya está activo, no ejecutes otro `start`. `initdb` solo se usa una vez, antes de crear/importar datos.
+
+2. Inicia la API con las variables privadas de `.env`:
+
+   ```sh
+   cd /ruta/al/repositorio/Control_Optico/registry-api
+   set -a
+   . ./.env
+   set +a
+   npm start
+   ```
+
+   Crea `.env` desde `.env.example` una sola vez, completa los valores fuera de Git y aplica `chmod 600 .env`. La API debe responder localmente:
+
+   ```sh
+   curl -fsS http://127.0.0.1:3100/healthz
+   ```
+
+3. Verifica que el túnel compartido no esté ya activo y, si está detenido, levántalo con el token guardado fuera del repositorio:
+
+   ```sh
+   TUNNEL_TOKEN="$(cat "$HOME/.cloudflared/ipe3-realme-server-token")" cloudflared tunnel run
+   ```
+
+   No pegues el valor del token en el comando, el historial de la terminal ni Git. El conector puede dar servicio a otros proyectos; no lo detengas sin comprobar dependencias.
+
+Para detener la API, usa `Ctrl+C` en su terminal. PostgreSQL se detiene con:
+
+```sh
+pg_ctl -D "$PREFIX/var/lib/postgresql" stop
+```
+
+Mantén activa la terminal del conector mientras se necesite la consulta SRI. Firebase, Apps Script y el Worker son servicios remotos y no se arrancan con estos comandos.
 
 ## Importar el CSV
 

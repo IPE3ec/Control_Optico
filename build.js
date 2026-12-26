@@ -11,6 +11,7 @@ const excluded = new Set([
   "registry-api",
   "tests",
   "README.md",
+  "LEEME_PRIMERO.md",
   "ControlOptico.gs",
   "build.js",
   "package.json",
