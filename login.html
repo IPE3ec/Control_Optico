@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" type="image/png" href="./control-optico-logo.png">
-  <script src="./control-optico-config.js?v=10"></script>
+  <script src="./control-optico-config.js?v=12"></script>
   <link rel="stylesheet" href="./theme.css?v=32">
   <script src="./theme.js?v=12"></script>
   <style>
@@ -392,7 +392,7 @@
     </div>
   </div>
 
-  <script type="module" src="./auth-client.js?v=16"></script>
+  <script type="module" src="./auth-client.js?v=18"></script>
   <script type="module">
     let currentOpticaId = new URLSearchParams(location.search).get('cliente') || '';
     const employeeInvite = new URLSearchParams(location.search).get('registro') === 'empleado' && Boolean(currentOpticaId);

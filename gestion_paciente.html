@@ -164,9 +164,20 @@
         <input id="patientName" required maxlength="180" autocomplete="name" class="mt-1 w-full rounded-lg border p-3">
       </label>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <label class="block text-sm">Cédula / pasaporte
-          <input id="patientIdentification" maxlength="40" autocomplete="off" class="mt-1 w-full rounded-lg border p-3">
-        </label>
+        <div class="block text-sm lg:col-span-2">
+          <label for="patientIdentification">Cédula / pasaporte</label>
+          <div class="mt-1 flex flex-wrap gap-2">
+            <input id="patientIdentification" maxlength="40" autocomplete="off" class="min-w-0 flex-1 rounded-lg border p-3">
+            <button id="lookupPatientRegistry" type="button" class="rounded-lg border border-violet-300 px-3 py-2 font-semibold text-violet-800">Consultar SRI</button>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">El padrón solo ofrece provincia, cantón y parroquia; completa la calle manualmente.</p>
+          <p id="patientRegistryStatus" class="mt-1 text-xs text-slate-600" role="status" aria-live="polite"></p>
+          <div id="patientRegistryResults" class="mt-2 space-y-2 rounded-lg border p-3" hidden>
+            <label for="patientRegistryChoice">Registro encontrado</label>
+            <select id="patientRegistryChoice" class="mt-1 w-full rounded-lg border p-2"></select>
+            <button id="applyPatientRegistry" type="button" class="rounded-lg bg-violet-700 px-3 py-2 font-semibold text-white">Usar datos seleccionados</button>
+          </div>
+        </div>
         <label class="block text-sm">Fecha de nacimiento
           <input id="patientBirthDate" type="date" autocomplete="bday" class="mt-1 w-full rounded-lg border p-3">
         </label>
@@ -280,10 +291,11 @@
     </div>
   </form>
 </dialog>
-<script src="./control-optico-config.js?v=10"></script>
-<script type="module" src="./auth-client.js?v=16"></script>
+<script src="./control-optico-config.js?v=12"></script>
+<script type="module" src="./auth-client.js?v=18"></script>
 <script src="./module-access.js?v=18"></script>
 <script src="./patient-filters.js?v=10"></script>
+<script src="./registry-lookup.js?v=1"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
   const requestedPatientId = new URLSearchParams(location.search).get('id') || '';
@@ -299,6 +311,18 @@
   const filterNotice = document.getElementById('patientFilterNotice');
   const patientCount = document.getElementById('patientCount');
   const phoneInput = document.getElementById('patientPhone');
+  window.SRIRegistryLookup.mount({
+    opticaId,
+    permission: 'clinic',
+    identificationId: 'patientIdentification',
+    nameId: 'patientName',
+    addressId: 'patientAddress',
+    lookupButtonId: 'lookupPatientRegistry',
+    statusId: 'patientRegistryStatus',
+    resultsPanelId: 'patientRegistryResults',
+    resultSelectId: 'patientRegistryChoice',
+    applyButtonId: 'applyPatientRegistry',
+  });
   const phoneError = document.getElementById('patientPhoneError');
   const ageOutput = document.getElementById('patientAge');
   const clinicalFieldKeys = [

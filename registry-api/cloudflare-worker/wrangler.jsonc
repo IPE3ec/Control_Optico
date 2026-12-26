@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "control-optico-sri-registry",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  "account_id": "828c1ea1f5489b0e84ed5fce99fb845d",
+  "vars": {
+    "CONTROL_OPTICO_APPS_SCRIPT_URL": "https://script.google.com/macros/s/AKfycby0jvFIZsoyoBNiCM83MUHqA7Iw7kNoO5o0Fv6Zd2Dg1O9YP1lpvCAnNKJ2NN4E376f/exec"
+  },
+  "vpc_services": [
+    {
+      "binding": "REGISTRY_API",
+      "service_id": "01a2b436-1d2f-7933-9ef6-b6beae690d0b"
+    }
+  ]
+}

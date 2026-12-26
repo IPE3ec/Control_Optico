@@ -514,6 +514,7 @@ function requireControlOpticoAction_(access, action) {
     if (access.role !== "admin") throw new Error("Solo el administrador de la óptica puede cambiar esta configuración.");
     return;
   }
+
   if (clinicActions.indexOf(action) >= 0) {
     if (access.role !== "admin" && !access.permissions.clinic) {
       throw new Error("El administrador no habilitó el acceso a clínica para este empleado.");
@@ -785,7 +786,7 @@ function getOrCreateControlOpticoTable_(spreadsheet, name, headers) {
   if (!sheet.getLastColumn()) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   }
-  const columnCount = Math.max(sheet.getLastColumn(), headers.length);
+  const columnCount = sheet.getLastColumn();
   const existingHeaders = sheet.getRange(1, 1, 1, columnCount).getDisplayValues()[0];
   if (!existingHeaders.some(function (value) { return String(value || "").trim(); })) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
@@ -987,8 +988,12 @@ function adjustControlOpticoInventory_(operationsSpreadsheet, input, actorEmail,
 function normalizeControlOpticoSale_(input, inventory, taxRate, actorEmail, branch) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("La venta no es válida.");
   const customer = String(input.customer || "").trim();
+  const customerIdentification = String(input.customerIdentification || "").trim();
+  const customerAddress = String(input.customerAddress || "").trim();
   const paymentMethod = String(input.paymentMethod || "").trim();
   if (customer.length > 180) throw new Error("El nombre del cliente excede el largo permitido.");
+  if (customerIdentification.length > 40) throw new Error("La identificación del cliente excede el largo permitido.");
+  if (customerAddress.length > 300) throw new Error("La dirección del cliente excede el largo permitido.");
   if (["Efectivo", "Tarjeta", "Transferencia", "Otro"].indexOf(paymentMethod) < 0) {
     throw new Error("Selecciona un método de pago válido.");
   }
@@ -1025,6 +1030,8 @@ function normalizeControlOpticoSale_(input, inventory, taxRate, actorEmail, bran
     seller: actorEmail,
     branch: branch || "",
     customer: customer,
+    customerIdentification: customerIdentification,
+    customerAddress: customerAddress,
     paymentMethod: paymentMethod,
     items: saleItems,
     subtotal: subtotal,
@@ -1046,7 +1053,8 @@ function createControlOpticoSale_(operationsSpreadsheet, input, actorEmail, acce
     const taxRate = getControlOpticoTaxRate_(operationsSpreadsheet) / 100;
     const sale = normalizeControlOpticoSale_(input, inventory, taxRate, actorEmail, branch);
     const salesTable = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Ventas", [
-      "ID venta", "Fecha", "Vendedor", "Cliente", "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos", "Sucursal",
+      "ID venta", "Fecha", "Vendedor", "Cliente", "Identificación cliente", "Dirección cliente",
+      "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos", "Sucursal",
     ]);
     const productsToUpdate = sale.items.map(function (item) {
       const existing = findControlOpticoTableRecord_(inventoryTable, "ID producto", item.productId);
@@ -1081,6 +1089,7 @@ function createControlOpticoSale_(operationsSpreadsheet, input, actorEmail, acce
       });
       const saleRow = appendControlOpticoTableRow_(salesTable, {
         "ID venta": sale.id, Fecha: sale.date, Vendedor: sale.seller, Cliente: sale.customer,
+        "Identificación cliente": sale.customerIdentification, "Dirección cliente": sale.customerAddress,
         Subtotal: sale.subtotal.toFixed(2), "Impuesto %": (sale.taxRate * 100).toFixed(2),
         Impuesto: sale.tax.toFixed(2), Total: sale.total.toFixed(2), "Método de pago": sale.paymentMethod,
         Productos: JSON.stringify(sale.items),
@@ -1102,7 +1111,8 @@ function createControlOpticoSale_(operationsSpreadsheet, input, actorEmail, acce
 function listControlOpticoSales_(operationsSpreadsheet, month, access) {
   const period = controlOpticoMonth_(month);
   const table = getOrCreateControlOpticoTable_(operationsSpreadsheet, "Ventas", [
-    "ID venta", "Fecha", "Vendedor", "Cliente", "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos", "Sucursal",
+    "ID venta", "Fecha", "Vendedor", "Cliente", "Identificación cliente", "Dirección cliente",
+    "Subtotal", "Impuesto %", "Impuesto", "Total", "Método de pago", "Productos", "Sucursal",
   ]);
   const sales = getControlOpticoTableRows_(table).filter(function (row) {
     return row["ID venta"] && controlOpticoRecordMonth_(row.Fecha) === period &&

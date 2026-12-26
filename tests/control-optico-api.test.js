@@ -15,10 +15,17 @@ const context = vm.createContext({
   Math,
   Number,
   Object,
+  PropertiesService: {
+    getScriptProperties: () => ({
+      getProperty: () => null,
+    }),
+  },
   RegExp,
   Session: { getScriptTimeZone: () => "UTC" },
   String,
   Utilities: {
+    Charset: { UTF_8: "UTF-8" },
+    base64EncodeWebSafe: value => Buffer.from(value).toString("base64url"),
     formatDate: (date, timeZone, format) => {
       const shifted = timeZone === "America/Guayaquil"
         ? new Date(date.getTime() - 5 * 60 * 60 * 1000)
@@ -104,6 +111,8 @@ function makeSpreadsheet(initialSheets) {
 test("sale totals use 15% tax on subtotal and combine repeated product lines", () => {
   const sale = context.normalizeControlOpticoSale_({
     customer: "Cliente",
+    customerIdentification: "1712345678",
+    customerAddress: "Quito, Pichincha",
     paymentMethod: "Efectivo",
     items: [
       { productId: "frame-1", quantity: 1 },
@@ -116,6 +125,13 @@ test("sale totals use 15% tax on subtotal and combine repeated product lines", (
   assert.equal(sale.total, 34.5);
   assert.equal(sale.items.length, 1);
   assert.equal(sale.items[0].quantity, 3);
+  assert.equal(sale.customerIdentification, "1712345678");
+  assert.equal(sale.customerAddress, "Quito, Pichincha");
+  assert.throws(() => context.normalizeControlOpticoSale_({
+    customerIdentification: "x".repeat(41),
+    paymentMethod: "Efectivo",
+    items: [{ productId: "frame-1", quantity: 1 }],
+  }, inventory, 0.15, "seller@example.com"), /identificación del cliente/);
 });
 
 test("sale creation records a single transaction and reduces stock once per product", () => {
@@ -128,9 +144,16 @@ test("sale creation records a single transaction and reduces stock once per prod
       ["ID producto", "Nombre", "Categoría", "SKU", "Costo", "Precio", "Existencia", "Stock mínimo", "Actualizado"],
       ["frame-1", "Armazón", "Marco", "FR-1", 4, 10, 5, 1, "2026-01-01"],
     ],
+    Ventas: [[
+      "ID venta", "Fecha", "Vendedor", "Cliente", "Subtotal", "Impuesto %",
+      "Impuesto", "Total", "Método de pago", "Productos", "Sucursal",
+    ]],
   });
 
   const result = context.createControlOpticoSale_(spreadsheet, {
+    customer: "Cliente de prueba",
+    customerIdentification: "1712345678",
+    customerAddress: "Quito, Pichincha",
     paymentMethod: "Efectivo",
     items: [
       { productId: "frame-1", quantity: 1 },
@@ -142,7 +165,13 @@ test("sale creation records a single transaction and reduces stock once per prod
   assert.equal(spreadsheet.getSheet("Inventario").rows[1][6], 2);
   assert.equal(spreadsheet.getSheet("Ventas").rows.length, 2);
   assert.equal(spreadsheet.getSheet("Movimientos inventario").rows.length, 2);
-  assert.equal(JSON.parse(spreadsheet.getSheet("Ventas").rows[1][9])[0].quantity, 3);
+  const salesSheet = spreadsheet.getSheet("Ventas");
+  assert.equal(JSON.parse(salesSheet.rows[1][salesSheet.rows[0].indexOf("Productos")])[0].quantity, 3);
+  assert.equal(salesSheet.rows[1][salesSheet.rows[0].indexOf("Identificación cliente")], "1712345678");
+  assert.equal(salesSheet.rows[1][salesSheet.rows[0].indexOf("Dirección cliente")], "Quito, Pichincha");
+  const listedSale = context.listControlOpticoSales_(spreadsheet, result.sale.date.slice(0, 7)).sales[0];
+  assert.equal(listedSale.customerIdentification, undefined);
+  assert.equal(listedSale.customerAddress, undefined);
 });
 
 test("sale rejects quantities that exceed available stock after combining lines", () => {

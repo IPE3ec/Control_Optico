@@ -340,6 +340,77 @@ window.ControlOpticoAPIReady = (async () => {
           endApiRequest();
         }
       },
+      async lookupSRIRegistry({ opticaId, identification, permission }) {
+        if (permission !== "clinic" && permission !== "sales") {
+          throw new Error("El módulo de consulta no es válido.");
+        }
+        const rawLookupUrl = String(window.CONTROL_OPTICO_CONFIG?.registryLookupApiUrl || "").trim();
+        let lookupUrl;
+        try {
+          lookupUrl = new URL(rawLookupUrl);
+        } catch {
+          throw new Error("La consulta al registro SRI todavía no está configurada.");
+        }
+        const localDevelopmentHost = ["localhost", "127.0.0.1"].includes(lookupUrl.hostname);
+        if (lookupUrl.pathname !== "/api/v1/lookup" || lookupUrl.search || lookupUrl.hash ||
+            lookupUrl.username || lookupUrl.password ||
+            (lookupUrl.protocol !== "https:" && !(localDevelopmentHost && lookupUrl.protocol === "http:"))) {
+          throw new Error("La URL del servicio SRI debe usar HTTPS y la ruta /api/v1/lookup.");
+        }
+
+        const user = window.ControlOpticoAuth.currentUser;
+        if (!user) throw new Error("Inicia sesión para consultar el registro.");
+        const idToken = await user.getIdToken();
+
+        beginApiRequest();
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 20000);
+          let response;
+          let body;
+          try {
+            response = await fetch(lookupUrl.href, {
+              method: "POST",
+              mode: "cors",
+              cache: "no-store",
+              headers: {
+                "Authorization": `Bearer ${idToken}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                identification: String(identification || "").trim(),
+                permission: permission,
+                opticaId: String(opticaId || "").trim(),
+              }),
+              signal: controller.signal,
+            });
+            body = await response.text();
+          } catch (error) {
+            if (error.name === "AbortError") {
+              throw new Error("La consulta al registro SRI tardó demasiado. Intenta nuevamente.");
+            }
+            throw error;
+          } finally {
+            clearTimeout(timeout);
+          }
+
+          let result;
+          try {
+            result = JSON.parse(body);
+          } catch {
+            throw new Error(`El servicio SRI devolvió una respuesta no válida (HTTP ${response.status}).`);
+          }
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || `El servicio SRI respondió ${response.status}.`);
+          }
+          if (!Array.isArray(result.results)) {
+            throw new Error("El servicio SRI devolvió resultados con formato no válido.");
+          }
+          return result;
+        } finally {
+          endApiRequest();
+        }
+      },
     };
 
     return { app, auth };

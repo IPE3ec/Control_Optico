@@ -8,6 +8,7 @@ const excluded = new Set([
   ".git",
   "node_modules",
   "dist",
+  "registry-api",
   "tests",
   "README.md",
   "ControlOptico.gs",
