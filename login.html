@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" type="image/png" href="./control-optico-logo.png">
   <script src="./control-optico-config.js?v=10"></script>
-  <link rel="stylesheet" href="./theme.css?v=23">
+  <link rel="stylesheet" href="./theme.css?v=32">
   <script src="./theme.js?v=12"></script>
   <style>
     body {
@@ -31,9 +31,7 @@
     .animate-fade-up { animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
     @keyframes viewIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes fieldIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes statusIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes shimmer { 0% { background-position: 180% 0; } 100% { background-position: -180% 0; } }
     @keyframes viewSwap {
       from { opacity: 0; transform: translateX(8px); }
       to { opacity: 1; transform: translateX(0); }
@@ -253,9 +251,7 @@
     }
     .auth-skeleton-line,
     .auth-skeleton-block {
-      background: linear-gradient(100deg, #edf2f1 20%, #dfe8e6 45%, #edf2f1 70%);
-      background-size: 220% 100%;
-      animation: shimmer 1.25s ease-in-out infinite;
+      background-color: var(--app-skeleton-base);
       border-radius: 10px;
     }
     .auth-skeleton-line { height: 12px; width: 72%; }
@@ -290,7 +286,7 @@
     form.space-y-4 > .auth-field:nth-of-type(3) { animation-delay: .16s; }
     form.space-y-4 > .auth-field:nth-of-type(4) { animation-delay: .21s; }
     [role="status"].auth-status-visible { animation: statusIn .22s ease-out both; }
-    .auth-spinner { width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px; animation: spin .75s linear infinite; }
+    .auth-button-skeleton { display: block; width: 18px; height: 18px; flex: 0 0 18px; border-radius: 9999px; }
     
     /* Custom Scrollbar */
     .custom-scroll::-webkit-scrollbar { width: 5px; }
@@ -387,16 +383,16 @@
     <!-- Contenedor Dinámico -->
     <div id="appContent" class="p-8" aria-busy="true" aria-live="polite">
       <div class="auth-skeleton" aria-label="Cargando formulario">
-        <div class="auth-skeleton-line short"></div>
-        <div class="auth-skeleton-line"></div>
-        <div class="auth-skeleton-block"></div>
-        <div class="auth-skeleton-block"></div>
-        <div class="auth-skeleton-block large"></div>
+        <div class="auth-skeleton-line short app-skeleton-shimmer"></div>
+        <div class="auth-skeleton-line app-skeleton-shimmer"></div>
+        <div class="auth-skeleton-block app-skeleton-shimmer"></div>
+        <div class="auth-skeleton-block app-skeleton-shimmer"></div>
+        <div class="auth-skeleton-block large app-skeleton-shimmer"></div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./auth-client.js?v=10"></script>
+  <script type="module" src="./auth-client.js?v=16"></script>
   <script type="module">
     let currentOpticaId = new URLSearchParams(location.search).get('cliente') || '';
     const employeeInvite = new URLSearchParams(location.search).get('registro') === 'empleado' && Boolean(currentOpticaId);
@@ -448,7 +444,7 @@
         if (!button.dataset.originalHtml) button.dataset.originalHtml = button.innerHTML;
         button.setAttribute('aria-busy', 'true');
         button.disabled = true;
-        button.innerHTML = `<span class="auth-spinner" aria-hidden="true"></span><span>${label}</span>`;
+        button.innerHTML = `<span class="auth-button-skeleton app-skeleton-shimmer" aria-hidden="true"></span><span>${label}</span>`;
       } else {
         button.removeAttribute('aria-busy');
         button.disabled = false;

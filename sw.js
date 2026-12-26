@@ -1,4 +1,4 @@
-const CACHE_NAME = 'control-optico-v39';
+const CACHE_NAME = 'control-optico-v53';
 const urlsToCache = [
   './',
   './login.html',
@@ -15,12 +15,12 @@ const urlsToCache = [
   './finanzas.html',
   './usuarios.html',
   './herramientas.html',
-  './module-access.js?v=13',
+  './module-access.js?v=18',
   './patient-filters.js?v=10',
   './tailwind.compiled.css?v=1',
   './theme.js?v=12',
-  './theme.css?v=23',
-  './auth-client.js?v=10',
+  './theme.css?v=32',
+  './auth-client.js?v=16',
   './control-optico-config.js?v=10',
   './control-optico-logo.png',
   './icon.svg',
@@ -39,7 +39,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).then(response => {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }).then(response => {
       if (response.ok) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));

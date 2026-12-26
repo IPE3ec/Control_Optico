@@ -369,7 +369,85 @@ test("dashboard starts independent module data loads without serial waits", () =
   assert.match(dashboard, /dataTasks\.push\(window\.ControlOpticoAPI\.request\('listSales'/);
   assert.match(dashboard, /dataTasks\.push\(window\.ControlOpticoAPI\.request\('getFinanceSummary'/);
   assert.match(dashboard, /dataTasks\.push\(window\.ControlOpticoAPI\.request\('listInventory'/);
+  assert.match(dashboard, /finishInitialLoading = window\.ControlOpticoAPI\.beginLoading\(\)/);
   assert.match(dashboard, /await Promise\.all\(dataTasks\)/);
+  assert.match(dashboard, /finally \{\s*finishInitialLoading\?\.\(\)/);
+});
+
+test("module navigation renders when the primary nav is nested in a sidebar wrapper", () => {
+  function makeElement(tagName) {
+    const element = {
+      tagName,
+      children: [],
+      dataset: {},
+      attributes: {},
+      className: "",
+      removed: false,
+      classList: { add() {} },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      append(...nodes) { nodes.forEach(node => { node.parentElement = this; }); this.children.push(...nodes); },
+      replaceChildren(...nodes) {
+        this.children.forEach(node => { node.parentElement = null; });
+        this.children = nodes;
+        nodes.forEach(node => { node.parentElement = this; });
+      },
+      insertBefore(node, reference) {
+        const index = this.children.indexOf(reference);
+        if (index === -1) throw new Error("Reference node is not a direct child");
+        node.parentElement = this;
+        this.children.splice(index, 0, node);
+      },
+      addEventListener() {},
+      remove() { this.removed = true; },
+      closest(selector) { return selector === "aside" ? sidebar : null; },
+    };
+    Object.defineProperty(element, "firstChild", { get() { return this.children[0] || null; } });
+    return element;
+  }
+
+  const sidebar = makeElement("aside");
+  const brand = makeElement("div");
+  const navWrapper = makeElement("div");
+  const nav = makeElement("nav");
+  const mobileNav = makeElement("nav");
+  const header = makeElement("header");
+  const headerBrand = makeElement("div");
+  const body = makeElement("body");
+  sidebar.append(brand, navWrapper);
+  navWrapper.append(nav);
+  header.append(headerBrand);
+  nav.closest = selector => selector === "aside" ? sidebar : null;
+
+  const browserWindow = {};
+  const browserContext = vm.createContext({
+    window: browserWindow,
+    document: {
+      body,
+      createElement: tagName => makeElement(tagName),
+      querySelectorAll: selector => {
+        if (selector === 'nav[aria-label="Navegación principal"]') return [nav];
+        if (selector === 'nav[aria-label="Navegación móvil"]') return [mobileNav];
+        return [];
+      },
+      querySelector: selector => selector === "header" ? header : null,
+      addEventListener() {},
+    },
+    location: { pathname: "/config.html", search: "?cliente=optica-qa" },
+    URLSearchParams,
+    encodeURIComponent,
+  });
+  body.classList.toggle = () => {};
+  body.append = (...nodes) => nodes.forEach(node => { node.parentElement = body; });
+  body.insertBefore = () => {};
+
+  const moduleAccess = fs.readFileSync(path.join(__dirname, "..", "module-access.js"), "utf8");
+  vm.runInContext(moduleAccess, browserContext);
+
+  assert.equal(typeof browserWindow.initializeOpticalModule, "function");
+  assert.equal(mobileNav.removed, true);
+  assert.equal(nav.children.length, 9);
+  assert.ok(sidebar.children.some(element => element.className === "optical-mobile-menu-close"));
+  assert.ok(header.children.some(element => element.className === "optical-mobile-menu-toggle"));
 });
 
 test("module navigation keeps the optical ID while access validation is pending", async () => {
@@ -378,8 +456,10 @@ test("module navigation keeps the optical ID while access validation is pending"
   const apiReady = new Promise(resolve => { resolveApiReady = resolve; });
   let resolveUser;
   const userPromise = new Promise(resolve => { resolveUser = resolve; });
+  let loadingReleases = 0;
   const browserWindow = {
     ControlOpticoAPIReady: apiReady,
+    ControlOpticoAPI: { beginLoading: () => () => { loadingReleases += 1; } },
     ControlOpticoAuth: { getReadyUser: () => userPromise },
   };
   const browserContext = vm.createContext({
@@ -399,6 +479,45 @@ test("module navigation keeps the optical ID while access validation is pending"
   await new Promise(resolve => setImmediate(resolve));
   resolveUser(null);
   assert.equal(await initialized, null);
+  assert.equal(loadingReleases, 1);
+});
+
+test("optical module keeps its loading state until branding configuration is ready", async () => {
+  let resolveConfig;
+  const configPromise = new Promise(resolve => { resolveConfig = resolve; });
+  let loadingReleases = 0;
+  const nameElement = { textContent: "" };
+  const browserWindow = {
+    ControlOpticoAPIReady: Promise.resolve(),
+    ControlOpticoAPI: { beginLoading: () => () => { loadingReleases += 1; } },
+    ControlOpticoAuth: { getReadyUser: async () => ({ displayName: "Usuario QA" }) },
+    mountOpticalSessionActions() {},
+    populateOpticalBranchList() {},
+    applyOpticalBrand() {},
+  };
+  const browserContext = vm.createContext({
+    window: browserWindow,
+    document: {
+      querySelectorAll: selector => selector === "[data-user-name]" ? [nameElement] : [],
+    },
+    location: { search: "?cliente=optica-qa", replace() {} },
+    URLSearchParams,
+    encodeURIComponent,
+  });
+  const moduleAccess = fs.readFileSync(path.join(__dirname, "..", "module-access.js"), "utf8");
+  vm.runInContext(moduleAccess, browserContext);
+
+  const initialized = await browserWindow.initializeOpticalModule(undefined, {
+    accessPromise: Promise.resolve({ role: "admin", branches: [], permissions: {} }),
+    configPromise,
+  });
+  assert.equal(loadingReleases, 0);
+
+  resolveConfig({ config: { nombre_doctor: "Doctora QA" } });
+  await initialized.configReady;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(nameElement.textContent, "Doctora QA");
+  assert.equal(loadingReleases, 1);
 });
 
 test("lab order submit stores the form reference before awaiting the API", () => {

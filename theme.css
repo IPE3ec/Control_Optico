@@ -1241,3 +1241,344 @@ html.dark {
     background: var(--clinic-primary);
   }
 }
+
+body:not(.login-page) {
+  color: var(--clinic-text) !important;
+  font-family: var(--clinic-font-family) !important;
+}
+
+html.dark body:not(.login-page) {
+  color: var(--clinic-text) !important;
+}
+
+body:not(.login-page) img[data-clinic-logo]:not(#logoPreview) {
+  width: 6rem !important;
+  height: 2.0625rem !important;
+  max-width: 6rem !important;
+  max-height: 2.0625rem !important;
+  object-fit: contain !important;
+}
+
+body:not(.login-page) nav[aria-label="Navegación móvil"] {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+}
+
+body:not(.login-page) nav[aria-label="Navegación móvil"] a {
+  flex: 0 0 auto;
+}
+
+.optical-mobile-menu-toggle,
+.optical-mobile-menu-close,
+.optical-mobile-menu-backdrop {
+  display: none;
+}
+
+@media screen and (max-width: 767px) {
+  body:not(.login-page) .optical-mobile-menu-toggle {
+    display: inline-flex !important;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: .5rem;
+    border: 1px solid var(--clinic-glass-border);
+    border-radius: .75rem;
+    background: var(--clinic-glass-surface);
+    color: var(--clinic-text);
+    cursor: pointer;
+  }
+
+  body:not(.login-page) .optical-mobile-menu-close {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem;
+    width: 100%;
+    min-height: 2.75rem;
+    margin-bottom: .75rem;
+    border: 0;
+    background: transparent;
+    color: var(--clinic-text);
+    cursor: pointer;
+  }
+
+  body:not(.login-page) aside.optical-navigation-sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    z-index: 1201 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(18rem, calc(100vw - 3rem)) !important;
+    max-width: calc(100vw - 3rem) !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow-y: auto !important;
+    padding: 1rem !important;
+    border-right: 1px solid var(--clinic-glass-border) !important;
+    background: var(--clinic-glass-nav) !important;
+    box-shadow: var(--clinic-glass-shadow);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 180ms ease, visibility 180ms ease;
+  }
+
+  body.optical-navigation-open aside.optical-navigation-sidebar {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  body:not(.login-page) .optical-mobile-menu-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1200 !important;
+    display: none !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    background: rgba(2, 8, 23, .62) !important;
+  }
+
+  body.optical-navigation-open .optical-mobile-menu-backdrop {
+    display: block !important;
+  }
+
+  body.optical-navigation-open {
+    overflow: hidden !important;
+  }
+}
+
+:root {
+  --app-skeleton-base: #e3eeeb;
+  --app-skeleton-shine: rgba(255, 255, 255, .9);
+  --app-skeleton-panel: rgba(255, 255, 255, .82);
+  --app-skeleton-border: rgba(71, 107, 102, .2);
+}
+
+html.dark {
+  --app-skeleton-base: #1e293b;
+  --app-skeleton-shine: rgba(148, 163, 184, .28);
+  --app-skeleton-panel: rgba(20, 33, 51, .82);
+  --app-skeleton-border: rgba(148, 163, 184, .28);
+}
+
+@media screen {
+  .api-request-skeleton-host {
+    position: relative;
+  }
+
+  .api-request-skeleton {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    padding: clamp(.75rem, 2vw, 1.5rem);
+    border: 1px solid var(--app-skeleton-border);
+    border-radius: inherit;
+    background: rgba(238, 246, 244, .94);
+    color: var(--clinic-text);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+  }
+
+  .api-request-skeleton__caption {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .api-request-skeleton__status {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: min(100%, 32rem);
+    margin-inline: auto;
+    padding: .85rem 1rem;
+    border: 1px solid var(--app-skeleton-border);
+    border-radius: 1rem;
+    background: var(--app-skeleton-panel);
+  }
+
+  .api-request-skeleton__icon-wrap {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: 0 0 3.5rem;
+    place-items: center;
+    border: 1px solid var(--app-skeleton-border);
+    border-radius: 1.1rem;
+    background: var(--app-skeleton-base);
+    color: var(--clinic-primary, #00685e);
+  }
+
+  .api-request-skeleton__icon {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    overflow: visible;
+  }
+
+  .api-request-skeleton__orbit {
+    fill: none;
+    stroke: currentColor;
+    stroke-dasharray: 22 10;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: optical-loader-orbit 1.1s linear infinite;
+  }
+
+  .api-request-skeleton__lens,
+  .api-request-skeleton__bridge,
+  .api-request-skeleton__arm {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2.2;
+  }
+
+  .api-request-skeleton__pupil {
+    fill: var(--clinic-secondary, #79398a);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: optical-loader-pulse 1.15s ease-in-out infinite alternate;
+  }
+
+  .api-request-skeleton__pupil:last-of-type {
+    animation-delay: .18s;
+  }
+
+  .api-request-skeleton__copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: .25rem;
+  }
+
+  .api-request-skeleton__detail {
+    color: var(--clinic-text-muted, #52636b);
+    font-size: .8rem;
+  }
+
+  .api-request-skeleton__grid {
+    position: absolute;
+    inset: clamp(.75rem, 2vw, 1.5rem);
+    display: grid;
+    width: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 1rem;
+    opacity: .48;
+    filter: blur(1px);
+    pointer-events: none;
+  }
+
+  .api-request-skeleton__panel {
+    display: grid;
+    align-content: start;
+    gap: .8rem;
+    min-height: 8rem;
+    padding: 1rem;
+    border: 1px solid var(--app-skeleton-border);
+    border-radius: 1rem;
+    background: var(--app-skeleton-panel);
+  }
+
+  .api-request-skeleton__panel:first-child {
+    grid-column: 1 / -1;
+    min-height: 10rem;
+  }
+
+  .api-request-skeleton__bar {
+    display: block;
+    height: .75rem;
+    border-radius: 9999px;
+  }
+
+  .api-request-skeleton__bar--title {
+    width: 46%;
+    height: 1.25rem;
+  }
+
+  .api-request-skeleton__bar--full { width: 100%; }
+  .api-request-skeleton__bar--medium { width: 70%; }
+  .api-request-skeleton__bar--short { width: 38%; }
+
+  html.dark .api-request-skeleton {
+    background: rgba(7, 20, 34, .95);
+    color: #e2e8f0;
+  }
+
+  .app-skeleton-shimmer,
+  .patient-skeleton-head span,
+  .patient-skeleton-head i,
+  .patient-skeleton-line,
+  .patient-skeleton-button {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--app-skeleton-base);
+    background-image: none;
+    background-size: auto;
+    animation: none;
+  }
+
+  .app-skeleton-shimmer::after,
+  .patient-skeleton-head span::after,
+  .patient-skeleton-head i::after,
+  .patient-skeleton-line::after,
+  .patient-skeleton-button::after {
+    position: absolute;
+    inset: 0;
+    width: 55%;
+    background: linear-gradient(90deg, transparent, var(--app-skeleton-shine), transparent);
+    content: "";
+    transform: translateX(-110%);
+    animation: optical-skeleton-shimmer 1.35s ease-in-out infinite;
+  }
+
+  @keyframes optical-skeleton-shimmer {
+    to { transform: translateX(210%); }
+  }
+
+  @keyframes optical-loader-orbit {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes optical-loader-pulse {
+    to { transform: scale(.55); opacity: .55; }
+  }
+
+  @media (max-width: 640px) {
+    .api-request-skeleton__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .api-request-skeleton__panel:first-child {
+      grid-column: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .api-request-skeleton__orbit,
+    .api-request-skeleton__pupil {
+      animation: none;
+    }
+
+    .app-skeleton-shimmer::after,
+    .patient-skeleton-head span::after,
+    .patient-skeleton-head i::after,
+    .patient-skeleton-line::after,
+    .patient-skeleton-button::after {
+      animation: none;
+      transform: none;
+    }
+  }
+}

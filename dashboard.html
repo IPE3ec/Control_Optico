@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet">
   <script src="./control-optico-config.js?v=10"></script>
-  <link rel="stylesheet" href="./theme.css?v=23">
+  <link rel="stylesheet" href="./theme.css?v=32">
   <script src="./theme.js?v=12"></script>
   <style>
     .material-symbols-outlined {
@@ -235,8 +235,8 @@
   </a>
 </nav>
 
-<script type="module" src="./auth-client.js?v=10"></script>
-<script src="./module-access.js?v=13"></script>
+<script type="module" src="./auth-client.js?v=16"></script>
+<script src="./module-access.js?v=18"></script>
 <script type="module">
   // ================================================================
   // CONFIGURACIÓN - Cada cliente usa su propia URL de API
@@ -380,8 +380,10 @@
   }
 
   async function loadDashboardData() {
+    let finishInitialLoading;
     try {
       await window.ControlOpticoAPIReady;
+      finishInitialLoading = window.ControlOpticoAPI.beginLoading();
       const user = await window.ControlOpticoAuth.getReadyUser();
       if (!user || !opticaId || opticaId === 'default') {
         window.location.replace('login.html');
@@ -389,6 +391,8 @@
       }
       const scope = { opticaId };
       window.mountOpticalSessionActions(opticaId);
+      const configResponsePromise = window.ControlOpticoAPI.request('getConfig', scope)
+        .then(result => ({ result }), error => ({ error }));
       const access = await window.ControlOpticoAPI.request('licenseStatus', scope);
       window.populateOpticalBranchList(access.branches);
       showTrialGraceNotice(access.trial);
@@ -435,7 +439,9 @@
       }).format(Number(value) || 0);
       const dataTasks = [];
 
-      dataTasks.push(window.ControlOpticoAPI.request('getConfig', scope).then(configResponse => {
+      dataTasks.push(configResponsePromise.then(({ result, error }) => {
+        if (error) throw error;
+        const configResponse = result;
         const config = configResponse.config;
         if (!config) return;
         window.applyOpticalBrand(config);
@@ -547,6 +553,8 @@
       retry.addEventListener('click', () => location.reload());
       errorBox.append(errorText, retry);
       document.querySelector('main').append(errorBox);
+    } finally {
+      finishInitialLoading?.();
     }
   }
 
