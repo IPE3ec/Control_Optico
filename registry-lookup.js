@@ -64,7 +64,7 @@
           const establishment = match.establishmentNumber
             ? ` · Establecimiento ${match.establishmentNumber}`
             : "";
-          option.textContent = `${match.commercialName || match.legalName || "Contribuyente"}${establishment}`;
+          option.textContent = `${match.legalName || "Contribuyente"}${establishment}`;
           fragment.append(option);
         });
         resultSelect.replaceChildren(fragment);
@@ -89,7 +89,7 @@
         status.textContent = "Selecciona un registro válido.";
         return;
       }
-      const customerName = String(match.commercialName || match.legalName || "").trim();
+      const customerName = String(match.legalName || "").trim();
       const geographicLocation = String(match.location || "").trim();
       if (customerName) {
         name.value = customerName;

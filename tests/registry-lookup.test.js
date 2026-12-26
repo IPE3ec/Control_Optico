@@ -88,10 +88,11 @@ test("registry results are applied only on confirmation and reset clears prior m
   await elements.lookup.emit("click");
   assert.equal(lookups, 1);
   assert.equal(elements.results.hidden, false);
+  assert.equal(elements.choice.children[0].textContent, "Nombre registrado · Establecimiento 001");
   assert.equal(elements.name.value, "");
 
   await elements.apply.emit("click");
-  assert.equal(elements.name.value, "Nombre comercial");
+  assert.equal(elements.name.value, "Nombre registrado");
   assert.equal(elements.address.value, "Quito, Pichincha");
   assert.match(elements.status.textContent, /Verifícalos antes de guardar/);
 

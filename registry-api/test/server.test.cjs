@@ -92,6 +92,8 @@ test("registry endpoint enforces per-module permission and applies the short-liv
     assert.equal(result.found, true);
     assert.equal(result.results[0].location, "Centro, Quito, Pichincha");
     assert.equal(result.results[0].legalName, "Nombre SRI");
+    assert.equal(Object.hasOwn(result.results[0], "commercialName"), false);
+    assert.doesNotMatch(queries[0].sql, /commercial_name/);
     assert.equal(Object.hasOwn(result.results[0], "ruc"), false);
     assert.deepEqual(queries[0].values, ["1712345678001", 21]);
   });

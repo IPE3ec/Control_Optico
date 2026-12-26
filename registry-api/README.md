@@ -11,7 +11,7 @@ El CSV de RUC de Pichincha se importa por streaming a PostgreSQL en Termux, en e
 
 Las identificaciones transitan por Cloudflare; Cloudflare no es el almacenamiento del padrón. El código del Worker no registra cuerpos ni respuestas, y todas las respuestas llevan `Cache-Control: no-store`. PostgreSQL y el API no se deben exponer directamente a Internet.
 
-Una cédula de 10 dígitos se busca como RUC terminado en `001`; un RUC de 13 dígitos se busca exacto. El archivo contiene razón social, nombre comercial, estado, establecimiento y ubicación por provincia/cantón/parroquia. No contiene calle, teléfono, correo ni fecha de nacimiento.
+Una cédula de 10 dígitos se busca como RUC terminado en `001`; un RUC de 13 dígitos se busca exacto. Control Óptico usa únicamente `RAZON_SOCIAL` para mostrar y completar el nombre del cliente; no usa `NOMBRE_FANTASIA_COMERCIAL`. El SRI entrega la razón social en un solo campo, no separa nombres y apellidos. El padrón también incluye estado, establecimiento y ubicación por provincia/cantón/parroquia, pero no calle, teléfono, correo ni fecha de nacimiento.
 
 ## Preparar Termux
 

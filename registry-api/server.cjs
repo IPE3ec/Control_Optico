@@ -141,7 +141,7 @@ function createServer({ pool, secret, allowedOrigins, now }) {
         throw new HttpError(400, error.message);
       }
       const query = await pool.query(
-        `SELECT ruc, legal_name, commercial_name, taxpayer_status, contributor_class,
+        `SELECT ruc, legal_name, taxpayer_status, contributor_class,
                 contributor_type, establishment_number, establishment_status,
                 province, canton, parish
          FROM public.sri_registry_pichincha
@@ -156,7 +156,6 @@ function createServer({ pool, secret, allowedOrigins, now }) {
       );
       const results = query.rows.slice(0, MAX_RESULTS).map(record => ({
         legalName: record.legal_name,
-        commercialName: record.commercial_name,
         taxpayerStatus: record.taxpayer_status,
         contributorClass: record.contributor_class,
         contributorType: record.contributor_type,
