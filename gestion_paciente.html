@@ -1,747 +1,747 @@
-<!DOCTYPE html>
-
-<html class="light" lang="es"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <link rel="icon" type="image/png" href="./control-optico-logo.png">
-<link rel="stylesheet" href="./tailwind.compiled.css?v=1">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./theme.css?v=33"/>
-<script src="./theme.js?v=13"></script>
-<style>
-        body { font-family: "Instrument Sans", sans-serif; }
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-            display: inline-block;
-            vertical-align: middle;
-        }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
-<style>
-        body {
-            min-height: max(884px, 100dvh);
-        }
-    </style>
-<style>
-  .patient-directory { overflow: hidden; border: 1px solid #bcc9c6; border-radius: .5rem; background: #fff; }
-  .patient-directory table { width: 100%; border-collapse: collapse; text-align: left; }
-  .patient-directory th { background: #f0f5f2; color: #3d4947; font-size: .75rem; white-space: nowrap; }
-  .patient-directory th, .patient-directory td { border-bottom: 1px solid #e1e8e5; padding: .8rem; vertical-align: middle; }
-  .patient-directory tr:last-child td { border-bottom: 0; }
-  .patient-directory-name { font-weight: 700; }
-  .patient-directory-meta { display: block; margin-top: .2rem; color: #64716e; font-size: .75rem; }
-  .patient-directory-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .patient-directory-actions a, .patient-directory-actions button { border: 1px solid #bcc9c6; border-radius: .35rem; background: #fff; color: #00685e; padding: .4rem .55rem; font-size: .75rem; font-weight: 600; text-decoration: none; }
-  .patient-directory-empty { padding: 2rem; text-align: center; color: #64716e; }
-  @media (max-width: 767px) {
-    .patient-directory { border: 0; background: transparent; overflow: visible; }
-    .patient-directory table, .patient-directory tbody { display: block; }
-    .patient-directory thead { display: none; }
-    .patient-directory tr { display: grid; gap: .35rem; margin-bottom: .75rem; border: 1px solid #bcc9c6; border-radius: .5rem; background: #fff; padding: .75rem; }
-    .patient-directory td { display: flex; justify-content: space-between; gap: .75rem; border: 0; padding: .25rem 0; font-size: .82rem; }
-    .patient-directory td::before { content: attr(data-label); color: #64716e; font-size: .73rem; font-weight: 600; }
-    .patient-directory td:first-child { display: block; }
-    .patient-directory td:first-child::before { display: none; }
-    .patient-directory td:last-child { display: block; border-top: 1px solid #e1e8e5; margin-top: .25rem; padding-top: .6rem; }
-    .patient-directory td:last-child::before { display: none; }
-  }
-</style>
-</head>
-<body class="bg-background text-on-surface min-h-screen pb-24 md:pb-0 md:pl-60">
-<!-- Top Navigation Bar -->
-<header class="w-full top-0 sticky bg-surface shadow-sm border-b border-outline-variant z-40 h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop">
-<div class="clinic-header-brand flex items-center gap-sm">
-<img data-clinic-logo alt="Logotipo de la óptica" hidden class="hidden h-8 w-8 object-contain">
-<span data-default-brand-icon class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">visibility</span>
-<h1 data-brand-name class="font-headline-md text-headline-md font-bold text-primary">Ópticas GM</h1>
-</div>
-<div class="clinic-header-actions flex items-center gap-md">
-<button type="button" data-logout-button aria-label="Cerrar sesión" title="Cerrar sesión" class="md:hidden p-2 rounded-full text-rose-700 hover:bg-rose-50 transition-colors">
-<span class="material-symbols-outlined">logout</span>
-</button>
-<div class="clinic-avatar" role="img" aria-label="Control Óptico">
-<span class="material-symbols-outlined" aria-hidden="true">medical_services</span>
-</div>
-</div>
-</header>
-<!-- Navigation Drawer (Desktop Only) -->
-<aside class="hidden md:flex flex-col py-lg h-full w-60 fixed left-0 top-0 bg-surface shadow-md border-r border-outline-variant z-50">
-<div class="px-6 mb-8 flex items-center gap-4">
-<div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">medical_services</span>
-</div>
-<div>
-<p data-user-name class="font-headline-md text-body-md font-bold text-primary">Cargando perfil...</p>
-<p data-user-role class="text-on-surface-variant text-label-sm">Usuario</p>
-</div>
-</div>
-<nav aria-label="Navegación principal" class="flex-1 space-y-1">
-<a data-page="dashboard.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="dashboard.html"><span class="material-symbols-outlined mr-4">dashboard</span><span>Panel</span></a>
-<a data-page="gestion_paciente.html" aria-current="page" class="flex items-center bg-primary-container text-on-primary-container font-bold rounded-r-full mr-4 px-4 py-3 transition-colors duration-200 font-body-md text-body-md" href="gestion_paciente.html"><span class="material-symbols-outlined mr-4">groups</span><span>Pacientes e historia clínica</span></a>
-<a data-page="agenda-citas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="agenda-citas.html"><span class="material-symbols-outlined mr-4">event</span><span>Agenda</span></a>
-<a data-module-permission="clinic" data-page="ordenes_laboratorio.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="ordenes_laboratorio.html"><span class="material-symbols-outlined mr-4">precision_manufacturing</span><span>Laboratorio</span></a>
-<a data-module-permission="sales" data-page="ventas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="ventas.html"><span class="material-symbols-outlined mr-4">point_of_sale</span><span>Ventas</span></a>
-<a data-module-permission="inventory" data-page="inventario.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="inventario.html"><span class="material-symbols-outlined mr-4">inventory_2</span><span>Inventario</span></a>
-<a data-module-permission="finance" data-page="finanzas.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="finanzas.html"><span class="material-symbols-outlined mr-4">payments</span><span>Finanzas</span></a>
-<a data-admin-only hidden data-page="usuarios.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="usuarios.html"><span class="material-symbols-outlined mr-4">manage_accounts</span><span>Equipo</span></a>
-<a data-admin-only hidden data-page="config.html" class="flex items-center px-4 py-3 text-on-surface-variant hover:bg-surface-container transition-colors duration-200 font-body-md text-body-md" href="config.html"><span class="material-symbols-outlined mr-4">settings</span><span>Configuración</span></a>
-</nav>
-<div class="px-4 pt-3 border-t border-outline-variant">
-<button type="button" data-logout-button class="w-full flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors">
-<span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Cerrar sesión</span>
-</button>
-</div>
-</aside>
-<!-- Main Content -->
-<main class="p-margin-mobile md:p-margin-desktop max-w-6xl mx-auto">
-<!-- Header & Search -->
-<div class="patient-toolbar mb-lg flex flex-col xl:flex-row xl:items-center justify-between gap-md">
-<div>
-<div class="patient-title-row">
-<h2 data-page-title class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Directorio de Pacientes</h2>
-<span id="patientCount" class="patient-count" aria-live="polite">Cargando...</span>
-</div>
-<p class="text-on-surface-variant font-body-md text-body-md">Busca expedientes, revisa datos de contacto y abre la historia clínica.</p>
-</div>
-<div class="patient-search relative group w-full xl:w-96">
-<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
-<input id="patientSearch" class="w-full pl-12 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-md text-body-md" placeholder="Buscar por nombre, identificación o teléfono..." type="search"/>
-</div>
-</div>
-<!-- Filters (Quick Access) -->
-<div class="patient-filter-bar flex flex-wrap gap-sm mb-lg pb-2" role="group" aria-label="Filtrar pacientes">
-<button type="button" data-patient-filter="all" aria-pressed="true" class="px-md py-xs bg-primary text-white rounded-full font-label-md text-label-md">Todos</button>
-<button type="button" data-patient-filter="recent" aria-pressed="false" class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Recientes (30 días)</button>
-<button type="button" data-patient-filter="upcoming" aria-pressed="false" class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Con turno</button>
-<button type="button" data-patient-filter="no-upcoming" aria-pressed="false" class="px-md py-xs bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container-low transition-colors">Sin turno próximo</button>
-</div>
-<p id="patientFilterNotice" hidden class="mb-md rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status"></p>
-<!-- Patient List Grid -->
-<div id="patientGrid" hidden class="patient-directory" aria-live="polite"></div>
-</main>
-<!-- Floating Action Button (FAB) -->
-<button id="addPatientBtn" type="button" class="fixed bottom-24 right-6 md:bottom-10 md:right-10 w-14 h-14 bg-primary text-white rounded-2xl shadow-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 group">
-<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">person_add</span>
-<span class="absolute right-full mr-4 bg-on-surface text-white px-4 py-2 rounded-lg text-label-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-lg">Registrar Paciente</span>
-</button>
-<!-- Bottom Navigation Bar (Mobile Only) -->
-<footer class="md:hidden fixed bottom-0 w-full z-50 bg-surface shadow-lg border-t border-outline-variant">
-<nav aria-label="Navegación móvil" class="overflow-x-auto flex justify-start gap-2 items-center w-full h-20 pb-safe px-2">
-<a data-page="dashboard.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="dashboard.html">
-<span class="material-symbols-outlined text-[24px]">home</span>
-<span class="font-label-sm text-label-sm mt-1">Inicio</span>
-</a>
-<a data-page="gestion_paciente.html" aria-current="page" class="shrink-0 flex flex-col items-center justify-center bg-primary-container text-primary rounded-full px-6 py-1 transition-all active:scale-90" href="gestion_paciente.html">
-<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">person</span>
-<span class="font-label-sm text-label-sm mt-1">Pacientes</span>
-</a>
-<a data-page="agenda-citas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="agenda-citas.html">
-<span class="material-symbols-outlined text-[24px]">calendar_month</span>
-<span class="font-label-sm text-label-sm mt-1">Agenda</span>
-</a>
-<a data-module-permission="clinic" data-page="ordenes_laboratorio.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="ordenes_laboratorio.html"><span class="material-symbols-outlined text-[24px]">precision_manufacturing</span><span class="font-label-sm text-label-sm mt-1">Taller</span></a>
-<a data-module-permission="sales" data-page="ventas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="ventas.html">
-<span class="material-symbols-outlined text-[24px]">point_of_sale</span>
-<span class="font-label-sm text-label-sm mt-1">Ventas</span>
-</a>
-<a data-module-permission="inventory" data-page="inventario.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="inventario.html"><span class="material-symbols-outlined text-[24px]">inventory_2</span><span class="font-label-sm text-label-sm mt-1">Inventario</span></a>
-<a data-module-permission="finance" data-page="finanzas.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="finanzas.html"><span class="material-symbols-outlined text-[24px]">payments</span><span class="font-label-sm text-label-sm mt-1">Finanzas</span></a>
-<a data-admin-only hidden data-page="usuarios.html" class="shrink-0 flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container px-4 py-1 rounded-full transition-all active:scale-90" href="usuarios.html"><span class="material-symbols-outlined text-[24px]">manage_accounts</span><span class="font-label-sm text-label-sm mt-1">Equipo</span></a>
-</nav>
-</footer>
-<dialog id="patientDialog" class="w-[min(96vw,64rem)] max-h-[92vh] overflow-y-auto rounded-2xl p-0 shadow-2xl backdrop:bg-black/50">
-  <form id="patientForm" class="space-y-6 p-5 sm:p-7">
-    <div class="flex items-center justify-between">
-      <h2 id="patientDialogTitle" class="text-xl font-bold">Ficha clínica optométrica</h2>
-      <button id="closePatientDialog" type="button" class="rounded-lg px-3 py-2 hover:bg-slate-100" aria-label="Cerrar">✕</button>
-    </div>
-    <input id="patientId" type="hidden">
-    <input id="patientName" type="hidden">
-    <input id="patientIdentification" type="hidden">
-    <input id="patientAddress" type="hidden">
-    <section id="patientLookupStep" class="space-y-4">
-    <label for="patientLookupIdentification" class="block text-sm font-semibold">Cédula (10 dígitos)
-      <input id="patientLookupIdentification" maxlength="10" inputmode="numeric" autocomplete="off" pattern="[0-9]{0,10}" class="mt-1 w-full rounded-lg border p-3">
-    </label>
-      <button id="lookupPatientRegistry" type="button" class="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white">Consultar información</button>
-      <p id="patientRegistryStatus" class="text-sm text-slate-600" role="status" aria-live="polite"></p>
-      <button id="manualPatientEntry" type="button" hidden class="rounded-lg border px-4 py-2 font-semibold">Continuar manualmente</button>
-    </section>
-    <div id="patientDetails" hidden class="space-y-6">
-    <section class="space-y-4">
-      <h3 class="border-b pb-2 text-lg font-semibold">Datos personales</h3>
-      <div id="verifiedPatientIdentity" hidden class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <label class="block text-sm">Cédula / pasaporte
-          <input id="patientIdentificationDisplay" readonly class="mt-1 w-full rounded-lg border bg-slate-100 p-3">
-        </label>
-        <label class="block text-sm">Apellidos
-          <input id="patientSurnames" readonly maxlength="180" class="mt-1 w-full rounded-lg border bg-slate-100 p-3">
-        </label>
-        <label class="block text-sm">Nombres
-          <input id="patientGivenNames" readonly maxlength="180" class="mt-1 w-full rounded-lg border bg-slate-100 p-3">
-        </label>
-      </div>
-      <div id="manualPatientIdentity" hidden class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <label class="block text-sm">Cédula / pasaporte
-          <input id="patientManualIdentification" maxlength="40" autocomplete="off" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Apellidos
-          <input id="patientManualSurnames" maxlength="180" autocomplete="family-name" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Nombres *
-          <input id="patientManualGivenNames" maxlength="180" autocomplete="given-name" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-      </div>
-      <p id="patientIdentityStatus" class="text-sm text-slate-600" role="status" aria-live="polite"></p>
-      <p class="text-xs text-slate-500">El padrón SRI no incluye fecha de nacimiento, teléfono ni correo; completa esos datos. La ubicación se completa por separado y puedes editar cada campo.</p>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <label class="block text-sm">Fecha de nacimiento
-          <input id="patientBirthDate" type="date" autocomplete="bday" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Edad (calculada)
-          <output id="patientAge" aria-live="polite" class="mt-1 block rounded-lg border bg-slate-50 p-3 text-slate-700">Ingresa la fecha de nacimiento</output>
-        </label>
-        <label class="block text-sm">Teléfono (Ecuador)
-          <input id="patientPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="+593 9 1234 5678" aria-describedby="patientPhoneHelp patientPhoneError" class="mt-1 w-full rounded-lg border p-3">
-          <span id="patientPhoneHelp" class="mt-1 block text-xs text-slate-500">Acepta celular 09… o número con código +593.</span>
-          <span id="patientPhoneError" class="mt-1 block text-xs text-red-700" role="alert"></span>
-        </label>
-        <label class="block text-sm">Correo
-          <input id="patientEmail" type="email" maxlength="254" autocomplete="email" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Sector / parroquia
-          <input id="patientParish" maxlength="180" autocomplete="address-level3" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Ciudad / cantón
-          <input id="patientCity" maxlength="180" autocomplete="address-level2" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Provincia
-          <input id="patientProvince" maxlength="120" autocomplete="address-level1" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm lg:col-span-3">Calle y referencia
-          <input id="patientStreetAddress" maxlength="300" autocomplete="street-address" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label data-admin-only hidden class="block text-sm">Sucursal
-          <input id="patientBranch" maxlength="180" autocomplete="organization" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-      </div>
-    </section>
-
-    <section class="space-y-4">
-      <h3 class="border-b pb-2 text-lg font-semibold">Consulta y antecedentes</h3>
-      <div class="grid gap-3 sm:grid-cols-2">
-        <label class="block text-sm">Fecha de atención
-          <input id="patientConsultationDate" type="date" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Motivo de consulta
-          <input id="patientReasonForVisit" maxlength="1000" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Antecedentes oftalmológicos personales
-          <textarea id="patientPersonalOcularHistory" maxlength="3000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm">Antecedentes oftalmológicos familiares
-          <textarea id="patientFamilyOcularHistory" maxlength="3000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm">Alergias
-          <textarea id="patientAllergies" maxlength="1000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm">Medicamentos actuales
-          <textarea id="patientMedications" maxlength="1000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm sm:col-span-2">Anteojos o lentes de contacto actuales
-          <textarea id="patientPreviousPrescription" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-      </div>
-    </section>
-
-    <section class="space-y-4">
-      <h3 class="border-b pb-2 text-lg font-semibold">Evaluación visual y refracción</h3>
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[32rem] border-collapse text-sm">
-          <thead><tr><th class="p-2 text-left">Medición</th><th class="p-2 text-left">OD (ojo derecho)</th><th class="p-2 text-left">OI (ojo izquierdo)</th></tr></thead>
-          <tbody>
-            <tr class="border-t"><th class="p-2 text-left font-medium">Agudeza visual sin corrección</th><td class="p-2"><input id="patientAcuityUncorrectedOd" aria-label="Agudeza visual sin corrección OD" maxlength="30" placeholder="p. ej., 20/20" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientAcuityUncorrectedOi" aria-label="Agudeza visual sin corrección OI" maxlength="30" placeholder="p. ej., 20/20" class="w-full rounded-lg border p-2"></td></tr>
-            <tr class="border-t"><th class="p-2 text-left font-medium">Agudeza visual con corrección</th><td class="p-2"><input id="patientAcuityCorrectedOd" aria-label="Agudeza visual con corrección OD" maxlength="30" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientAcuityCorrectedOi" aria-label="Agudeza visual con corrección OI" maxlength="30" class="w-full rounded-lg border p-2"></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[32rem] border-collapse text-sm">
-          <thead><tr><th class="p-2 text-left">Refracción</th><th class="p-2 text-left">OD</th><th class="p-2 text-left">OI</th></tr></thead>
-          <tbody>
-            <tr class="border-t"><th class="p-2 text-left font-medium">Esfera (D)</th><td class="p-2"><input id="patientSphereOd" type="number" step="0.25" min="-30" max="30" aria-label="Esfera OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientSphereOi" type="number" step="0.25" min="-30" max="30" aria-label="Esfera OI" class="w-full rounded-lg border p-2"></td></tr>
-            <tr class="border-t"><th class="p-2 text-left font-medium">Cilindro (D)</th><td class="p-2"><input id="patientCylinderOd" type="number" step="0.25" min="-20" max="20" aria-label="Cilindro OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientCylinderOi" type="number" step="0.25" min="-20" max="20" aria-label="Cilindro OI" class="w-full rounded-lg border p-2"></td></tr>
-            <tr class="border-t"><th class="p-2 text-left font-medium">Eje (°)</th><td class="p-2"><input id="patientAxisOd" type="number" step="1" min="0" max="180" aria-label="Eje OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientAxisOi" type="number" step="1" min="0" max="180" aria-label="Eje OI" class="w-full rounded-lg border p-2"></td></tr>
-            <tr class="border-t"><th class="p-2 text-left font-medium">Adición (D)</th><td class="p-2"><input id="patientAdditionOd" type="number" step="0.25" min="0" max="10" aria-label="Adición OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientAdditionOi" type="number" step="0.25" min="0" max="10" aria-label="Adición OI" class="w-full rounded-lg border p-2"></td></tr>
-            <tr class="border-t"><th class="p-2 text-left font-medium">Presión intraocular (mmHg)</th><td class="p-2"><input id="patientIntraocularPressureOd" type="number" step="0.1" min="1" max="80" aria-label="Presión intraocular OD" class="w-full rounded-lg border p-2"></td><td class="p-2"><input id="patientIntraocularPressureOi" type="number" step="0.1" min="1" max="80" aria-label="Presión intraocular OI" class="w-full rounded-lg border p-2"></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="space-y-4">
-      <h3 class="border-b pb-2 text-lg font-semibold">Examen, impresión y plan</h3>
-      <div class="grid gap-3 sm:grid-cols-2">
-        <label class="block text-sm">Segmento anterior
-          <textarea id="patientAnteriorSegment" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm">Segmento posterior
-          <textarea id="patientPosteriorSegment" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm sm:col-span-2">Motilidad ocular y pupilas
-          <textarea id="patientMotilityAndPupils" maxlength="1000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm sm:col-span-2">Impresión diagnóstica
-          <textarea id="patientDiagnosis" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm sm:col-span-2">Plan y prescripción indicada por el profesional
-          <textarea id="patientTreatmentPlan" maxlength="3000" rows="3" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm">Fecha de próximo control
-          <input id="patientFollowUpDate" type="date" class="mt-1 w-full rounded-lg border p-3">
-        </label>
-        <label class="block text-sm">Notas adicionales
-          <textarea id="patientNotes" maxlength="8000" rows="2" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-        <label class="block text-sm sm:col-span-2">Historial clínico previo
-          <textarea id="patientHistory" maxlength="12000" rows="3" class="mt-1 w-full rounded-lg border p-3"></textarea>
-        </label>
-      </div>
-    </section>
-    <div class="flex justify-between gap-3">
-      <button id="deletePatientBtn" type="button" class="hidden rounded-lg bg-red-50 px-4 py-2 text-red-700">Eliminar</button>
-      <div class="ml-auto flex gap-3">
-        <button id="cancelPatientBtn" type="button" class="rounded-lg border px-4 py-2">Cancelar</button>
-        <button type="submit" class="rounded-lg bg-primary px-4 py-2 font-semibold text-white">Guardar ficha</button>
-      </div>
-    </div>
-    </div>
-  </form>
-</dialog>
-<script src="./control-optico-config.js?v=13"></script>
-<script type="module" src="./auth-client.js?v=19"></script>
-<script src="./module-access.js?v=19"></script>
-<script src="./patient-filters.js?v=11"></script>
-<script src="./registry-lookup.js?v=4"></script>
-<script src="./notifications.js?v=1"></script>
-<script src="./prefetch.js?v=1"></script>
-<script type="module">
-  const opticaId = new URLSearchParams(location.search).get('cliente') || '';
-  const CONTROL_OPTICO_VERSION = '1.0.2';
-  const requestedPatientId = new URLSearchParams(location.search).get('id') || '';
-  const moduleReady = window.initializeOpticalModule('clinic');
-  document.querySelectorAll('[data-page]').forEach(link => {
-    link.href = `${link.dataset.page}?cliente=${encodeURIComponent(opticaId)}`;
-  });
-  const grid = document.getElementById('patientGrid');
-  const dialog = document.getElementById('patientDialog');
-  const form = document.getElementById('patientForm');
-  const search = document.getElementById('patientSearch');
-  const deleteButton = document.getElementById('deletePatientBtn');
-  const filterNotice = document.getElementById('patientFilterNotice');
-  const patientCount = document.getElementById('patientCount');
-  const phoneInput = document.getElementById('patientPhone');
-  window.SRIRegistryLookup.mountPatient({
-    opticaId,
-    permission: 'clinic',
-    lookupIdentificationId: 'patientLookupIdentification',
-    nameId: 'patientName',
-    hiddenIdentificationId: 'patientIdentification',
-    identificationDisplayId: 'patientIdentificationDisplay',
-    surnamesId: 'patientSurnames',
-    givenNamesId: 'patientGivenNames',
-    addressId: 'patientAddress',
-    parishId: 'patientParish',
-    cityId: 'patientCity',
-    provinceId: 'patientProvince',
-    streetAddressId: 'patientStreetAddress',
-    lookupStepId: 'patientLookupStep',
-    detailsId: 'patientDetails',
-    verifiedIdentityId: 'verifiedPatientIdentity',
-    manualIdentityId: 'manualPatientIdentity',
-    manualEntryButtonId: 'manualPatientEntry',
-    manualIdentificationId: 'patientManualIdentification',
-    manualSurnamesId: 'patientManualSurnames',
-    manualGivenNamesId: 'patientManualGivenNames',
-    identityStatusId: 'patientIdentityStatus',
-    lookupButtonId: 'lookupPatientRegistry',
-    statusId: 'patientRegistryStatus',
-  });
-  const phoneError = document.getElementById('patientPhoneError');
-  const ageOutput = document.getElementById('patientAge');
-  const clinicalFieldKeys = [
-    'consultationDate', 'reasonForVisit', 'personalOcularHistory', 'familyOcularHistory',
-    'allergies', 'medications', 'previousPrescription', 'acuityUncorrectedOd',
-    'acuityUncorrectedOi', 'acuityCorrectedOd', 'acuityCorrectedOi', 'sphereOd',
-    'cylinderOd', 'axisOd', 'additionOd', 'sphereOi', 'cylinderOi', 'axisOi',
-    'additionOi', 'intraocularPressureOd', 'intraocularPressureOi', 'anteriorSegment',
-    'posteriorSegment', 'motilityAndPupils', 'diagnosis', 'treatmentPlan', 'followUpDate',
-  ];
-  const filterButtons = [...document.querySelectorAll('[data-patient-filter]')];
-  let patients = [];
-  let appointments = [];
-  let appointmentsLoaded = false;
-  let appointmentsRequest = null;
-  let activeFilter = 'all';
-  let requestedPatientOpened = false;
-
-  function escapeHtml(value) {
-    return String(value || '').replace(/[&<>"']/g, char => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[char]);
-  }
-
-  function patientFieldId(key) {
-    return `patient${key[0].toUpperCase()}${key.slice(1)}`;
-  }
-
-  function updatePatientAge() {
-    const age = window.calculateOpticalPatientAge(document.getElementById('patientBirthDate').value);
-    ageOutput.textContent = age === null
-      ? 'Ingresa una fecha válida'
-      : `${age} ${age === 1 ? 'año' : 'años'}`;
-  }
-
-  function formatLocalDate(date) {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  }
-
-  function patientPhoneLabel(patient) {
-    if (!patient.phone) return 'Sin teléfono';
-    try {
-      return window.normalizeEcuadorianPhone(patient.phone);
-    } catch (error) {
-      return `Teléfono por validar: ${patient.phone}`;
-    }
-  }
-
-  function renderPatients() {
-    grid.hidden = false;
-    grid.setAttribute('aria-busy', 'false');
-    patientCount.textContent = `${patients.length} ${patients.length === 1 ? 'paciente' : 'pacientes'}`;
-    const visible = window.filterOpticalPatients(patients, appointments, search.value, activeFilter);
-    if (!visible.length) {
-      const emptyTitle = patients.length ? 'No encontramos coincidencias' : 'Aún no hay pacientes';
-      const emptyDescription = patients.length
-        ? 'Prueba con otro nombre, documento o filtro.'
-        : 'Registra la primera ficha para comenzar el historial clínico.';
-      grid.innerHTML = `<div class="patient-directory-empty"><span class="material-symbols-outlined" aria-hidden="true">person_search</span><h3 class="mt-2 font-semibold">${emptyTitle}</h3><p class="mt-1">${emptyDescription}</p></div>`;
-      return;
-    }
-    function dateLabel(value) {
-      const raw = String(value || '').match(/^\d{4}-\d{2}-\d{2}/)?.[0];
-      if (!raw) return 'Sin registro';
-      const date = new Date(`${raw}T12:00:00`);
-      return Number.isNaN(date.getTime()) ? 'Sin registro' : date.toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-    grid.innerHTML = `<div class="overflow-x-auto"><table>
-      <thead><tr><th>Paciente / expediente</th><th>WhatsApp</th><th>Última consulta</th><th>Diagnóstico / graduación</th><th>Próximo control</th><th>Acciones</th></tr></thead>
-      <tbody>${visible.map(patient => {
-      const age = window.calculateOpticalPatientAge(patient.birthDate);
-      const ageLabel = age === null ? 'Edad no registrada' : `${age} ${age === 1 ? 'año' : 'años'}`;
-      const rx = [patient.sphereOd ? `OD ${escapeHtml(patient.sphereOd)}` : '', patient.sphereOi ? `OI ${escapeHtml(patient.sphereOi)}` : ''].filter(Boolean).join(' · ');
-      const diagnosis = patient.diagnosis || rx || 'Sin diagnóstico registrado';
-      const historyUrl = `historia_clinica.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
-      const prescriptionUrl = `receta-oftalmologica.html?cliente=${encodeURIComponent(opticaId)}&id=${encodeURIComponent(patient.id)}`;
-      return `<tr>
-        <td data-label="Paciente"><span class="patient-directory-name">${escapeHtml(patient.name)}</span><span class="patient-directory-meta">${ageLabel} · Exp. ${escapeHtml(patient.identification || String(patient.id).slice(0, 8))}</span></td>
-        <td data-label="WhatsApp">${escapeHtml(patientPhoneLabel(patient))}</td>
-        <td data-label="Última consulta">${escapeHtml(dateLabel(patient.consultationDate || patient.updatedAt || patient.createdAt))}</td>
-        <td data-label="Diagnóstico">${escapeHtml(diagnosis)}</td>
-        <td data-label="Próximo control">${escapeHtml(dateLabel(patient.followUpDate))}</td>
-        <td><div class="patient-directory-actions"><a href="${historyUrl}">Abrir historia</a><a href="${prescriptionUrl}">Receta</a><button type="button" class="edit-patient" data-id="${escapeHtml(patient.id)}">Editar</button></div></td>
-      </tr>`;
-    }).join('')}</tbody></table></div>`;
-    grid.querySelectorAll('.edit-patient').forEach(button => {
-      button.addEventListener('click', () => openPatient(button.dataset.id));
-    });
-  }
-
-  async function openPatient(patientId = '') {
-    let patient = null;
-    if (patientId) {
-      try {
-        const result = await window.ControlOpticoAPI.request('getPatient', { opticaId, id: patientId });
-        if (!result.patient || result.patient.id !== patientId) throw new Error('No se encontró la ficha del paciente.');
-        patient = result.patient;
-      } catch (error) {
-        alert(`No se pudo cargar la ficha completa: ${error.message}`);
-        return;
-      }
-    }
-
-    form.reset();
-    document.getElementById('patientDialogTitle').textContent = patient ? 'Editar ficha clínica' : 'Registrar paciente';
-    document.getElementById('patientId').value = patient?.id || '';
-    document.getElementById('patientName').value = patient?.name || '';
-    document.getElementById('patientIdentification').value = patient?.identification || '';
-    const lookupStep = document.getElementById('patientLookupStep');
-    const patientDetails = document.getElementById('patientDetails');
-    const verifiedIdentity = document.getElementById('verifiedPatientIdentity');
-    const manualIdentity = document.getElementById('manualPatientIdentity');
-    const manualGivenNames = document.getElementById('patientManualGivenNames');
-    const nameParts = window.SRIRegistryLookup.splitLegalPersonName(patient?.name || '');
-    const hasSavedIdentity = Boolean(patient?.identification && String(patient.name || '').trim());
-    document.getElementById('patientLookupIdentification').value = '';
-    document.getElementById('patientRegistryStatus').textContent = '';
-    document.getElementById('manualPatientEntry').hidden = true;
-    document.getElementById('patientIdentityStatus').textContent = '';
-    lookupStep.hidden = Boolean(patient);
-    patientDetails.hidden = !patient;
-    verifiedIdentity.hidden = !hasSavedIdentity;
-    manualIdentity.hidden = !patient || hasSavedIdentity;
-    manualGivenNames.required = Boolean(patient && !hasSavedIdentity);
-    document.getElementById('patientIdentificationDisplay').value = patient?.identification || '';
-    document.getElementById('patientSurnames').value = nameParts.surnames;
-    document.getElementById('patientGivenNames').value = nameParts.givenNames;
-    document.getElementById('patientManualIdentification').value = patient?.identification || '';
-    document.getElementById('patientManualSurnames').value = nameParts.surnames;
-    document.getElementById('patientManualGivenNames').value = nameParts.givenNames;
-    if (hasSavedIdentity) {
-      document.getElementById('patientIdentityStatus').textContent =
-        'Identidad registrada; la identificación y los nombres están bloqueados.';
-    } else if (patient) {
-      document.getElementById('patientIdentityStatus').textContent =
-        'Completa la identificación y los nombres para actualizar esta ficha.';
-    }
-    document.getElementById('patientBirthDate').value =
-      String(patient?.birthDate || '').match(/^\d{4}-\d{2}-\d{2}/)?.[0] || '';
-    phoneInput.value = '';
-    phoneError.textContent = '';
-    if (patient?.phone) {
-      try {
-        phoneInput.value = window.normalizeEcuadorianPhone(patient.phone);
-      } catch (error) {
-        phoneInput.value = patient.phone;
-        phoneError.textContent = `Revisa el teléfono guardado: ${error.message}`;
-      }
-    }
-    document.getElementById('patientEmail').value = patient?.email || '';
-    document.getElementById('patientAddress').value = patient?.address || '';
-    const savedLocation = window.SRIRegistryLookup.splitGeographicAddress(patient?.address || '');
-    document.getElementById('patientParish').value = savedLocation.parish;
-    document.getElementById('patientCity').value = savedLocation.city;
-    document.getElementById('patientProvince').value = savedLocation.province;
-    document.getElementById('patientStreetAddress').value = savedLocation.additional;
-    document.getElementById('patientBranch').value = patient?.branch || '';
-    document.getElementById('patientNotes').value = patient?.notes || '';
-    document.getElementById('patientHistory').value = patient?.clinicalHistory || '';
-    const today = formatLocalDate(new Date());
-    document.getElementById('patientBirthDate').max = today;
-    document.getElementById('patientConsultationDate').max = today;
-    document.getElementById('patientConsultationDate').value = patient?.consultationDate || today;
-    clinicalFieldKeys.forEach(key => {
-      const input = document.getElementById(patientFieldId(key));
-      if (input) input.value = patient?.[key] || '';
-    });
-    updatePatientAge();
-    deleteButton.classList.toggle('hidden', !patient);
-    dialog.showModal();
-  }
-
-  async function loadPatients() {
-    renderPatientLoading();
-    try {
-      await window.ControlOpticoAPIReady;
-      const user = await window.ControlOpticoAuth.getReadyUser();
-      if (!user || !opticaId) {
-        await moduleReady;
-        return;
-      }
-      const patientRequest = window.ControlOpticoAPI.request('listPatientDirectory', { opticaId });
-      const [context, patientsResult] = await Promise.all([moduleReady, patientRequest]);
-      if (!context) return;
-      if (!Array.isArray(patientsResult.patients)) throw new Error('El servidor devolvió una lista de pacientes inválida.');
-      patients = patientsResult.patients;
-      renderPatients();
-      if (requestedPatientId && !requestedPatientOpened) {
-        requestedPatientOpened = true;
-        await openPatient(requestedPatientId);
-      }
-    } catch (error) {
-      grid.hidden = false;
-      grid.setAttribute('aria-busy', 'false');
-      patientCount.textContent = 'No disponible';
-      grid.innerHTML = '';
-      const errorMessage = document.createElement('p');
-      errorMessage.className = 'patient-load-error';
-      errorMessage.textContent = `No se pudieron cargar las fichas: ${error.message}`;
-      grid.append(errorMessage);
-      console.error('No se pudieron cargar las fichas de pacientes:', error);
-    }
-  }
-
-  function renderPatientLoading() {
-    grid.hidden = false;
-    grid.setAttribute('aria-busy', 'true');
-    grid.innerHTML = Array.from({ length: 3 }, () => `
-      <article class="patient-skeleton-card" aria-hidden="true">
-        <div class="patient-skeleton-head"><span></span><i></i></div>
-        <span class="patient-skeleton-line patient-skeleton-line-wide"></span>
-        <span class="patient-skeleton-line"></span>
-        <span class="patient-skeleton-button"></span>
-      </article>
-    `).join('');
-  }
-
-  async function loadAppointments() {
-    if (appointmentsLoaded) return true;
-    if (appointmentsRequest) return appointmentsRequest;
-
-    filterButtons.forEach(button => { button.disabled = true; });
-    filterNotice.hidden = false;
-    filterNotice.textContent = 'Cargando citas para aplicar este filtro...';
-
-    appointmentsRequest = (async () => {
-      try {
-        const result = await window.ControlOpticoAPI.request('getAppointments', { opticaId });
-        if (!Array.isArray(result.appointments)) throw new Error('El servidor devolvió una lista de citas inválida.');
-        appointments = result.appointments;
-        appointmentsLoaded = true;
-        filterNotice.hidden = true;
-        return true;
-      } catch (error) {
-        filterNotice.textContent = `No se pudieron cargar las citas; los filtros de turnos están desactivados. ${error.message}`;
-        console.error('No se pudieron cargar las citas para filtrar pacientes:', error);
-        return false;
-      } finally {
-        filterButtons.forEach(button => {
-          const needsAppointments = button.dataset.patientFilter === 'upcoming' ||
-            button.dataset.patientFilter === 'no-upcoming';
-          button.disabled = needsAppointments && !appointmentsLoaded;
-        });
-        appointmentsRequest = null;
-      }
-    })();
-
-    return appointmentsRequest;
-  }
-
-  filterButtons.forEach(button => button.addEventListener('click', async () => {
-    if (button.disabled) return;
-    const nextFilter = button.dataset.patientFilter;
-    if ((nextFilter === 'upcoming' || nextFilter === 'no-upcoming') && !(await loadAppointments())) return;
-    activeFilter = nextFilter;
-    filterButtons.forEach(filterButton => {
-      const active = filterButton === button;
-      filterButton.setAttribute('aria-pressed', String(active));
-      filterButton.classList.toggle('bg-primary', active);
-      filterButton.classList.toggle('text-white', active);
-      filterButton.classList.toggle('bg-surface', !active);
-      filterButton.classList.toggle('border', !active);
-      filterButton.classList.toggle('border-outline-variant', !active);
-      filterButton.classList.toggle('text-on-surface-variant', !active);
-    });
-    renderPatients();
-  }));
-  search.addEventListener('input', renderPatients);
-  document.getElementById('addPatientBtn').addEventListener('click', () => openPatient());
-  document.getElementById('patientBirthDate').addEventListener('input', updatePatientAge);
-  phoneInput.addEventListener('input', () => { phoneError.textContent = ''; });
-  phoneInput.addEventListener('blur', () => {
-    if (!phoneInput.value.trim()) return;
-    try {
-      phoneInput.value = window.normalizeEcuadorianPhone(phoneInput.value);
-      phoneError.textContent = '';
-    } catch (error) {
-      phoneError.textContent = error.message;
-    }
-  });
-  document.getElementById('closePatientDialog').addEventListener('click', () => dialog.close());
-  document.getElementById('cancelPatientBtn').addEventListener('click', () => dialog.close());
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const manualIdentity = document.getElementById('manualPatientIdentity');
-    if (!manualIdentity.hidden) {
-      const surnames = document.getElementById('patientManualSurnames').value;
-      const givenNames = document.getElementById('patientManualGivenNames').value;
-      document.getElementById('patientName').value =
-        window.SRIRegistryLookup.composeLegalPersonName(surnames, givenNames);
-      document.getElementById('patientIdentification').value =
-        document.getElementById('patientManualIdentification').value.trim();
-    }
-    if (!document.getElementById('patientName').value.trim()) {
-      document.getElementById('patientManualGivenNames').setCustomValidity('Ingresa los nombres del paciente.');
-      document.getElementById('patientManualGivenNames').reportValidity();
-      document.getElementById('patientManualGivenNames').setCustomValidity('');
-      return;
-    }
-    document.getElementById('patientAddress').value =
-      window.SRIRegistryLookup.composeGeographicAddress(
-        document.getElementById('patientStreetAddress').value,
-        document.getElementById('patientParish').value,
-        document.getElementById('patientCity').value,
-        document.getElementById('patientProvince').value,
-      );
-    let normalizedPhone;
-    try {
-      normalizedPhone = window.normalizeEcuadorianPhone(phoneInput.value);
-      phoneError.textContent = '';
-    } catch (error) {
-      phoneError.textContent = error.message;
-      phoneInput.focus();
-      return;
-    }
-    const patient = {
-      id: document.getElementById('patientId').value,
-      name: document.getElementById('patientName').value.trim(),
-      identification: document.getElementById('patientIdentification').value.trim(),
-      birthDate: document.getElementById('patientBirthDate').value,
-      phone: normalizedPhone,
-      email: document.getElementById('patientEmail').value.trim(),
-      address: document.getElementById('patientAddress').value.trim(),
-      branch: document.getElementById('patientBranch').value.trim(),
-      notes: document.getElementById('patientNotes').value.trim(),
-      clinicalHistory: document.getElementById('patientHistory').value.trim(),
-      ...Object.fromEntries(clinicalFieldKeys.map(key => [
-        key,
-        document.getElementById(patientFieldId(key)).value.trim(),
-      ])),
-    };
-    try {
-      await window.ControlOpticoAPI.request('savePatient', { opticaId, patient });
-      dialog.close();
-      await loadPatients();
-    } catch (error) {
-      alert(`No se pudo guardar la ficha: ${error.message}`);
-    }
-  });
-  deleteButton.addEventListener('click', async () => {
-    const id = document.getElementById('patientId').value;
-    if (!id || !confirm('¿Eliminar esta ficha de pacientes? Las historias y otros registros clínicos relacionados se conservarán.')) return;
-    try {
-      await window.ControlOpticoAPI.request('deletePatient', { opticaId, id });
-      dialog.close();
-      await loadPatients();
-    } catch (error) {
-      alert(`No se pudo eliminar la ficha: ${error.message}`);
-    }
-  });
-  loadPatients();
-  const versionEl = document.querySelector('[data-app-version]');
-  if (versionEl) versionEl.textContent = `Control Óptico v${CONTROL_OPTICO_VERSION}`;
-  if (window.ControlOpticoNotifications) {
-    window.ControlOpticoNotifications.init();
-    window.ControlOpticoNotifications.watchNew(
-      async () => {
-        const result = await window.ControlOpticoAPI.request('listPatientDirectory', { opticaId });
-        return Array.isArray(result.patients) ? result.patients : [];
-      },
-      'pacientes-directorio',
-      (newPatients) => {
-        const names = newPatients.slice(0, 5).map(p => p.name || 'un paciente').join(', ');
-        const extra = newPatients.length > 5 ? ` y ${newPatients.length - 5} más` : '';
-        window.ControlOpticoNotifications.notify(
-          'Nuevos pacientes',
-          `${newPatients.length} paciente(s) nuevo(s): ${names}${extra}.`,
-        );
-      },
-      { intervalMs: 60000 },
-    );
-  }
-</script>
-<div data-app-version class="fixed bottom-1 left-1 z-10 bg-surface/90 backdrop-blur text-[10px] text-on-surface-variant/60 px-2 py-1 rounded border border-outline-variant/30">Control Óptico v1.0.2</div>
-</body></html>
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
+olor:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);" title="Chat interno de soporte">💬</a></body></html>#
