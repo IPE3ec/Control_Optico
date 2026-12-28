@@ -100,10 +100,7 @@
         matches.forEach((match, index) => {
           const option = document.createElement("option");
           option.value = String(index);
-          const establishment = match.establishmentNumber
-            ? ` · Establecimiento ${match.establishmentNumber}`
-            : "";
-          option.textContent = `${match.legalName || "Contribuyente"}${establishment}`;
+            option.textContent = `${match.legalName || "Contribuyente"}`;
           fragment.append(option);
         });
         resultSelect.replaceChildren(fragment);
@@ -255,10 +252,6 @@
         const personName = splitLegalPersonName(legalName);
         if (!legalName || (!personName.givenNames && !personName.surnames)) {
           throw new Error("El registro SRI no contiene nombres que se puedan completar.");
-        }
-        if (match.contributorType &&
-            !String(match.contributorType).toUpperCase().includes("NATURAL")) {
-          throw new Error("El registro SRI no corresponde a una persona natural.");
         }
         const fullName = composeLegalPersonName(personName.surnames, personName.givenNames);
         if (fullName.length > 180) {

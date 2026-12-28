@@ -141,26 +141,15 @@ function createServer({ pool, secret, allowedOrigins, now }) {
         throw new HttpError(400, error.message);
       }
       const query = await pool.query(
-        `SELECT ruc, legal_name, taxpayer_status, contributor_class,
-                contributor_type, establishment_number, establishment_status,
-                province, canton, parish
+        `SELECT ruc, legal_name, province, canton, parish
          FROM public.sri_registry_pichincha
          WHERE ruc = $1
-         ORDER BY
-           (upper(taxpayer_status) = 'ACTIVO') DESC,
-           (upper(establishment_status) IN ('ABIERTO', 'ACTIVO')) DESC,
-           (establishment_number = '001') DESC,
-           establishment_number
+         ORDER BY ruc
          LIMIT $2`,
         [lookup.ruc, MAX_RESULTS + 1],
       );
       const results = query.rows.slice(0, MAX_RESULTS).map(record => ({
         legalName: record.legal_name,
-        taxpayerStatus: record.taxpayer_status,
-        contributorClass: record.contributor_class,
-        contributorType: record.contributor_type,
-        establishmentNumber: record.establishment_number,
-        establishmentStatus: record.establishment_status,
         province: record.province,
         canton: record.canton,
         parish: record.parish,

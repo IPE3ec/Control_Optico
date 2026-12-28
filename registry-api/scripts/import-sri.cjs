@@ -76,8 +76,9 @@ function getArguments(args) {
   if (filePaths.length !== 1) {
     throw new Error("Uso: npm run import -- /ruta/SRI_RUC_Pichincha.csv [--replace]");
   }
-  const csvPath = path.resolve(filePaths[0]);
-  if (!fs.statSync(csvPath).isFile()) throw new Error("La ruta CSV no es un archivo.");
+  const rawPath = filePaths[0];
+  const csvPath = rawPath === "-" ? "/dev/stdin" : path.resolve(rawPath);
+  if (rawPath !== "-" && !fs.statSync(csvPath).isFile()) throw new Error("La ruta CSV no es un archivo.");
   validateCsvHeader(csvPath);
   return { csvPath: csvPath, replace: replace };
 }
@@ -90,9 +91,7 @@ async function importRegistry(csvPath, replace, pool) {
     transactionStarted = true;
     await client.query("SELECT pg_advisory_xact_lock(hashtext('sri_registry_pichincha_import'))");
     const target = await client.query("SELECT COUNT(*)::bigint AS count FROM public.sri_registry_pichincha");
-    if (Number(target.rows[0].count) > 0 && !replace) {
-      throw new Error("La tabla ya contiene datos. Usa --replace solo si deseas sustituir el conjunto existente.");
-    }
+    // Append por defecto; --replace sustituye todo el conjunto.
 
     await client.query(`
       CREATE TEMP TABLE sri_registry_pichincha_stage (
@@ -121,17 +120,9 @@ async function importRegistry(csvPath, replace, pool) {
     if (replace) await client.query("TRUNCATE TABLE public.sri_registry_pichincha RESTART IDENTITY");
     const inserted = await client.query(`
       INSERT INTO public.sri_registry_pichincha (
-        ruc, legal_name, commercial_name, taxpayer_status, contributor_class,
-        contributor_type, establishment_number, establishment_status,
-        province, canton, parish
+        ruc, legal_name, province, canton, parish
       )
       SELECT btrim(numero_ruc), btrim(razon_social),
-             COALESCE(NULLIF(btrim(nombre_fantasia_comercial), ''), ''),
-             COALESCE(NULLIF(btrim(estado_contribuyente), ''), ''),
-             COALESCE(NULLIF(btrim(clase_contribuyente), ''), ''),
-             COALESCE(NULLIF(btrim(tipo_contribuyente), ''), ''),
-             COALESCE(NULLIF(btrim(numero_establecimiento), ''), ''),
-             COALESCE(NULLIF(btrim(estado_establecimiento), ''), ''),
              COALESCE(NULLIF(btrim(descripcion_provincia_est), ''), ''),
              COALESCE(NULLIF(btrim(descripcion_canton_est), ''), ''),
              COALESCE(NULLIF(btrim(descripcion_parroquia_est), ''), '')
