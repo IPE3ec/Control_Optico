@@ -203,7 +203,9 @@
 
     lookupIdentification.addEventListener("input", () => {
       requestVersion += 1;
-      lookupButton.disabled = false;
+      const raw = lookupIdentification.value.replace(/\D/g, "").slice(0, 10);
+      lookupIdentification.value = raw;
+      lookupButton.disabled = raw.length !== 10;
       manualEntryButton.hidden = true;
       status.textContent = "";
     });
@@ -286,7 +288,7 @@
         identityStatus.textContent = hasLocation
           ? "Nombres, apellidos y ubicación completados desde el SRI. La identificación y los nombres están bloqueados."
           : "Nombres y apellidos completados desde el SRI. Completa la ubicación; la identificación y los nombres están bloqueados.";
-        status.textContent = "";
+        status.textContent = "Consultada data NUKLEO 360";
       } catch (error) {
         if (currentRequest !== requestVersion) return;
         status.textContent = `No se pudo completar la consulta: ${error.message}`;
