@@ -326,6 +326,8 @@
 <script src="./module-access.js?v=19"></script>
 <script src="./patient-filters.js?v=11"></script>
 <script src="./registry-lookup.js?v=4"></script>
+<script src="./notifications.js?v=1"></script>
+<script src="./prefetch.js?v=1"></script>
 <script type="module">
   const opticaId = new URLSearchParams(location.search).get('cliente') || '';
   const CONTROL_OPTICO_VERSION = '1.0.2';
@@ -721,6 +723,25 @@
   loadPatients();
   const versionEl = document.querySelector('[data-app-version]');
   if (versionEl) versionEl.textContent = `Control Óptico v${CONTROL_OPTICO_VERSION}`;
+  if (window.ControlOpticoNotifications) {
+    window.ControlOpticoNotifications.init();
+    window.ControlOpticoNotifications.watchNew(
+      async () => {
+        const result = await window.ControlOpticoAPI.request('listPatientDirectory', { opticaId });
+        return Array.isArray(result.patients) ? result.patients : [];
+      },
+      'pacientes-directorio',
+      (newPatients) => {
+        const names = newPatients.slice(0, 5).map(p => p.name || 'un paciente').join(', ');
+        const extra = newPatients.length > 5 ? ` y ${newPatients.length - 5} más` : '';
+        window.ControlOpticoNotifications.notify(
+          'Nuevos pacientes',
+          `${newPatients.length} paciente(s) nuevo(s): ${names}${extra}.`,
+        );
+      },
+      { intervalMs: 60000 },
+    );
+  }
 </script>
 <div data-app-version class="fixed bottom-1 left-1 z-10 bg-surface/90 backdrop-blur text-[10px] text-on-surface-variant/60 px-2 py-1 rounded border border-outline-variant/30">Control Óptico v1.0.2</div>
 </body></html>

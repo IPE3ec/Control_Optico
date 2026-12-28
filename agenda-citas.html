@@ -220,9 +220,11 @@
   </div>
 
   <!-- ===== SCRIPTS ===== -->
-  <script type="module" src="./auth-client.js?v=18"></script>
-  <script src="./module-access.js?v=18"></script>
-  <script type="module">
+<script type="module" src="./auth-client.js?v=18"></script>
+<script src="./module-access.js?v=18"></script>
+<script src="./notifications.js?v=1"></script>
+<script src="./prefetch.js?v=1"></script>
+<script type="module">
     // ====== CONFIGURACIÓN ======
     const urlParams = new URLSearchParams(window.location.search);
     const opticaId = urlParams.get('cliente') || '';
@@ -472,6 +474,27 @@
 
     // ====== INICIO ======
     loadAppointments();
+
+    // ====== NOTIFICACIONES CON SONIDO Y VOZ ======
+    if (window.ControlOpticoNotifications) {
+      window.ControlOpticoNotifications.init();
+      window.ControlOpticoNotifications.watchNew(
+        async () => {
+          const result = await window.ControlOpticoAPI.request('getAppointments', { opticaId });
+          return Array.isArray(result.appointments) ? result.appointments : [];
+        },
+        'agenda-appointments',
+        (newAppointments) => {
+          const names = newAppointments.slice(0, 5).map(a => a['Nombre Paciente'] || 'un paciente').join(', ');
+          const extra = newAppointments.length > 5 ? ` y ${newAppointments.length - 5} más` : '';
+          window.ControlOpticoNotifications.notify(
+            'Nuevas citas',
+            `${newAppointments.length} cita(s) nueva(s): ${names}${extra}.`,
+          );
+        },
+        { intervalMs: 60000 },
+      );
+    }
   </script>
 </body>
 </html>

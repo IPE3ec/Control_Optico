@@ -1,4 +1,4 @@
-const CACHE_NAME = 'control-optico-v57';
+const CACHE_NAME = 'control-optico-v58';
 const urlsToCache = [
   './',
   './login.html',
@@ -17,7 +17,9 @@ const urlsToCache = [
   './herramientas.html',
   './module-access.js?v=18',
   './patient-filters.js?v=10',
-  './registry-lookup.js?v=3',
+  './registry-lookup.js?v=4',
+  './notifications.js?v=1',
+  './prefetch.js?v=1',
   './tailwind.compiled.css?v=1',
   './theme.js?v=12',
   './theme.css?v=32',
